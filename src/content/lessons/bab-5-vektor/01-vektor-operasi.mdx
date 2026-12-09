@@ -1,0 +1,82 @@
+---
+title: Vektor dan operasinya
+---
+
+<Step>
+
+## Vektor sebagai panah
+
+Vektor bisa dibayangkan sebagai panah yang punya arah dan panjang. Kalau pangkalnya diletakkan di titik asal, panah itu ditentukan sepenuhnya oleh koordinat ujungnya.
+
+Di bidang $\mathbb{R}^2$ kita tulis $v = (v_1, v_2)$, dan di ruang $\mathbb{R}^3$ kita tulis $v = (v_1, v_2, v_3)$. Angka-angka itu disebut komponen. Dua vektor sama bila semua komponennya sama.
+
+Coba geser ujung vektor di latihan berikut.
+
+</Step>
+
+<Step ex="5.1-q1">
+
+## Geser ujung vektor
+
+<VectorPlayground
+  id="5.1-q1"
+  prompt="Geser ujung vektor $v$ ke titik hijau $(3, 2)$."
+  initial={[1, 1]}
+  goal={{ kind: "near", point: [3, 2] }}
+  hint="Ujung vektor menempel ke titik bulat. Geser ke kanan 2 dan ke atas 1."
+/>
+
+</Step>
+
+<Step>
+
+## Menjumlah dan menskalakan
+
+Kedua operasi dasar dikerjakan komponen demi komponen:
+
+$$
+u + v = (u_1 + v_1,\ u_2 + v_2), \qquad k\,u = (k u_1,\ k u_2)
+$$
+
+Secara geometris, $u + v$ didapat dengan menaruh pangkal $v$ di ujung $u$. Mengalikan dengan $k$ memanjangkan atau memendekkan panah, dan bila $k$ negatif arahnya berbalik. Selisih $u - v$ sama dengan $u + (-v)$.
+
+Di $\mathbb{R}^3$ caranya serupa, hanya ada satu komponen tambahan.
+
+</Step>
+
+<Step ex="5.1-q2">
+
+## Jumlah dua vektor
+
+<NumberExercise
+  id="5.1-q2"
+  prompt="Diketahui $u=(1,2)$ dan $v=(3,-1)$. Berapa komponen pertama $u+v$?"
+  answer={4}
+/>
+
+</Step>
+
+<Step ex="5.1-q3">
+
+## Kombinasi dua operasi
+
+<MatrixExercise
+  id="5.1-q3"
+  prompt="Hitung $2u - v$ dengan $u=(1,2)$ dan $v=(3,-1)$. Isi sebagai satu baris dua kolom."
+  answer={[[-1, 5]]}
+  hint="$2u = (2, 4)$."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Vektor adalah panah, atau pasangan terurut komponen di $\mathbb{R}^2$ dan $\mathbb{R}^3$.
+- Penjumlahan dan perkalian skalar dihitung komponen demi komponen.
+- $u + v$: sambung panah ujung ke pangkal; $k\,u$: ubah panjang (dan arah bila $k<0$).
+
+Berikutnya: panjang vektor dan proyeksi.
+
+</Step>
