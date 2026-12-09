@@ -283,3 +283,63 @@ a.level:hover { background: var(--card-hi); }
 .step-nav { display: none; }
 .js .step-nav { display: block; }
 .levelup .pxicon { color: #2b1203; }
+
+/* ===== Maskot Vektor: animasi dan interaksi ===== */
+.face { overflow: visible; image-rendering: pixelated; }
+.face .eyes { transform: translate(calc(var(--lx, 0) * 1px), calc(var(--ly, 0) * 1px)); }
+.face .eyes-shut { opacity: 0; }
+.c-heart { color: #ff7a9a; }
+
+/* Idle: kepala naik-turun satu piksel seperti bernapas, mata berkedip, ekor bergoyang, telinga berkedut. */
+.face .head { animation: breathe 1.6s steps(1) infinite; }
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 55% { transform: translateY(1px); } }
+.face .tail { animation: wag 1.1s steps(1) infinite; }
+@keyframes wag { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1px, 0); } }
+.face .ear-r { animation: twitch 5s steps(1) infinite; }
+@keyframes twitch { 0%, 90%, 100% { transform: translateY(0); } 92%, 96% { transform: translateY(-1px); } 94% { transform: translateY(0); } }
+.face .eyes-open { animation: blink-open 4.2s steps(1) infinite; }
+.face .eyes-shut { animation: blink-shut 4.2s steps(1) infinite; }
+@keyframes blink-open { 0%, 95%, 100% { opacity: 1; } 96%, 98% { opacity: 0; } }
+@keyframes blink-shut { 0%, 95%, 100% { opacity: 0; } 96%, 98% { opacity: 1; } }
+
+/* Reaksi: lompat saat senang, geleng saat bingung, lambat saat tidur. */
+.face[data-mood='senang'] .hop { animation: hop 0.5s steps(5) 1; }
+.face[data-mood='bingung'] .hop { animation: shake 0.5s steps(4) 1; }
+.face[data-mood='tidur'] .head { animation: sleepy 2.4s steps(1) infinite; }
+.face[data-mood='tidur'] .tail { animation: none; }
+.face[data-mood='tidur'] .eyes-open, .face[data-mood='tidur'] .eyes-shut { animation: none; }
+.face[data-mood='tidur'] .eyes-open { opacity: 1; }
+.face[data-mood='pusing'] .head { animation: wobble 0.4s steps(1) infinite; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } 60% { transform: translateY(-1px); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
+@keyframes sleepy { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+@keyframes wobble { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+.face .zzz .z1 { animation: float-z 2.4s steps(4) infinite; }
+.face .zzz .z2 { animation: float-z 2.4s steps(4) -1.2s infinite; }
+@keyframes float-z { 0% { opacity: 0; transform: translateY(2px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-2px); } }
+.face .dizzy { animation: sway 0.6s steps(1) infinite; }
+@keyframes sway { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+
+/* Colek: dua nama animasi yang sama supaya bisa diulang tiap klik. */
+.face .hop[data-hop='a'] { animation: poke-a 0.45s steps(5) 1; }
+.face .hop[data-hop='b'] { animation: poke-b 0.45s steps(5) 1; }
+@keyframes poke-a { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-3px); } 65% { transform: translateY(-1px); } }
+@keyframes poke-b { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-3px); } 65% { transform: translateY(-1px); } }
+
+/* Saat disorot kursor ekor bergoyang lebih cepat. */
+.mascot:hover .face .tail { animation-duration: 0.45s; }
+.mascot-wrap { position: relative; display: inline-block; padding-top: 3.2rem; }
+.mascot { position: relative; display: block; background: none; border: 0; padding: 0; cursor: pointer; }
+.mascot:active .face { transform: translateY(2px); }
+.bubble {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 2;
+  width: max-content; max-width: min(18rem, 80vw); padding: 0.35rem 0.8rem;
+  background: var(--ink); color: #1b1540; font-family: var(--font-pixel); font-weight: 700; font-size: 0.95rem; line-height: 1.3; text-align: center;
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink);
+  opacity: 0; pointer-events: none;
+}
+.bubble::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 8px; height: 8px; background: var(--ink); transform: translateX(-4px); box-shadow: 4px 4px 0 0 var(--ink); }
+.bubble[data-show='true'] { opacity: 1; animation: pop-in 0.25s steps(3) both; }
+@keyframes pop-in { from { transform: translateX(-50%) scale(0.6); } to { transform: translateX(-50%) scale(1); } }
+.heart { position: absolute; top: 20%; pointer-events: none; animation: rise 0.9s steps(9) both; }
+@keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-48px); opacity: 0; } }

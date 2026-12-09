@@ -3,7 +3,7 @@ import { curriculum } from '../lib/curriculum';
 import { levelOf } from '../lib/level';
 import { progress, useProgress } from '../lib/progressClient';
 import PixelIcon from './PixelIcon';
-import VektorFace from './VektorFace';
+import Mascot from './Mascot';
 
 /** Halaman profil: level, XP, streak, lencana, dan tombol hapus progres. */
 export default function Profile() {
@@ -21,7 +21,7 @@ export default function Profile() {
   return (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
       <div className="card" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-        <VektorFace mood={state.xp > 0 ? 'senang' : 'semangat'} size={88} />
+        <Mascot mood={state.xp > 0 ? 'senang' : 'semangat'} size={96} />
         <div style={{ flex: 1 }}>
           <div className="world-tag">LEVEL {level}</div>
           <span className="xpbar xpbar-wide" role="progressbar" aria-label="XP menuju level berikutnya" aria-valuenow={into} aria-valuemin={0} aria-valuemax={per}>

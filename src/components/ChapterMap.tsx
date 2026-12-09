@@ -53,7 +53,7 @@ export default function ChapterMap() {
                       <small>Level {lesson.id}</small>
                       {lesson.title}
                     </span>
-                    {isCurrent && <VektorFace mood="semangat" size={40} title="Kamu di sini" />}
+                    {isCurrent && <VektorFace mood="semangat" crop="head" size={48} title="Kamu di sini" />}
                   </>
                 );
                 return (

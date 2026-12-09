@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import VektorFace from '../../../components/VektorFace';
+import Mascot from '../../../components/Mascot';
 import PixelIcon from '../../../components/PixelIcon';
 import { curriculum, lessonHref, nextLessonAfter } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
@@ -39,7 +40,7 @@ const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.titl
     </div>
 
     <div id="locked" class="card lesson-panel" hidden>
-      <VektorFace client:load mood="bingung" size={100} />
+      <VektorFace client:load mood="bingung" size={96} />
       <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
       <a class="btn btn-primary" href="/peta/">Buka peta level</a>
     </div>
@@ -49,7 +50,7 @@ const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.titl
     </div>
 
     <div id="complete" class="card lesson-panel" hidden>
-      <VektorFace client:load mood="senang" size={110} />
+      <Mascot client:load mood="senang" size={120} greeting="Hebat! Satu level beres!" />
       <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
       <h2>LEVEL SELESAI!</h2>
       <p id="award"></p>

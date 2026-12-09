@@ -1,88 +1,134 @@
-import { parseSprite, type Px } from '../lib/pixel';
+import { useEffect, useRef } from 'react';
+import {
+  BODY_PX,
+  CANVAS,
+  EAR_R_PX,
+  HEAD_AT,
+  HEAD_PX,
+  MOODS,
+  PALETTE,
+  STAR_PX,
+  TAIL_PX,
+  Z_PX,
+  type Mood,
+} from '../lib/mascotSprite';
+import type { Px } from '../lib/pixel';
 
-export type Mood = 'semangat' | 'senang' | 'bingung';
+export type { Mood };
+export type Crop = 'full' | 'head';
 
 interface Props {
   mood?: Mood;
+  /** Lebar dalam piksel layar. Pakai kelipatan 24 (penuh) atau 16 (kepala) agar piksel tajam. */
   size?: number;
+  crop?: Crop;
+  /** Kosongkan bila gambar hanya hiasan. */
   title?: string;
+  /** Naik tiap dicolek; dipakai untuk memulai ulang animasi lompat. */
+  poke?: number;
 }
 
-const PALETTE = { k: '#2b1a12', o: '#ff8a3d', p: '#ffc9a0', w: '#fff1dc', W: '#ffffff', r: '#d9453d' };
+const Pixels = ({ list }: { list: readonly Px[] }) => (
+  <>
+    {list.map((p) => (
+      <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={PALETTE[p.c] ?? p.c} />
+    ))}
+  </>
+);
 
-/** Kepala rubah 16x13 tanpa mata dan mulut; ekspresi ditimpa per mood. */
-const BASE = [
-  '.kk..........kk.',
-  '.kok........kok.',
-  '.kopk......kpok.',
-  '.koopkkkkkkpook.',
-  'k' + 'o'.repeat(14) + 'k',
-  'k' + 'o'.repeat(14) + 'k',
-  'k' + 'o'.repeat(14) + 'k',
-  'kooowwwwwwwwoook',
-  'koowwwwwwwwwwook',
-  '.kowwwwkkwwwwok.',
-  '..kwwwwwwwwwwk..',
-  '...kkwwwwwwkk...',
-  '.....kkkkkk.....',
-];
-
-type Edit = [number, number, string];
-const rect = (x: number, y: number, w: number, h: number, c: string): Edit[] =>
-  Array.from({ length: w * h }, (_, i) => [x + (i % w), y + Math.floor(i / w), c] as Edit);
-
-const MOODS: Record<Mood, Edit[]> = {
-  semangat: [
-    ...rect(4, 5, 2, 2, 'k'),
-    ...rect(10, 5, 2, 2, 'k'),
-    [5, 5, 'W'],
-    [11, 5, 'W'],
-    [6, 10, 'k'],
-    [9, 10, 'k'],
-    [7, 11, 'k'],
-    [8, 11, 'k'],
-  ],
-  senang: [
-    [3, 6, 'k'], [4, 5, 'k'], [5, 5, 'k'], [6, 6, 'k'],
-    [9, 6, 'k'], [10, 5, 'k'], [11, 5, 'k'], [12, 6, 'k'],
-    [6, 10, 'k'], [7, 10, 'k'], [8, 10, 'k'], [9, 10, 'k'],
-    [7, 11, 'r'], [8, 11, 'r'],
-  ],
-  bingung: [
-    ...rect(4, 5, 2, 2, 'k'),
-    [10, 6, 'k'], [11, 6, 'k'],
-    [3, 4, 'k'], [4, 4, 'k'], [5, 4, 'k'],
-    [10, 4, 'k'], [11, 4, 'k'], [12, 3, 'k'],
-    [6, 10, 'k'], [7, 11, 'k'], [8, 10, 'k'], [9, 11, 'k'],
-  ],
-};
-
-function pixelsFor(mood: Mood): Px[] {
-  const grid = BASE.map((r) => [...r]);
-  for (const [x, y, c] of MOODS[mood]) grid[y][x] = c;
-  return parseSprite(
-    grid.map((r) => r.join('')),
-    PALETTE,
-  );
+/** Mata menoleh ke arah kursor: bergeser paling banyak satu piksel. */
+function useEyeTracking(ref: React.RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const dir = (v: number) => (Math.abs(v) < 24 ? 0 : Math.sign(v));
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--lx', String(dir(e.clientX - (r.left + r.width / 2))));
+        el.style.setProperty('--ly', String(dir(e.clientY - (r.top + r.height / 2))));
+      });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [ref]);
 }
 
-/** Maskot rubah "Vektor" bergaya pixel dengan tiga ekspresi. */
-export default function VektorFace({ mood = 'semangat', size = 96, title = 'Vektor si rubah' }: Props) {
+/** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS. */
+export default function VektorFace({ mood = 'semangat', size = 96, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEyeTracking(ref);
+  const parts = MOODS[mood];
+  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: 16, h: 13 } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
+
   return (
     <svg
+      ref={ref}
       className="face"
       width={size}
-      height={Math.round((size * 13) / 16)}
-      viewBox="0 0 16 13"
+      height={Math.round((size * view.h) / view.w)}
+      viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
       shapeRendering="crispEdges"
       role={title ? 'img' : undefined}
       aria-label={title || undefined}
       aria-hidden={title ? undefined : true}
       data-mood={mood}
+      data-crop={crop}
     >
-      {pixelsFor(mood).map((p) => (
-        <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
-      ))}
+      <g className="hop" data-hop={poke > 0 ? (poke % 2 ? 'a' : 'b') : undefined}>
+        {crop === 'full' && (
+          <>
+            <g className="tail">
+              <Pixels list={TAIL_PX} />
+            </g>
+            <Pixels list={BODY_PX} />
+          </>
+        )}
+        <g transform={`translate(${HEAD_AT.x} ${HEAD_AT.y})`}>
+          <g className="head">
+            <Pixels list={HEAD_PX} />
+            <g className="ear-r">
+              <Pixels list={EAR_R_PX} />
+            </g>
+            <g className="eyes">
+              <g className="eyes-open">
+                <Pixels list={parts.open} />
+              </g>
+              <g className="eyes-shut">
+                <Pixels list={parts.shut} />
+              </g>
+            </g>
+            <Pixels list={parts.mouth} />
+            <Pixels list={parts.extra} />
+          </g>
+        </g>
+        {mood === 'tidur' && crop === 'full' && (
+          <g className="zzz">
+            <g className="z1" transform="translate(20 6)">
+              <Pixels list={Z_PX} />
+            </g>
+            <g className="z2" transform="translate(21 1)">
+              <Pixels list={Z_PX} />
+            </g>
+          </g>
+        )}
+        {mood === 'pusing' && crop === 'full' && (
+          <g className="dizzy">
+            <g transform="translate(7 0)">
+              <Pixels list={STAR_PX} />
+            </g>
+            <g transform="translate(14 0)">
+              <Pixels list={STAR_PX} />
+            </g>
+          </g>
+        )}
+      </g>
     </svg>
   );
 }

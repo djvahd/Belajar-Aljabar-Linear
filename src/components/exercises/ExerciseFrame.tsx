@@ -36,7 +36,7 @@ export default function ExerciseFrame({
   return (
     <div className="card exercise" role="group" aria-label="Latihan">
       <div className="exercise-top">
-        <VektorFace mood={MOOD[status]} size={80} />
+        <VektorFace mood={MOOD[status]} crop="head" size={80} />
         <div className="exercise-prompt">
           <Rich text={prompt} />
         </div>

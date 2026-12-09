@@ -1,13 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import VektorFace from '../components/VektorFace';
+import Mascot from '../components/Mascot';
 import ContinueButton from '../components/ContinueButton';
 import PixelScene from '../components/PixelScene.astro';
 ---
 
 <Layout title="Belajar Aljabar Linear">
   <section class="hero">
-    <div class="bob"><VektorFace client:load mood="semangat" size={160} /></div>
+    <Mascot client:load size={168} greeting="Halo! Colek aku ya!" idleSleep />
     <h1>Aljabar Linear, pelan-pelan, sambil main.</h1>
     <p>
       Matriks, SPL, determinan, vektor, nilai eigen, sampai transformasi linear. Baca singkat,
