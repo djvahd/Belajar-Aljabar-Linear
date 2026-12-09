@@ -1,0 +1,95 @@
+---
+title: Komposisi transformasi
+---
+
+<Step>
+
+## Menjalankan dua transformasi berurutan
+
+Misalkan $T_1$ dikerjakan lebih dulu, lalu hasilnya diberikan ke $T_2$. Gabungan ini disebut **komposisi** dan ditulis
+
+$$
+(T_2\circ T_1)(x)=T_2(T_1(x))
+$$
+
+Komposisi dua transformasi linear juga linear, jadi ia punya matriks standar sendiri. Bagaimana bentuknya?
+
+</Step>
+
+<Step ex="7.2-q2">
+
+## Matriks komposisi
+
+<ChoiceExercise
+  id="7.2-q2"
+  prompt="Matriks standar $T_2\circ T_1$ adalah..."
+  options={["$A_2 A_1$", "$A_1 A_2$", "$A_1 + A_2$"]}
+  correct={0}
+  hint="$T_1$ dikerjakan pertama, jadi $A_1$ berada paling dekat dengan vektor."
+/>
+
+</Step>
+
+<Step>
+
+## Mengapa urutannya terbalik
+
+Dengan $T_1(x)=A_1x$ dan $T_2(y)=A_2y$, diperoleh $T_2(T_1(x))=A_2(A_1x)=(A_2A_1)x$. Transformasi yang dikerjakan pertama berada di sisi kanan, paling dekat dengan $x$, sehingga urutan pada matriks berlawanan dengan urutan penulisan dari kiri ke kanan.
+
+Karena perkalian matriks tidak komutatif, $T_2\circ T_1$ umumnya berbeda dari $T_1\circ T_2$. Mengerjakan peregangan lalu geseran tidak sama dengan geseran lalu peregangan.
+
+</Step>
+
+<Step ex="7.2-q1">
+
+## Hitung matriks komposisi
+
+<MatrixExercise
+  id="7.2-q1"
+  prompt="$T_1$ punya matriks $A_1=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ dan $T_2$ punya matriks $A_2=\begin{bmatrix}2&0\\0&3\end{bmatrix}$. Tentukan matriks standar $T_2\circ T_1$."
+  answer={[[2, 2], [0, 3]]}
+  hint="Hitung $A_2 A_1$."
+/>
+
+</Step>
+
+<Step>
+
+## Dua rotasi 90°
+
+Misalkan $R$ adalah matriks rotasi 90° dari pelajaran sebelumnya. Memutar dua kali berarti $R^2$:
+
+$$
+\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+=
+\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}
+$$
+
+Hasilnya membalik kedua sumbu, yaitu rotasi 180°. Ini cocok dengan intuisi: 90° ditambah 90° sama dengan 180°.
+
+</Step>
+
+<Step ex="7.2-q3">
+
+## Buat rotasi 180°
+
+<TransformExercise
+  id="7.2-q3"
+  prompt="Dua kali rotasi 90° sama dengan rotasi 180°. Buat matriks rotasi 180°."
+  goal={[[-1, 0], [0, -1]]}
+  hint="Kalikan matriks rotasi 90° dengan dirinya sendiri, atau balik arah kedua sumbu."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $(T_2\circ T_1)(x)=T_2(T_1(x))$: $T_1$ dikerjakan lebih dulu.
+- Matriks standar komposisinya adalah $A_2A_1$.
+- Komposisi tidak komutatif: urutan menentukan hasil.
+- Dua rotasi 90° menghasilkan rotasi 180°.
+
+</Step>
