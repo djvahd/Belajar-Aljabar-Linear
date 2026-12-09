@@ -1,0 +1,79 @@
+---
+title: Apa itu matriks?
+---
+
+<Step>
+
+## Matriks itu tabel angka
+
+Matriks adalah angka-angka yang disusun dalam **baris** dan **kolom**, lalu diapit kurung siku. Bayangkan tabel nilai: tiap baris satu mahasiswa, tiap kolom satu mata kuliah.
+
+$$
+A = \begin{bmatrix} 2 & 5 & 1 \\ 0 & -3 & 7 \end{bmatrix}
+$$
+
+Matriks $A$ di atas punya 2 baris dan 3 kolom. Angka di dalamnya disebut **entri** (atau elemen).
+
+</Step>
+
+<Step ex="1.1-q1">
+
+## Ordo: ukuran matriks
+
+Ukuran matriks ditulis **banyak baris × banyak kolom** dan disebut **ordo**. Baris dulu, baru kolom. Urutan ini akan terus dipakai di seluruh materi.
+
+Matriks $A$ tadi berordo $2 \times 3$.
+
+<ChoiceExercise
+  id="1.1-q1"
+  prompt="Matriks $B$ punya 4 baris dan 1 kolom. Berapa ordonya?"
+  options={["$1 \\times 4$", "$4 \\times 1$", "$4 \\times 4$", "$5$"]}
+  correct={1}
+  hint="Sebut baris dulu, baru kolom."
+/>
+
+</Step>
+
+<Step ex="1.1-q2">
+
+## Menunjuk satu entri
+
+Entri di baris ke-$i$ dan kolom ke-$j$ ditulis $a_{ij}$. Misalnya $a_{12}$ ada di baris 1, kolom 2.
+
+Pada $A$ di atas, $a_{12} = 5$ dan $a_{21} = 0$.
+
+<NumberExercise
+  id="1.1-q2"
+  prompt="Untuk $A = \begin{bmatrix} 2 & 5 & 1 \\ 0 & -3 & 7 \end{bmatrix}$, berapa nilai $a_{23}$?"
+  answer={7}
+  hint="Baris ke-2, kolom ke-3."
+/>
+
+</Step>
+
+<Step ex="1.1-q3">
+
+## Berapa banyak entri?
+
+Matriks berordo $m \times n$ punya $m \cdot n$ entri, karena ada $m$ baris dan tiap baris berisi $n$ entri. Matriks dengan $m = n$ disebut **matriks persegi**.
+
+<NumberExercise
+  id="1.1-q3"
+  prompt="Berapa banyak entri pada matriks berordo $4 \times 5$?"
+  answer={20}
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Matriks = tabel angka berbaris dan berkolom.
+- Ordo $m \times n$ artinya $m$ baris dan $n$ kolom.
+- $a_{ij}$ = entri di baris $i$, kolom $j$.
+- Matriks persegi: banyak baris sama dengan banyak kolom.
+
+Berikutnya: cara menjumlahkan matriks dan mengalikannya dengan bilangan.
+
+</Step>

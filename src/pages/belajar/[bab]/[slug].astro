@@ -1,0 +1,61 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import VektorFace from '../../../components/VektorFace';
+import { curriculum, lessonHref, nextLessonAfter } from '../../../lib/curriculum';
+import { lessonComponents } from '../../../components/lesson';
+
+export function getStaticPaths() {
+  const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<
+    string,
+    { Content: any }
+  >;
+  return curriculum.flatMap((chapter, ci) =>
+    chapter.lessons.flatMap((lesson) => {
+      const mod = modules[`/src/content/lessons/${chapter.id}/${lesson.slug}.mdx`];
+      if (!mod) return []; // pelajaran yang belum ditulis tidak dibuatkan halaman
+      return [
+        {
+          params: { bab: chapter.id, slug: lesson.slug },
+          props: { chapter, chapterNumber: ci + 1, lesson, Content: mod.Content },
+        },
+      ];
+    }),
+  );
+}
+
+const { chapter, chapterNumber, lesson, Content } = Astro.props;
+const next = nextLessonAfter(lesson.id);
+const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
+const nextLabel = next ? `Lanjut ke ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta materi';
+---
+
+<Layout title={`${lesson.id} ${lesson.title}`}>
+  <div data-lesson={lesson.id}>
+    <div class="lesson-head">
+      <a href="/peta/">← Peta Materi</a>
+      <p class="muted">Bab {chapterNumber}. {chapter.title}</p>
+      <h1>{lesson.id} {lesson.title}</h1>
+    </div>
+
+    <div id="locked" class="card lesson-panel" hidden>
+      <VektorFace client:load mood="bingung" size={100} />
+      <p>Pelajaran ini masih terkunci. Selesaikan pelajaran sebelumnya dulu ya.</p>
+      <a class="btn btn-primary" href="/peta/">Buka peta materi</a>
+    </div>
+
+    <div id="steps">
+      <Content components={lessonComponents} />
+    </div>
+
+    <div id="complete" class="card lesson-panel" hidden>
+      <VektorFace client:load mood="senang" size={110} />
+      <h2>Pelajaran selesai!</h2>
+      <p id="award"></p>
+      <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
+    </div>
+  </div>
+
+  <script>
+    import '../../../scripts/lessonShell';
+  </script>
+</Layout>

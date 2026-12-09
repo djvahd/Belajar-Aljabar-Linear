@@ -1,0 +1,10 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Island from '../exercises/VectorPlayground';
+
+type Props = ComponentProps<typeof Island>;
+const props = Astro.props;
+---
+
+<!-- Mafs butuh ukuran layar, jadi hanya dirender di browser. -->
+<Island client:only="react" {...props} />

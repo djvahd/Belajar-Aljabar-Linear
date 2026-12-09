@@ -1,0 +1,14 @@
+---
+interface Props {
+  /** Id latihan yang harus dijawab benar sebelum tombol "Lanjut" aktif. Kosongkan bila langkah ini hanya bacaan. */
+  ex?: string;
+}
+const { ex } = Astro.props;
+---
+
+<section class="step" data-step data-ex={ex}>
+  <slot />
+  <div class="step-nav">
+    <button type="button" class="btn btn-primary" data-next>Lanjut</button>
+  </div>
+</section>
