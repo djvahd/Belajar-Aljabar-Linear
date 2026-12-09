@@ -1,0 +1,99 @@
+---
+title: Determinan dan ekspansi kofaktor
+---
+
+<Step>
+
+## Determinan matriks 2x2
+
+Determinan adalah satu bilangan yang dihitung dari matriks persegi. Untuk matriks $2 \times 2$, caranya: kalikan diagonal utama, lalu kurangi dengan hasil kali diagonal lainnya.
+
+$$
+\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc
+$$
+
+Bilangan ini juga menentukan apakah matriksnya punya invers, seperti yang akan kita lihat di pelajaran 4.3.
+
+</Step>
+
+<Step ex="4.1-q1">
+
+## Hitung determinan 2x2
+
+<NumberExercise
+  id="4.1-q1"
+  prompt="Hitung $\det\begin{bmatrix}3&1\\2&4\end{bmatrix}$."
+  answer={10}
+  hint="$ad - bc$."
+/>
+
+</Step>
+
+<Step>
+
+## Minor dan kofaktor
+
+Untuk matriks yang lebih besar, kita pakai minor. Minor $M_{ij}$ adalah determinan matriks yang tersisa setelah baris ke-$i$ dan kolom ke-$j$ dihapus.
+
+Kofaktor adalah minor yang diberi tanda sesuai posisinya:
+
+$$
+C_{ij} = (-1)^{i+j} M_{ij}
+$$
+
+Tandanya membentuk pola papan catur: $+$ di posisi $(1,1)$, lalu bergantian $-$, $+$, dan seterusnya.
+
+</Step>
+
+<Step ex="4.1-q2">
+
+## Cari satu kofaktor
+
+<NumberExercise
+  id="4.1-q2"
+  prompt="Untuk $A=\begin{bmatrix}1&2&3\\0&1&4\\5&6&0\end{bmatrix}$, berapa kofaktor $C_{12}$?"
+  answer={20}
+  hint="Hapus baris 1 dan kolom 2, hitung determinan sisanya, lalu kalikan $(-1)^{1+2}$."
+/>
+
+</Step>
+
+<Step>
+
+## Ekspansi kofaktor
+
+Determinan matriks $n \times n$ dapat dihitung dengan memilih satu baris (atau kolom), mengalikan tiap entrinya dengan kofaktor pasangannya, lalu menjumlahkan semuanya. Untuk baris 1:
+
+$$
+\det A = a_{11}C_{11} + a_{12}C_{12} + a_{13}C_{13}
+$$
+
+Hasilnya sama apa pun baris atau kolom yang dipilih. Jadi pilih yang paling banyak nolnya, karena suku dengan entri nol langsung hilang.
+
+</Step>
+
+<Step ex="4.1-q3">
+
+## Ekspansi sepanjang baris 1
+
+<NumberExercise
+  id="4.1-q3"
+  prompt="Hitung $\det A$ untuk matriks $A$ yang sama dengan ekspansi kofaktor sepanjang baris 1."
+  answer={1}
+  hint="$1\cdot C_{11} + 2\cdot C_{12} + 3\cdot C_{13}$."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $\det\begin{bmatrix}a&b\\c&d\end{bmatrix} = ad - bc$.
+- Minor $M_{ij}$: determinan setelah baris $i$ dan kolom $j$ dihapus.
+- Kofaktor $C_{ij} = (-1)^{i+j} M_{ij}$.
+- Determinan = jumlah (entri $\times$ kofaktor) sepanjang satu baris atau kolom; pilih yang banyak nolnya.
+
+Berikutnya: bagaimana operasi baris elementer mengubah determinan.
+
+</Step>
