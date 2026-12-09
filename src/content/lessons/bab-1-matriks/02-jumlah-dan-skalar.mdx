@@ -1,0 +1,83 @@
+---
+title: Penjumlahan dan perkalian skalar
+---
+
+<Step>
+
+## Menjumlahkan dua matriks
+
+Dua matriks bisa dijumlahkan hanya bila **ordonya sama**. Caranya mudah: jumlahkan entri yang letaknya sama, yaitu baris $i$ kolom $j$ dengan baris $i$ kolom $j$.
+
+$$
+\begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix} + \begin{bmatrix} 4 & 1 \\ 5 & -3 \end{bmatrix} = \begin{bmatrix} 5 & 3 \\ 5 & 0 \end{bmatrix}
+$$
+
+Urutan tidak berpengaruh: $A + B = B + A$.
+
+</Step>
+
+<Step ex="1.2-q1">
+
+## Coba jumlahkan
+
+<MatrixExercise
+  id="1.2-q1"
+  prompt="Hitung $A+B$ dengan $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ dan $B=\begin{bmatrix}5&0\\-1&2\end{bmatrix}$."
+  answer={[[6, 2], [2, 6]]}
+  hint="Jumlahkan entri yang letaknya sama."
+/>
+
+</Step>
+
+<Step>
+
+## Perkalian dengan skalar
+
+Skalar adalah bilangan biasa. Mengalikan matriks dengan skalar $k$ berarti **setiap entri** dikalikan $k$. Ordo matriks tidak berubah.
+
+$$
+2 \begin{bmatrix} 1 & -3 \\ 4 & 0 \end{bmatrix} = \begin{bmatrix} 2 & -6 \\ 8 & 0 \end{bmatrix}
+$$
+
+</Step>
+
+<Step ex="1.2-q2">
+
+## Coba kalikan
+
+<MatrixExercise
+  id="1.2-q2"
+  prompt="Hitung $3A$ dengan $A=\begin{bmatrix}1&-2\\0&4\end{bmatrix}$."
+  answer={[[3, -6], [0, 12]]}
+  hint="Kalikan setiap entri dengan 3."
+/>
+
+</Step>
+
+<Step ex="1.2-q3">
+
+## Syarat ordo
+
+Ingat syarat penjumlahan: ordo harus sama persis, baik jumlah baris maupun jumlah kolomnya.
+
+<ChoiceExercise
+  id="1.2-q3"
+  prompt="Bisakah matriks berordo $2 \times 3$ dijumlahkan dengan matriks berordo $3 \times 2$?"
+  options={["Bisa, hasilnya berordo $3 \\times 3$", "Tidak bisa, karena ordonya harus sama", "Bisa, hasilnya berordo $2 \\times 2$"]}
+  correct={1}
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $A + B$ hanya terdefinisi bila $A$ dan $B$ berordo sama.
+- Jumlahkan entri seletak; ordo hasil sama dengan ordo awal.
+- $kA$ mengalikan setiap entri $A$ dengan $k$.
+- $A + B = B + A$.
+
+Berikutnya: perkalian dua matriks, yang aturannya jauh berbeda.
+
+</Step>
