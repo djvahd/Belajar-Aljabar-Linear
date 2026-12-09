@@ -1,0 +1,82 @@
+---
+title: Konsep nilai dan vektor eigen
+---
+
+<Step>
+
+## Vektor yang arahnya tidak berubah
+
+Biasanya, mengalikan sebuah vektor dengan matriks persegi $A$ membuatnya berputar ke arah lain. Tetapi ada vektor-vektor istimewa yang setelah dikalikan $A$ tetap berada pada garis yang sama.
+
+Vektor $v \ne 0$ disebut **vektor eigen** dari $A$ bila ada bilangan $\lambda$ sehingga
+
+$$
+Av = \lambda v
+$$
+
+Bilangan $\lambda$ itu disebut **nilai eigen** yang bersesuaian dengan $v$.
+
+</Step>
+
+<Step ex="6.1-q1">
+
+## Arti persamaan $Av = \lambda v$
+
+<ChoiceExercise
+  id="6.1-q1"
+  prompt="$Av = \lambda v$ artinya..."
+  options={["$v$ hanya diperpanjang, diperpendek, atau dibalik oleh $A$; arahnya tetap segaris", "$v$ selalu diputar 90 derajat oleh $A$", "$v$ menjadi vektor nol"]}
+  correct={0}
+/>
+
+</Step>
+
+<Step>
+
+## Melihatnya secara geometris
+
+Bayangkan $v$ sebagai anak panah dari titik asal. Hasil $Av$ adalah anak panah lain. Bila $v$ vektor eigen, kedua anak panah itu segaris, dan hanya panjangnya yang berubah.
+
+- $\lambda > 1$: $v$ ditarik menjadi lebih panjang.
+- $0 < \lambda < 1$: $v$ ditekan menjadi lebih pendek.
+- $\lambda < 0$: $v$ dibalik arahnya.
+
+Syarat $v \ne 0$ penting, sebab vektor nol memenuhi $A0 = \lambda 0$ untuk sembarang $\lambda$ dan tidak memberi informasi apa pun.
+
+</Step>
+
+<Step ex="6.1-q2">
+
+## Cari arah yang tidak berbelok
+
+<EigenExercise
+  id="6.1-q2"
+  prompt="Matriks $A=\begin{bmatrix}3&1\\0&2\end{bmatrix}$. Seret $v$ (biru) sampai $Av$ (jingga) segaris dengan $v$, lalu klik Periksa."
+  matrix={[[3, 1], [0, 2]]}
+  hint="Coba arahkan v ke kanan sepanjang sumbu x, atau ke arah kanan-bawah."
+/>
+
+</Step>
+
+<Step ex="6.1-q3">
+
+## Kasus yang mudah: matriks diagonal
+
+<NumberExercise
+  id="6.1-q3"
+  prompt="Matriks diagonal $\begin{bmatrix}2&0\\0&3\end{bmatrix}$ punya nilai eigen 2 dan 3. Berapa nilai eigen yang terbesar?"
+  answer={3}
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Vektor eigen $v \ne 0$ dan nilai eigen $\lambda$ memenuhi $Av = \lambda v$.
+- Secara geometris, $A$ hanya menarik, menekan, atau membalik $v$; arahnya tetap segaris.
+- Matriks diagonal punya nilai eigen berupa entri diagonalnya.
+- Pelajaran berikutnya: cara menghitung nilai dan vektor eigen.
+
+</Step>
