@@ -1,0 +1,93 @@
+---
+title: OBE dan bentuk eselon
+---
+
+<Step>
+
+## Tiga operasi baris elementer
+
+Untuk mengubah bentuk sebuah matriks tanpa merusak informasinya, kita hanya boleh memakai tiga **operasi baris elementer (OBE)**:
+
+1. Menukar dua baris.
+2. Mengalikan satu baris dengan skalar yang **bukan nol**.
+3. Menambahkan kelipatan satu baris ke baris lain.
+
+OBE dipakai terus-menerus di bab ini: untuk menyelesaikan sistem persamaan, mencari invers, dan menghitung determinan.
+
+</Step>
+
+<Step ex="2.1-q2">
+
+## Kenali OBE yang sah
+
+<ChoiceExercise
+  id="2.1-q2"
+  prompt="Manakah yang **bukan** operasi baris elementer?"
+  options={["Menukar dua baris", "Mengalikan sebuah baris dengan 0", "Menambah kelipatan satu baris ke baris lain", "Mengalikan sebuah baris dengan $-2$"]}
+  correct={1}
+  hint="Satu operasi akan membuat informasi baris itu hilang."
+/>
+
+</Step>
+
+<Step>
+
+## Bentuk eselon baris
+
+Sebuah matriks berbentuk **eselon baris** bila memenuhi tiga ciri:
+
+- Entri tak nol pertama di setiap baris adalah $1$, disebut **1 utama**.
+- Setiap 1 utama berada di sebelah kanan 1 utama pada baris di atasnya, sehingga susunannya seperti tangga turun ke kanan.
+- Baris yang semuanya nol dikumpulkan di bagian paling bawah.
+
+Contohnya $\begin{bmatrix}1&2&3\0&1&4\0&0&0\end{bmatrix}$.
+
+</Step>
+
+<Step ex="2.1-q1">
+
+## Mencapai bentuk eselon
+
+Pada penjelajah di bawah, nomor baris dimulai dari 1. Pilih operasi dan baris yang dipakai, lalu terapkan langkah demi langkah sampai matriksnya menjadi eselon.
+
+<RowOpExercise
+  id="2.1-q1"
+  prompt="Ubah matriks ini ke **bentuk eselon baris** dengan OBE."
+  start={[[2, 4], [1, 3]]}
+  goal="ref"
+  hint="Kalikan baris 1 dengan 1/2, lalu kurangi baris 2 dengan baris 1."
+/>
+
+</Step>
+
+<Step>
+
+## Bagaimana bila entri kiri atas nol?
+
+Kadang entri kiri atas sudah $0$, sehingga tidak ada 1 utama di baris pertama. Solusinya, **tukar baris** dengan baris di bawahnya yang kolom pertamanya tidak nol. Setelah itu lanjutkan seperti biasa: jadikan entri itu $1$, lalu kosongkan entri di bawahnya.
+
+</Step>
+
+<Step ex="2.1-q3">
+
+## Satu penukaran dulu
+
+<RowOpExercise
+  id="2.1-q3"
+  prompt="Ubah ke bentuk eselon baris. Entri kiri atas masih 0, jadi ada satu langkah penukaran dulu."
+  start={[[0, 2, 4], [1, 1, 1]]}
+  goal="ref"
+  hint="Tukar baris 1 dan 2, lalu kalikan baris 2 dengan 1/2."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Ada tiga OBE: tukar dua baris, kalikan satu baris dengan skalar bukan nol, tambahkan kelipatan satu baris ke baris lain.
+- Bentuk eselon baris: 1 utama di tiap baris tak nol, bergeser ke kanan ke bawah, baris nol di dasar.
+- Jika entri kiri atas nol, tukar baris dulu.
+
+</Step>
