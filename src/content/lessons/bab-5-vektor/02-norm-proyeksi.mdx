@@ -1,0 +1,89 @@
+---
+title: Norm dan proyeksi
+---
+
+<Step>
+
+## Panjang vektor (norm)
+
+Panjang sebuah vektor disebut norm. Rumusnya berasal dari teorema Pythagoras:
+
+$$
+\|v\| = \sqrt{v_1^2 + v_2^2}
+$$
+
+Di $\mathbb{R}^3$ tinggal tambahkan $v_3^2$ di dalam akar. Vektor dengan norm 1 disebut vektor satuan.
+
+</Step>
+
+<Step ex="5.2-q1">
+
+## Hitung norm
+
+<NumberExercise
+  id="5.2-q1"
+  prompt="Berapa norm vektor $(3, 4)$?"
+  answer={5}
+  hint="$\sqrt{3^2 + 4^2}$."
+/>
+
+</Step>
+
+<Step ex="5.2-q2">
+
+## Atur panjang vektor
+
+<VectorPlayground
+  id="5.2-q2"
+  prompt="Geser ujung vektor sampai panjangnya (norm) tepat 5."
+  initial={[1, 0]}
+  goal={{ kind: "norm", value: 5 }}
+  hint="Titik bulat mana yang berjarak 5 dari titik asal? Coba $(3, 4)$."
+/>
+
+</Step>
+
+<Step>
+
+## Hasil kali titik dan proyeksi
+
+Hasil kali titik dua vektor adalah jumlah hasil kali komponen yang bersesuaian:
+
+$$
+u \cdot v = u_1 v_1 + u_2 v_2
+$$
+
+Perhatikan bahwa $v \cdot v = \|v\|^2$. Dengan alat ini kita bisa menjatuhkan bayangan $u$ ke garis searah $v$. Bayangan itu disebut proyeksi ortogonal:
+
+$$
+\operatorname{proj}_v u = \frac{u \cdot v}{v \cdot v}\, v
+$$
+
+Sisanya, $u - \operatorname{proj}_v u$, tegak lurus terhadap $v$.
+
+</Step>
+
+<Step ex="5.2-q3">
+
+## Hitung proyeksi
+
+<MatrixExercise
+  id="5.2-q3"
+  prompt="Hitung proyeksi ortogonal $u=(3,4)$ pada $v=(2,0)$. Isi sebagai satu baris dua kolom."
+  answer={[[3, 0]]}
+  hint="$u\cdot v = 6$ dan $v\cdot v = 4$, jadi hasilnya $\frac{6}{4}v$."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Norm: $\|v\| = \sqrt{v_1^2 + v_2^2}$ adalah panjang vektor.
+- Hasil kali titik: $u \cdot v = u_1 v_1 + u_2 v_2$, dan $v \cdot v = \|v\|^2$.
+- Proyeksi $u$ pada $v$: $\frac{u \cdot v}{v \cdot v}\, v$.
+
+Berikutnya: tegak lurus, bidang, dan garis di $\mathbb{R}^3$.
+
+</Step>

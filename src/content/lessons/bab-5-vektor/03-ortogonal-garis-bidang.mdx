@@ -1,0 +1,96 @@
+---
+title: Ortogonalitas, garis, dan bidang
+---
+
+<Step>
+
+## Vektor yang tegak lurus
+
+Dua vektor disebut ortogonal (tegak lurus), ditulis $u \perp v$, tepat ketika hasil kali titiknya nol:
+
+$$
+u \perp v \iff u \cdot v = 0
+$$
+
+Alasannya: hasil kali titik bernilai positif untuk sudut lancip, negatif untuk sudut tumpul, dan nol untuk sudut siku-siku. Aturan ini berlaku di $\mathbb{R}^2$ maupun $\mathbb{R}^3$.
+
+</Step>
+
+<Step ex="5.3-q1">
+
+## Hasil kali titik di R3
+
+<NumberExercise
+  id="5.3-q1"
+  prompt="Hitung $u\cdot v$ untuk $u=(1,2,3)$ dan $v=(2,-1,0)$."
+  answer={0}
+  hint="1·2 + 2·(−1) + 3·0."
+/>
+
+</Step>
+
+<Step ex="5.3-q2">
+
+## Cari nilai agar tegak lurus
+
+<NumberExercise
+  id="5.3-q2"
+  prompt="Berapa nilai $x$ agar $(x, 2)$ tegak lurus dengan $(4, -1)$?"
+  answer={0.5}
+  hint="Hasil kali titiknya harus 0: $4x - 2 = 0$."
+/>
+
+</Step>
+
+<Step>
+
+## Persamaan bidang
+
+Sebuah bidang di $\mathbb{R}^3$ ditentukan oleh satu titik $P$ di bidang itu dan satu vektor normal $n = (a, b, c)$ yang tegak lurus bidang. Titik $(x, y, z)$ ada di bidang bila vektor dari $P$ ke titik itu tegak lurus $n$. Hasilnya:
+
+$$
+a x + b y + c z = n \cdot P
+$$
+
+Ruas kanan hanyalah sebuah bilangan tetap, yang kita sebut $d$.
+
+</Step>
+
+<Step ex="5.3-q3">
+
+## Cari konstanta bidang
+
+<NumberExercise
+  id="5.3-q3"
+  prompt="Bidang melalui titik $(1, 0, 0)$ dengan vektor normal $(2, 3, 4)$ berbentuk $2x + 3y + 4z = d$. Berapa $d$?"
+  answer={2}
+  hint="$d = n \cdot P$."
+/>
+
+</Step>
+
+<Step>
+
+## Garis di R3
+
+Garis di $\mathbb{R}^3$ ditentukan oleh satu titik $P_0$ dan satu vektor arah $d$. Semua titiknya ditulis dalam bentuk parameter:
+
+$$
+(x, y, z) = P_0 + t\,d, \qquad t \in \mathbb{R}
+$$
+
+Contoh: garis melalui $(1, 2, 3)$ dengan arah $(1, 0, -1)$ adalah $(x, y, z) = (1 + t,\ 2,\ 3 - t)$. Setiap nilai $t$ memberi satu titik pada garis, misalnya $t = 2$ memberi $(3, 2, 1)$.
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $u \perp v$ jika dan hanya jika $u \cdot v = 0$.
+- Bidang dengan normal $n = (a, b, c)$ melalui $P$: $a x + b y + c z = n \cdot P$.
+- Garis di $\mathbb{R}^3$: $P_0 + t\,d$ dengan parameter $t$.
+
+Itu penutup bab vektor.
+
+</Step>
