@@ -1,0 +1,85 @@
+---
+title: Adjoin dan invers lewat adjoin
+---
+
+<Step>
+
+## Apa itu adjoin?
+
+Susun semua kofaktor $C_{ij}$ ke dalam sebuah matriks pada posisi yang sama, lalu transposkan. Hasilnya disebut adjoin dan ditulis $\operatorname{adj}(A)$.
+
+Untuk matriks $2 \times 2$ ada jalan pintas:
+
+$$
+\operatorname{adj}\begin{bmatrix}a&b\\c&d\end{bmatrix} = \begin{bmatrix}d&-b\\-c&a\end{bmatrix}
+$$
+
+Diagonal utama saling bertukar, dua entri lainnya hanya berganti tanda.
+
+</Step>
+
+<Step ex="4.3-q1">
+
+## Adjoin matriks 2x2
+
+<MatrixExercise
+  id="4.3-q1"
+  prompt="Tentukan adjoin dari $\begin{bmatrix}1&2\\3&4\end{bmatrix}$."
+  answer={[[4, -2], [-3, 1]]}
+  hint="Untuk 2x2: tukar diagonal utama, ubah tanda diagonal lainnya."
+/>
+
+</Step>
+
+<Step>
+
+## Invers lewat adjoin
+
+Adjoin memberi rumus invers yang berlaku untuk ukuran berapa pun:
+
+$$
+A^{-1} = \frac{1}{\det A}\operatorname{adj}(A)
+$$
+
+Rumus ini hanya bisa dipakai bila $\det A \ne 0$, sebab kita membagi dengan determinan. Jadi $A$ punya invers jika dan hanya jika $\det A \ne 0$.
+
+</Step>
+
+<Step ex="4.3-q2">
+
+## Hitung invers
+
+<MatrixExercise
+  id="4.3-q2"
+  prompt="Tentukan invers $\begin{bmatrix}1&2\\3&4\end{bmatrix}$ dengan $A^{-1}=\operatorname{adj}(A)/\det A$. Pecahan boleh ditulis seperti 3/2."
+  answer={[[-2, 1], [1.5, -0.5]]}
+  hint="Determinannya $-2$."
+/>
+
+</Step>
+
+<Step ex="4.3-q3">
+
+## Syarat adanya invers
+
+<ChoiceExercise
+  id="4.3-q3"
+  prompt="Matriks persegi $A$ punya invers jika dan hanya jika..."
+  options={["$\\det A \\neq 0$", "$\\det A = 0$", "$A$ simetri"]}
+  correct={0}
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $\operatorname{adj}(A)$ = transpos dari matriks kofaktor.
+- Untuk $2 \times 2$: tukar diagonal utama, ubah tanda diagonal lainnya.
+- $A^{-1} = \frac{1}{\det A}\operatorname{adj}(A)$.
+- $A$ punya invers jika dan hanya jika $\det A \ne 0$.
+
+Berikutnya: vektor di $\mathbb{R}^2$ dan $\mathbb{R}^3$.
+
+</Step>
