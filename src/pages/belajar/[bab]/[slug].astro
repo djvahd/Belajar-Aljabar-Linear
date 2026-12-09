@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import VektorFace from '../../../components/VektorFace';
+import PixelIcon from '../../../components/PixelIcon';
 import { curriculum, lessonHref, nextLessonAfter } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
 
@@ -26,21 +27,21 @@ export function getStaticPaths() {
 const { chapter, chapterNumber, lesson, Content } = Astro.props;
 const next = nextLessonAfter(lesson.id);
 const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
-const nextLabel = next ? `Lanjut ke ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta materi';
+const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta level';
 ---
 
 <Layout title={`${lesson.id} ${lesson.title}`}>
   <div data-lesson={lesson.id}>
     <div class="lesson-head">
-      <a href="/peta/">← Peta Materi</a>
-      <p class="muted">Bab {chapterNumber}. {chapter.title}</p>
-      <h1>{lesson.id} {lesson.title}</h1>
+      <a href="/peta/">← Peta Level</a>
+      <p class="world-tag">DUNIA {chapterNumber} · {chapter.title}</p>
+      <h1><small class="level-no">Level {lesson.id}</small> {lesson.title}</h1>
     </div>
 
     <div id="locked" class="card lesson-panel" hidden>
       <VektorFace client:load mood="bingung" size={100} />
-      <p>Pelajaran ini masih terkunci. Selesaikan pelajaran sebelumnya dulu ya.</p>
-      <a class="btn btn-primary" href="/peta/">Buka peta materi</a>
+      <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
+      <a class="btn btn-primary" href="/peta/">Buka peta level</a>
     </div>
 
     <div id="steps">
@@ -49,7 +50,8 @@ const nextLabel = next ? `Lanjut ke ${next.lesson.id} ${next.lesson.title}` : 'K
 
     <div id="complete" class="card lesson-panel" hidden>
       <VektorFace client:load mood="senang" size={110} />
-      <h2>Pelajaran selesai!</h2>
+      <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
+      <h2>LEVEL SELESAI!</h2>
       <p id="award"></p>
       <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
     </div>

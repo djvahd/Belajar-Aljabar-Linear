@@ -1,22 +1,57 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { levelOf } from '../lib/level';
 import { progress, useProgress } from '../lib/progressClient';
+import PixelIcon from './PixelIcon';
 
-/** XP dan streak di header. Memberi tahu bila progres tidak bisa disimpan di browser. */
+/** HUD di header: level, bilah XP, dan streak. Memberi tahu bila progres tidak bisa disimpan. */
 export default function StatusBar() {
   const state = useProgress();
   const [mounted, setMounted] = useState(false);
+  const [toast, setToast] = useState<number | null>(null);
+  const lastLevel = useRef<number | null>(null);
   useEffect(() => setMounted(true), []);
+
+  const { level, into, per } = levelOf(state.xp);
   const unsaved = mounted && !progress.isPersistent();
 
+  // Banner "naik level" hanya muncul saat level bertambah setelah halaman dimuat.
+  useEffect(() => {
+    if (!mounted) return;
+    if (lastLevel.current !== null && level > lastLevel.current) {
+      setToast(level);
+      const t = setTimeout(() => setToast(null), 3500);
+      lastLevel.current = level;
+      return () => clearTimeout(t);
+    }
+    lastLevel.current = level;
+  }, [level, mounted]);
+
   return (
-    <div className="nav" aria-label="Status belajar">
+    <div className="hud" aria-label="Status belajar">
       {unsaved && (
         <span className="chip-note" role="status">
           Progres tidak tersimpan
         </span>
       )}
-      <span className="chip" title="Total XP">⭐ {state.xp}</span>
-      <span className="chip" title="Streak belajar harian">🔥 {state.streak.count}</span>
+      <span className="chip chip-level" title={`${into}/${per} XP menuju level berikutnya`}>
+        LV {level}
+      </span>
+      <span className="xpbar" role="progressbar" aria-label="XP menuju level berikutnya" aria-valuenow={into} aria-valuemin={0} aria-valuemax={per}>
+        <span style={{ width: `${(into / per) * 100}%` }} />
+      </span>
+      <span className="chip" title="Total XP">
+        <PixelIcon name="star" size={16} className="c-yellow" />
+        <span aria-label={`${state.xp} XP`}>{state.xp}</span>
+      </span>
+      <span className="chip" title="Streak belajar harian">
+        <PixelIcon name="flame" size={16} className="c-orange" />
+        <span aria-label={`streak ${state.streak.count} hari`}>{state.streak.count}</span>
+      </span>
+      {toast !== null && (
+        <div className="levelup" role="status">
+          <PixelIcon name="star" size={20} className="c-yellow" /> LEVEL UP! Kamu naik ke level {toast}
+        </div>
+      )}
     </div>
   );
 }
