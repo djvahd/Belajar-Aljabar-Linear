@@ -1,0 +1,89 @@
+---
+title: Mencari nilai dan vektor eigen
+---
+
+<Step>
+
+## Dari $Av = \lambda v$ ke persamaan karakteristik
+
+Tulis $\lambda v$ sebagai $\lambda I v$, lalu pindahkan ke satu sisi:
+
+$$
+Av = \lambda v \iff (A - \lambda I)v = 0
+$$
+
+Ini adalah sistem homogen. Kita menginginkan $v \ne 0$, jadi sistem harus punya solusi tak nol. Itu terjadi hanya bila matriks $A - \lambda I$ tidak punya invers, yaitu
+
+$$
+\det(A - \lambda I) = 0
+$$
+
+Persamaan ini disebut **persamaan karakteristik**. Akar-akarnya adalah nilai eigen.
+
+</Step>
+
+<Step ex="6.2-q3">
+
+## Ingat persamaannya
+
+<ChoiceExercise
+  id="6.2-q3"
+  prompt="Nilai eigen $A$ dicari dari persamaan..."
+  options={["$\\det(A - \\lambda I) = 0$", "$\\det(A + \\lambda I) = 1$", "$A\\lambda = 0$"]}
+  correct={0}
+/>
+
+</Step>
+
+<Step>
+
+## Contoh matriks $2 \times 2$
+
+Ambil $A = \begin{bmatrix}2&1\\1&2\end{bmatrix}$. Maka
+
+$$
+\det(A - \lambda I) = (2-\lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3)
+$$
+
+Jadi nilai eigennya $\lambda = 1$ dan $\lambda = 3$. Untuk matriks $2 \times 2$, persamaannya selalu berbentuk $\lambda^2 - (\text{jejak})\lambda + \det A = 0$.
+
+Berikutnya, untuk tiap $\lambda$ selesaikan $(A - \lambda I)v = 0$. Untuk $\lambda = 3$ diperoleh $-x + y = 0$, sehingga $v = (1, 1)$. Untuk $\lambda = 1$ diperoleh $x + y = 0$, sehingga $v = (1, -1)$. Kelipatan tak nol dari vektor ini juga vektor eigen.
+
+</Step>
+
+<Step ex="6.2-q1">
+
+## Pakai persamaan karakteristik
+
+<NumberExercise
+  id="6.2-q1"
+  prompt="Untuk $A=\begin{bmatrix}2&1\\1&2\end{bmatrix}$, persamaan karakteristiknya $\lambda^2 - 4\lambda + 3 = 0$. Berapa nilai eigen yang terbesar?"
+  answer={3}
+  hint="Faktorkan: $(\lambda - 1)(\lambda - 3) = 0$."
+/>
+
+</Step>
+
+<Step ex="6.2-q2">
+
+## Coba matriks lain
+
+<NumberExercise
+  id="6.2-q2"
+  prompt="Untuk $A=\begin{bmatrix}4&1\\2&3\end{bmatrix}$ (jejak 7, determinan 10), berapa nilai eigen yang terkecil?"
+  answer={2}
+  hint="$\lambda^2 - 7\lambda + 10 = 0$."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $Av = \lambda v$ setara dengan $(A - \lambda I)v = 0$.
+- Solusi tak nol ada hanya bila $\det(A - \lambda I) = 0$ (persamaan karakteristik).
+- Langkah kerja: hitung nilai $\lambda$, lalu untuk tiap $\lambda$ selesaikan $(A - \lambda I)v = 0$ untuk mendapat vektor eigen.
+- Pada matriks $2 \times 2$: $\lambda^2 - (\text{jejak})\lambda + \det A = 0$.
+
+</Step>
