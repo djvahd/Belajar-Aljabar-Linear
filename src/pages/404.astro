@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import VektorFace from '../components/VektorFace';
+---
+
+<Layout title="Halaman tidak ditemukan">
+  <section class="hero">
+    <VektorFace client:load mood="bingung" size={130} />
+    <h1>Waduh, halaman ini tidak ketemu.</h1>
+    <p>Mungkin tautannya salah, atau pelajarannya belum ditulis.</p>
+    <a class="btn btn-primary" href="/peta/">Ke peta materi</a>
+  </section>
+</Layout>
