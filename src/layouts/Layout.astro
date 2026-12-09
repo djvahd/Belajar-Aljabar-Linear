@@ -1,0 +1,41 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import StatusBar from '../components/StatusBar';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.' } = Astro.props;
+const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{fullTitle}</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦊%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/">🦊 Belajar Aljabar Linear</a>
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="/peta/">Peta Materi</a>
+          <a href="/profil/" class="hide-sm">Profil</a>
+          <StatusBar client:load />
+        </nav>
+      </div>
+    </header>
+    <main class="container page">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,13 +1,18 @@
 ---
-import '../styles/global.css';
+import Layout from '../layouts/Layout.astro';
+import VektorFace from '../components/VektorFace';
+import ContinueButton from '../components/ContinueButton';
 ---
 
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <title>Belajar Aljabar Linear</title>
-  </head>
-  <body>
-    <h1>Belajar Aljabar Linear</h1>
-  </body>
-</html>
+<Layout title="Belajar Aljabar Linear">
+  <section class="hero">
+    <VektorFace client:load mood="semangat" size={150} />
+    <h1>Aljabar Linear, pelan-pelan, sambil main.</h1>
+    <p>
+      Matriks, SPL, determinan, vektor, nilai eigen, sampai transformasi linear. Baca singkat,
+      coba sendiri, kumpulkan XP bareng Vektor si rubah. Gratis dan jalan di browser.
+    </p>
+    <ContinueButton client:load />
+    <a href="/peta/">Lihat peta materi</a>
+  </section>
+</Layout>

@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ChapterMap from '../components/ChapterMap';
+---
+
+<Layout title="Peta Materi">
+  <h1>Peta Materi</h1>
+  <p class="muted">Selesaikan semua pelajaran di satu bab untuk membuka bab berikutnya.</p>
+  <ChapterMap client:load />
+</Layout>
