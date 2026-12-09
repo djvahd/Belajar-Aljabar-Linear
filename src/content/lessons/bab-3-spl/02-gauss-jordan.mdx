@@ -1,0 +1,79 @@
+---
+title: Gauss dan Gauss-Jordan
+---
+
+<Step>
+
+## Dua cara memakai OBE
+
+Mulailah dengan menulis SPL sebagai matriks yang diperbanyak $[A \mid b]$. Setelah itu ada dua jalan:
+
+- **Gauss**: lakukan OBE sampai matriks berbentuk eselon baris, lalu cari variabel satu per satu dari baris paling bawah ke atas (substitusi mundur).
+- **Gauss-Jordan**: lanjutkan OBE sampai eselon baris tereduksi. Nilai variabel langsung terbaca dari kolom paling kanan.
+
+</Step>
+
+<Step ex="3.2-q3">
+
+## Bedanya di mana?
+
+<ChoiceExercise
+  id="3.2-q3"
+  prompt="Apa beda metode Gauss dan Gauss-Jordan?"
+  options={["Gauss berhenti di bentuk eselon baris lalu memakai substitusi mundur; Gauss-Jordan lanjut sampai eselon baris tereduksi", "Tidak ada bedanya", "Gauss hanya untuk dua variabel"]}
+  correct={0}
+/>
+
+</Step>
+
+<Step>
+
+## Contoh tiga variabel
+
+Perhatikan sistem
+
+$$
+\begin{aligned} x + y + 2z &= 9 \\ 2x + 4y - 3z &= 1 \\ 3x + 6y - 5z &= 0 \end{aligned}
+$$
+
+Matriks yang diperbanyaknya adalah $\begin{bmatrix}1&1&2&9\\2&4&-3&1\\3&6&-5&0\end{bmatrix}$. Langkah pertama yang masuk akal: kosongkan kolom 1 di bawah 1 utama, yaitu baris 2 dikurangi $2$ kali baris 1 dan baris 3 dikurangi $3$ kali baris 1. Lanjutkan sampai tereduksi, maka solusinya muncul: $x = 1$, $y = 2$, $z = 3$.
+
+</Step>
+
+<Step ex="3.2-q1">
+
+## Selesaikan dengan Gauss-Jordan
+
+<RowOpExercise
+  id="3.2-q1"
+  prompt="Selesaikan SPL $x+y+2z=9$, $2x+4y-3z=1$, $3x+6y-5z=0$ dengan Gauss-Jordan: ubah matriks yang diperbanyak ke eselon baris tereduksi."
+  start={[[1, 1, 2, 9], [2, 4, -3, 1], [3, 6, -5, 0]]}
+  goal="rref"
+  augmented
+  hint="Mulai dengan baris 2 dikurangi 2 kali baris 1 dan baris 3 dikurangi 3 kali baris 1."
+/>
+
+</Step>
+
+<Step ex="3.2-q2">
+
+## Baca hasilnya
+
+<NumberExercise
+  id="3.2-q2"
+  prompt="Hasil eselon tereduksinya adalah $\begin{bmatrix}1&0&0&1\\0&1&0&2\\0&0&1&3\end{bmatrix}$. Berapa nilai $x + y + z$?"
+  answer={6}
+  hint="Baca x, y, z dari kolom paling kanan."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Tulis SPL sebagai $[A \mid b]$, lalu olah dengan OBE.
+- Gauss: sampai eselon baris, lalu substitusi mundur.
+- Gauss-Jordan: sampai eselon baris tereduksi, solusi terbaca langsung.
+
+</Step>
