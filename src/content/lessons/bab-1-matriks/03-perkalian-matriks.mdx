@@ -1,0 +1,89 @@
+---
+title: Perkalian matriks
+---
+
+<Step>
+
+## Kapan $AB$ bisa dihitung?
+
+Matriks $A$ berordo $m \times n$ boleh dikalikan dengan $B$ berordo $p \times q$ hanya bila **banyak kolom $A$ sama dengan banyak baris $B$**, yaitu $n = p$. Hasilnya berordo $m \times q$: baris dari $A$, kolom dari $B$.
+
+Contoh: $2 \times 3$ dikali $3 \times 5$ menghasilkan $2 \times 5$.
+
+</Step>
+
+<Step ex="1.3-q3">
+
+## Tentukan ordo hasil
+
+<ChoiceExercise
+  id="1.3-q3"
+  prompt="$A$ berordo $2 \times 3$ dan $B$ berordo $3 \times 4$. Berapa ordo $AB$?"
+  options={["$2 \\times 4$", "$3 \\times 3$", "$4 \\times 2$", "$AB$ tidak terdefinisi"]}
+  correct={0}
+  hint="Hasilnya: baris dari A, kolom dari B."
+/>
+
+</Step>
+
+<Step>
+
+## Menghitung satu entri
+
+Entri baris $i$ kolom $j$ dari $AB$ didapat dari **baris ke-$i$ milik $A$** dan **kolom ke-$j$ milik $B$**. Kalikan pasangan entri yang berurutan, lalu jumlahkan semuanya.
+
+Misalnya baris $(1, 2)$ dan kolom $(5, 7)$ memberi $1 \cdot 5 + 2 \cdot 7 = 19$.
+
+</Step>
+
+<Step ex="1.3-q1">
+
+## Coba satu entri
+
+<NumberExercise
+  id="1.3-q1"
+  prompt="Untuk $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ dan $B=\begin{bmatrix}5&6\\7&8\end{bmatrix}$, berapa entri baris 1 kolom 1 dari $AB$?"
+  answer={19}
+  hint="Baris 1 dari A dikali kolom 1 dari B: 1·5 + 2·7."
+/>
+
+</Step>
+
+<Step>
+
+## Seluruh hasil dan urutan perkalian
+
+Untuk mendapatkan seluruh matriks hasil, ulangi cara tadi untuk setiap pasangan baris dan kolom. Dengan $A = \begin{bmatrix}1&2\\3&4\end{bmatrix}$ dan $B = \begin{bmatrix}0&1\\1&0\end{bmatrix}$:
+
+$$
+AB = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}, \qquad BA = \begin{bmatrix} 3 & 4 \\ 1 & 2 \end{bmatrix}
+$$
+
+Hasilnya berbeda, jadi $AB \ne BA$. Perkalian matriks **tidak komutatif**: urutan faktor menentukan hasil.
+
+</Step>
+
+<Step ex="1.3-q2">
+
+## Hitung $AB$ lengkap
+
+<MatrixExercise
+  id="1.3-q2"
+  prompt="Hitung $AB$ dengan $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ dan $B=\begin{bmatrix}0&1\\1&0\end{bmatrix}$."
+  answer={[[2, 1], [4, 3]]}
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $AB$ terdefinisi bila kolom $A$ = baris $B$.
+- Ordo hasil: baris $A$ × kolom $B$.
+- Entri $(i,j)$ = jumlah hasil kali pasangan dari baris $i$ $A$ dan kolom $j$ $B$.
+- Pada umumnya $AB \ne BA$.
+
+Berikutnya: transpos dan beberapa matriks khusus.
+
+</Step>
