@@ -1,0 +1,77 @@
+---
+title: Eselon tereduksi
+---
+
+<Step>
+
+## Satu syarat tambahan
+
+Matriks **eselon baris tereduksi** adalah matriks eselon baris yang punya syarat lebih ketat: pada kolom yang memuat 1 utama, semua entri lainnya harus $0$, baik di atas maupun di bawah 1 utama itu.
+
+Jadi $\begin{bmatrix}1&0&3\0&1&4\end{bmatrix}$ tereduksi, sedangkan $\begin{bmatrix}1&2&3\0&1&4\end{bmatrix}$ hanya eselon biasa karena ada angka $2$ di atas 1 utama kolom 2.
+
+</Step>
+
+<Step ex="2.2-q2">
+
+## Eselon biasa atau tereduksi?
+
+<ChoiceExercise
+  id="2.2-q2"
+  prompt="Matriks $\begin{bmatrix}1&2\0&1\end{bmatrix}$ berbentuk..."
+  options={["Eselon baris, tetapi bukan eselon baris tereduksi", "Eselon baris tereduksi", "Bukan bentuk eselon"]}
+  correct={0}
+  hint="Lihat kolom 2: ada angka selain 1 utamanya?"
+/>
+
+</Step>
+
+<Step>
+
+## Dari eselon ke tereduksi
+
+Bila matriks sudah eselon, kerjakan dari 1 utama paling bawah ke atas. Untuk setiap 1 utama, **kurangkan kelipatan barisnya** dari baris-baris di atasnya sampai entri di atas 1 utama itu menjadi $0$.
+
+Misalnya pada $\begin{bmatrix}1&2&3\0&1&4\end{bmatrix}$, kurangi baris 1 dengan $2$ kali baris 2 agar entri $2$ itu hilang.
+
+Hasil akhirnya **unik**: matriks yang sama akan menghasilkan satu bentuk eselon tereduksi saja, apa pun urutan OBE yang kamu pilih.
+
+</Step>
+
+<Step ex="2.2-q1">
+
+## Hapus entri di atas 1 utama
+
+<RowOpExercise
+  id="2.2-q1"
+  prompt="Matriks ini sudah eselon. Ubah ke **eselon baris tereduksi**."
+  start={[[1, 2, 3], [0, 1, 4]]}
+  goal="rref"
+  hint="Kurangi baris 1 dengan 2 kali baris 2."
+/>
+
+</Step>
+
+<Step ex="2.2-q3">
+
+## Dari awal sampai tereduksi
+
+<RowOpExercise
+  id="2.2-q3"
+  prompt="Ubah ke **eselon baris tereduksi**."
+  start={[[2, 4, 2], [1, 3, 0]]}
+  goal="rref"
+  hint="Mulai dengan baris 1 dikali 1/2."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- Eselon baris tereduksi = eselon baris + nol di atas dan di bawah setiap 1 utama.
+- Dari bentuk eselon, hapus entri di atas 1 utama dengan OBE.
+- Bentuk eselon baris tereduksi sebuah matriks selalu unik.
+
+</Step>

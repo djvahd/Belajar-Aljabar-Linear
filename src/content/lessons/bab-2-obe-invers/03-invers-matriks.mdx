@@ -1,0 +1,82 @@
+---
+title: Invers matriks
+---
+
+<Step>
+
+## Apa itu invers?
+
+Invers dari $A$, ditulis $A^{-1}$, adalah matriks yang bila dikalikan dengan $A$ memberi matriks identitas:
+
+$$
+AA^{-1} = A^{-1}A = I
+$$
+
+Hanya matriks **persegi** yang bisa punya invers, dan tidak semua matriks persegi punya. Seperti $\frac{1}{5}$ yang membatalkan perkalian dengan $5$, $A^{-1}$ membatalkan perkalian dengan $A$.
+
+</Step>
+
+<Step ex="2.3-q3">
+
+## Punya invers atau tidak?
+
+<ChoiceExercise
+  id="2.3-q3"
+  prompt="Apakah $\begin{bmatrix}1&2\2&4\end{bmatrix}$ punya invers?"
+  options={["Ya", "Tidak, karena baris keduanya kelipatan baris pertama (determinannya 0)"]}
+  correct={1}
+/>
+
+</Step>
+
+<Step>
+
+## Mencari invers dengan OBE
+
+Tulis $A$ dan $I$ berdampingan sebagai matriks $[A \mid I]$. Lakukan OBE pada seluruh baris sampai bagian kiri menjadi $I$. Bagian kanan otomatis berubah menjadi $A^{-1}$:
+
+$$
+[A \mid I] \;\longrightarrow\; [I \mid A^{-1}]
+$$
+
+Jika di tengah jalan bagian kiri muncul baris nol dan tidak mungkin menjadi $I$, berarti $A$ **tidak punya invers**.
+
+</Step>
+
+<Step ex="2.3-q2">
+
+## Praktik dengan $[A \mid I]$
+
+<RowOpExercise
+  id="2.3-q2"
+  prompt="Cari invers $\begin{bmatrix}1&2\3&7\end{bmatrix}$: ubah $[A \mid I]$ ini menjadi $[I \mid A^{-1}]$ (eselon baris tereduksi)."
+  start={[[1, 2, 1, 0], [3, 7, 0, 1]]}
+  goal="rref"
+  augmented
+  hint="Kurangi baris 2 dengan 3 kali baris 1, lalu kurangi baris 1 dengan 2 kali baris 2."
+/>
+
+</Step>
+
+<Step ex="2.3-q1">
+
+## Tulis inversnya
+
+<MatrixExercise
+  id="2.3-q1"
+  prompt="Tentukan $A^{-1}$ untuk $A=\begin{bmatrix}2&1\5&3\end{bmatrix}$."
+  answer={[[3, -1], [-5, 2]]}
+  hint="Untuk matriks 2x2 dengan determinan 1: tukar entri diagonal utama dan ubah tanda entri lainnya."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $A^{-1}$ memenuhi $AA^{-1} = A^{-1}A = I$ dan hanya ada untuk matriks persegi tertentu.
+- Cara mencari: ubah $[A \mid I]$ menjadi $[I \mid A^{-1}]$ dengan OBE.
+- Bila bagian kiri tidak bisa menjadi $I$, matriks tidak punya invers.
+
+</Step>
