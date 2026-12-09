@@ -69,7 +69,7 @@ a { color: var(--orange-dark); }
 }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(2px); border-bottom-width: 2px; }
-.btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
 .btn-primary { background: var(--orange); border-color: var(--orange-dark); color: #fff; }
 .btn-small { padding: 0.25rem 0.8rem; font-size: 0.9rem; }
