@@ -1,0 +1,66 @@
+---
+title: Metode invers
+---
+
+<Step>
+
+## Memakai invers untuk menyelesaikan SPL
+
+Sistem dengan $n$ persamaan dan $n$ variabel dapat ditulis $Ax = b$. Bila $A$ punya invers, kalikan kedua ruas dari kiri dengan $A^{-1}$:
+
+$$
+x = A^{-1}b
+$$
+
+Jadi begitu inversnya diketahui, solusi didapat hanya dengan satu perkalian matriks.
+
+</Step>
+
+<Step ex="3.3-q2">
+
+## Kapan boleh dipakai?
+
+<ChoiceExercise
+  id="3.3-q2"
+  prompt="Metode invers $x = A^{-1}b$ dapat dipakai bila..."
+  options={["$A$ persegi dan punya invers", "$A$ berukuran sembarang", "$b$ adalah vektor nol"]}
+  correct={0}
+/>
+
+</Step>
+
+<Step>
+
+## Contoh hitung
+
+Ambil $A = \begin{bmatrix}2&1\\5&3\end{bmatrix}$ dengan $A^{-1} = \begin{bmatrix}3&-1\\-5&2\end{bmatrix}$ dan $b = \begin{bmatrix}1\\2\end{bmatrix}$. Maka
+
+$$
+x = A^{-1}b = \begin{bmatrix}3\cdot 1 + (-1)\cdot 2 \\ -5\cdot 1 + 2\cdot 2\end{bmatrix}
+$$
+
+Kerjakan perkalian itu untuk mendapatkan $x$. Bila $A$ tidak punya invers, atau bukan persegi, metode ini tidak bisa dipakai dan kita kembali ke OBE.
+
+</Step>
+
+<Step ex="3.3-q1">
+
+## Hitung $x$
+
+<MatrixExercise
+  id="3.3-q1"
+  prompt="Selesaikan $Ax=b$ dengan $A=\begin{bmatrix}2&1\\5&3\end{bmatrix}$ dan $b=\begin{bmatrix}1\\2\end{bmatrix}$. Gunakan $A^{-1}=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}$. Isi $x$ (dua baris, satu kolom)."
+  answer={[[1], [-1]]}
+  hint="Hitung $A^{-1}b$."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- $Ax = b$ dengan $A$ persegi dan punya invers memberi $x = A^{-1}b$.
+- Bila $A$ tidak punya invers, metode ini gagal; pakai Gauss atau Gauss-Jordan.
+
+</Step>
