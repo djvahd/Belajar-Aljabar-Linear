@@ -8,7 +8,7 @@ title: Eselon tereduksi
 
 Matriks **eselon baris tereduksi** adalah matriks eselon baris yang punya syarat lebih ketat: pada kolom yang memuat 1 utama, semua entri lainnya harus $0$, baik di atas maupun di bawah 1 utama itu.
 
-Jadi $\begin{bmatrix}1&0&3\0&1&4\end{bmatrix}$ tereduksi, sedangkan $\begin{bmatrix}1&2&3\0&1&4\end{bmatrix}$ hanya eselon biasa karena ada angka $2$ di atas 1 utama kolom 2.
+Jadi $\begin{bmatrix}1&0&3\\0&1&4\end{bmatrix}$ tereduksi, sedangkan $\begin{bmatrix}1&2&3\\0&1&4\end{bmatrix}$ hanya eselon biasa karena ada angka $2$ di atas 1 utama kolom 2.
 
 </Step>
 
@@ -18,7 +18,7 @@ Jadi $\begin{bmatrix}1&0&3\0&1&4\end{bmatrix}$ tereduksi, sedangkan $\begin{bmat
 
 <ChoiceExercise
   id="2.2-q2"
-  prompt="Matriks $\begin{bmatrix}1&2\0&1\end{bmatrix}$ berbentuk..."
+  prompt="Matriks $\begin{bmatrix}1&2\\0&1\end{bmatrix}$ berbentuk..."
   options={["Eselon baris, tetapi bukan eselon baris tereduksi", "Eselon baris tereduksi", "Bukan bentuk eselon"]}
   correct={0}
   hint="Lihat kolom 2: ada angka selain 1 utamanya?"
@@ -32,7 +32,7 @@ Jadi $\begin{bmatrix}1&0&3\0&1&4\end{bmatrix}$ tereduksi, sedangkan $\begin{bmat
 
 Bila matriks sudah eselon, kerjakan dari 1 utama paling bawah ke atas. Untuk setiap 1 utama, **kurangkan kelipatan barisnya** dari baris-baris di atasnya sampai entri di atas 1 utama itu menjadi $0$.
 
-Misalnya pada $\begin{bmatrix}1&2&3\0&1&4\end{bmatrix}$, kurangi baris 1 dengan $2$ kali baris 2 agar entri $2$ itu hilang.
+Misalnya pada $\begin{bmatrix}1&2&3\\0&1&4\end{bmatrix}$, kurangi baris 1 dengan $2$ kali baris 2 agar entri $2$ itu hilang.
 
 Hasil akhirnya **unik**: matriks yang sama akan menghasilkan satu bentuk eselon tereduksi saja, apa pun urutan OBE yang kamu pilih.
 

@@ -22,7 +22,7 @@ Hanya matriks **persegi** yang bisa punya invers, dan tidak semua matriks perseg
 
 <ChoiceExercise
   id="2.3-q3"
-  prompt="Apakah $\begin{bmatrix}1&2\2&4\end{bmatrix}$ punya invers?"
+  prompt="Apakah $\begin{bmatrix}1&2\\2&4\end{bmatrix}$ punya invers?"
   options={["Ya", "Tidak, karena baris keduanya kelipatan baris pertama (determinannya 0)"]}
   correct={1}
 />
@@ -49,7 +49,7 @@ Jika di tengah jalan bagian kiri muncul baris nol dan tidak mungkin menjadi $I$,
 
 <RowOpExercise
   id="2.3-q2"
-  prompt="Cari invers $\begin{bmatrix}1&2\3&7\end{bmatrix}$: ubah $[A \mid I]$ ini menjadi $[I \mid A^{-1}]$ (eselon baris tereduksi)."
+  prompt="Cari invers $\begin{bmatrix}1&2\\3&7\end{bmatrix}$: ubah $[A \mid I]$ ini menjadi $[I \mid A^{-1}]$ (eselon baris tereduksi)."
   start={[[1, 2, 1, 0], [3, 7, 0, 1]]}
   goal="rref"
   augmented
@@ -64,7 +64,7 @@ Jika di tengah jalan bagian kiri muncul baris nol dan tidak mungkin menjadi $I$,
 
 <MatrixExercise
   id="2.3-q1"
-  prompt="Tentukan $A^{-1}$ untuk $A=\begin{bmatrix}2&1\5&3\end{bmatrix}$."
+  prompt="Tentukan $A^{-1}$ untuk $A=\begin{bmatrix}2&1\\5&3\end{bmatrix}$."
   answer={[[3, -1], [-5, 2]]}
   hint="Untuk matriks 2x2 dengan determinan 1: tukar entri diagonal utama dan ubah tanda entri lainnya."
 />
