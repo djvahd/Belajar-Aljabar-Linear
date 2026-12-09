@@ -1,0 +1,78 @@
+---
+title: SPL dan solusinya
+---
+
+<Step>
+
+## Persamaan dan sistem linear
+
+Persamaan linear adalah persamaan seperti $a_1x_1 + a_2x_2 + \dots + a_nx_n = b$, dengan variabel yang hanya berpangkat satu. Beberapa persamaan semacam itu yang dipakai bersamaan disebut **sistem persamaan linear (SPL)**.
+
+**Solusi** SPL adalah nilai-nilai variabel yang memenuhi *semua* persamaan sekaligus. Contohnya $x = 3, y = 2$ adalah solusi dari $x + y = 5$ dan $x - y = 1$.
+
+</Step>
+
+<Step ex="3.1-q1">
+
+## Cari solusinya
+
+<NumberExercise
+  id="3.1-q1"
+  prompt="Dari sistem $x + y = 5$ dan $x - y = 1$, berapa nilai $x$?"
+  answer={3}
+  hint="Jumlahkan kedua persamaan."
+/>
+
+</Step>
+
+<Step>
+
+## Tiga kemungkinan solusi
+
+Sebuah SPL selalu berada di salah satu dari tiga keadaan:
+
+- **Tepat satu solusi**, misalnya $x + y = 2$ dan $x - y = 0$.
+- **Tak hingga banyak solusi**, bila persamaan-persamaannya sebenarnya "sama".
+- **Tidak ada solusi**, bila persamaan-persamaannya saling bertentangan.
+
+Tidak ada kemungkinan "tepat dua solusi" atau "tepat tiga solusi".
+
+</Step>
+
+<Step ex="3.1-q2">
+
+## Persamaan yang bertentangan
+
+<ChoiceExercise
+  id="3.1-q2"
+  prompt="Sistem $x + y = 2$ dan $x + y = 3$ memiliki..."
+  options={["Tepat satu solusi", "Tak hingga banyak solusi", "Tidak ada solusi"]}
+  correct={2}
+  hint="Bisakah $x + y$ sekaligus bernilai 2 dan 3?"
+/>
+
+</Step>
+
+<Step ex="3.1-q3">
+
+## Persamaan yang "sama"
+
+<ChoiceExercise
+  id="3.1-q3"
+  prompt="Sistem $2x + 2y = 4$ dan $x + y = 2$ memiliki..."
+  options={["Tepat satu solusi", "Tak hingga banyak solusi", "Tidak ada solusi"]}
+  correct={1}
+  hint="Bandingkan persamaan pertama dengan dua kali persamaan kedua."
+/>
+
+</Step>
+
+<Step>
+
+## Ringkasan
+
+- SPL adalah kumpulan persamaan linear; solusinya memenuhi semuanya sekaligus.
+- Kemungkinannya: satu solusi, tak hingga solusi, atau tidak ada solusi.
+- SPL dapat ditulis sebagai matriks yang diperbanyak $[A \mid b]$, berisi koefisien dan konstanta. Matriks ini yang akan kita olah dengan OBE.
+
+</Step>
