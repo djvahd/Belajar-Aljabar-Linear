@@ -73,10 +73,10 @@ export default function TransformExercise({ id, prompt, goal, hint }: Props) {
             {RANGE.map((k) => (
               <Line.Segment key={`h${k}`} point1={map([-3, k])} point2={map([3, k])} color="#ff8a3d" opacity={0.35} />
             ))}
-            <Polygon points={SQUARE.map(mapGoal)} color="#2bb5a0" fillOpacity={0} strokeStyle="dashed" />
+            <Polygon points={SQUARE.map(mapGoal)} color="#3ddbc0" fillOpacity={0} strokeStyle="dashed" />
             <Polygon points={SQUARE.map(map)} color="#ff8a3d" fillOpacity={0.25} />
-            <Vector tip={map([1, 0])} color="#d63c41" />
-            <Vector tip={map([0, 1])} color="#2563eb" />
+            <Vector tip={map([1, 0])} color="#ff7a7f" />
+            <Vector tip={map([0, 1])} color="#6aa8ff" />
           </Mafs>
         </div>
         <p className="muted">Kotak jingga adalah bayangan kotak satuan. Kotak putus-putus hijau adalah sasarannya.</p>

@@ -24,7 +24,7 @@ const ALIGN = 0.06;
 /** Seret vektor v mengelilingi lingkaran sampai Av sejajar dengan v. Saat itu v adalah vektor eigen. */
 export default function EigenExercise({ id, prompt, matrix, hint }: Props) {
   const ex = useExercise(id);
-  const v = useMovablePoint([1.4, 1.4], { constrain: onCircle, color: '#2563eb' });
+  const v = useMovablePoint([1.4, 1.4], { constrain: onCircle, color: '#6aa8ff' });
   const [ax, ay] = applyToVector(matrix, [v.x, v.y]);
   const lenA = Math.hypot(ax, ay);
   const sin = lenA === 0 ? 0 : (v.x * ay - v.y * ax) / (R * lenA);
@@ -43,7 +43,7 @@ export default function EigenExercise({ id, prompt, matrix, hint }: Props) {
         <Mafs height={340} pan={false} zoom={false} viewBox={{ x: [-6, 6], y: [-6, 6] }}>
           <Coordinates.Cartesian />
           {aligned && <Line.ThroughPoints point1={[0, 0]} point2={[v.x, v.y]} color="#1f9d63" opacity={0.5} />}
-          <Vector tip={[v.x, v.y]} color="#2563eb" />
+          <Vector tip={[v.x, v.y]} color="#6aa8ff" />
           <Vector tip={[ax, ay]} color="#ff8a3d" />
           {v.element}
         </Mafs>

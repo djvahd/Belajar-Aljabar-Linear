@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Rich } from '../Rich';
+import Confetti from '../Confetti';
 import VektorFace, { type Mood } from '../VektorFace';
 import type { Status } from './useExercise';
 
@@ -35,7 +36,7 @@ export default function ExerciseFrame({
   return (
     <div className="card exercise" role="group" aria-label="Latihan">
       <div className="exercise-top">
-        <VektorFace mood={MOOD[status]} size={72} />
+        <VektorFace mood={MOOD[status]} size={80} />
         <div className="exercise-prompt">
           <Rich text={prompt} />
         </div>
@@ -64,7 +65,10 @@ export default function ExerciseFrame({
 
       <div aria-live="polite">
         {status === 'correct' && (
-          <div className="feedback ok">{gained ? `Benar! +${gained} XP` : 'Sudah selesai. Kerja bagus!'}</div>
+          <div className="feedback ok">
+            {gained ? `Benar! +${gained} XP` : 'Sudah selesai. Kerja bagus!'}
+            {gained ? <Confetti /> : null}
+          </div>
         )}
         {status === 'wrong' && <div className="feedback no">Belum tepat, coba lagi.</div>}
         {status === 'invalid' && (
