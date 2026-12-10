@@ -1,13 +1,13 @@
 import { progress } from '../lib/progressClient';
 
-type Mode = 'materi' | 'latihan';
-const MODES: Mode[] = ['materi', 'latihan'];
+type Mode = 'materi' | 'cek';
+const MODES: Mode[] = ['materi', 'cek'];
 
 /**
- * Mengatur satu pelajaran di browser dalam dua mode, seperti Hyper Sheets:
- * - Materi: satu-satunya mode yang digulir; bacaan dengan soal "coba langsung" di tengahnya, daftar isi mengikuti posisi gulir.
- * - Latihan: workbench misi (komponen Workbench) bila pelajaran punya misi; bila tidak, soal satu per halaman.
- * Latihan tampil layar penuh tanpa menu situs, supaya terasa seperti game.
+ * Mengatur satu materi Pustaka di browser dalam dua mode:
+ * - Materi: bacaan saja, digulir; daftar isi mengikuti posisi gulir. Tidak pernah terkunci.
+ * - Cek Pemahaman: opsional; soal dari materi satu per halaman, tiap soal benar memberi XP.
+ * Cek Pemahaman tampil layar penuh tanpa menu situs. Petualangan (game) ada di halaman sendiri.
  * Tanpa JavaScript semua bagian tetap tampil berurutan.
  */
 const root = document.querySelector<HTMLElement>('[data-lesson]');
@@ -18,32 +18,22 @@ function init(root: HTMLElement): void {
 
   const lessonId = root.dataset.lesson ?? '';
   const stepsBox = root.querySelector<HTMLElement>('#steps')!;
-  const lockedPanel = root.querySelector<HTMLElement>('#locked')!;
   const completePanel = root.querySelector<HTMLElement>('#complete')!;
   const awardLine = root.querySelector<HTMLElement>('#award')!;
   const tabs = root.querySelector<HTMLElement>('.mode-tabs')!;
   const toc = root.querySelector<HTMLElement>('.toc')!;
   const tocList = root.querySelector<HTMLElement>('#toc-list')!;
   const tocFill = root.querySelector<HTMLElement>('#toc-fill')!;
-  const quizSegs = root.querySelector<HTMLElement>('#quiz-segs');
-  const quizCount = root.querySelector<HTMLElement>('#quiz-count');
-  const bench = root.dataset.bench === 'true';
+  const quizSegs = root.querySelector<HTMLElement>('#quiz-segs')!;
+  const quizCount = root.querySelector<HTMLElement>('#quiz-count')!;
   const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')];
   const all = [...stepsBox.querySelectorAll<HTMLElement>('[data-step]')];
-  // Materi memuat semua bagian, termasuk soal coba langsung.
-  const reading = all;
+  const reading = all.filter((s) => !s.dataset.ex);
   const quiz = all.filter((s) => s.dataset.ex);
   const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // ?buka di URL melewati penguncian bab (untuk penulis konten yang menguji pelajaran).
   const params = new URLSearchParams(location.search);
-
-  if (!params.has('buka') && !progress.isLessonUnlocked(lessonId)) {
-    for (const p of panes) p.hidden = true;
-    stepsBox.hidden = true;
-    lockedPanel.hidden = false;
-    return;
-  }
   tabs.hidden = false;
+  progress.markRead(lessonId, false);
 
   const stepDone = (el: HTMLElement): boolean => !el.dataset.ex || Boolean(progress.getState().steps[el.dataset.ex]);
   const quizLast = quiz.length - 1;
@@ -86,18 +76,19 @@ function init(root: HTMLElement): void {
         readingAt = at;
         renderToc();
       }
+      // Sampai di bawah halaman = materi selesai dibaca.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) progress.markRead(lessonId, true);
     },
     { passive: true },
   );
 
   // ---------- Bilah atas latihan ----------
-  quizSegs?.replaceChildren(...quiz.map(() => document.createElement('i')));
+  quizSegs.replaceChildren(...quiz.map(() => document.createElement('i')));
   function renderQuizBar(): void {
-    if (!quizSegs || !quizCount) return;
     [...quizSegs.children].forEach((seg, i) => {
       (seg as HTMLElement).dataset.on = String(finished || stepDone(quiz[i]) || i <= view);
     });
-    quizCount.textContent = finished ? 'Selesai' : `Latihan · ${view + 1} dari ${quiz.length}`;
+    quizCount.textContent = finished ? 'Selesai' : `Cek pemahaman · ${view + 1} dari ${quiz.length}`;
   }
 
   // ---------- Tampilan per mode ----------
@@ -110,10 +101,10 @@ function init(root: HTMLElement): void {
     }
     for (const p of panes) p.hidden = p.dataset.pane !== mode;
     toc.hidden = mode !== 'materi';
-    stepsBox.hidden = mode === 'latihan' && (bench || finished);
+    stepsBox.hidden = mode === 'cek' && finished;
     if (mode === 'materi') {
-      for (const el of all) el.hidden = false;
-    } else if (!bench) {
+      for (const el of all) el.hidden = Boolean(el.dataset.ex);
+    } else {
       for (const el of all) el.hidden = el !== quiz[view];
       quiz.forEach((el, i) => {
         const next = el.querySelector<HTMLButtonElement>('[data-next]');
@@ -125,14 +116,14 @@ function init(root: HTMLElement): void {
       });
       renderQuizBar();
     }
-    completePanel.hidden = !(mode === 'latihan' && !bench && finished);
+    completePanel.hidden = !(mode === 'cek' && finished);
     renderToc();
   }
 
   function setMode(m: Mode): void {
-    if (m === 'latihan' && !bench && quiz.length === 0) m = 'materi';
+    if (m === 'cek' && quiz.length === 0) m = 'materi';
     mode = m;
-    if (m === 'latihan') finished = false;
+    if (m === 'cek') finished = false;
     readingAt = 0;
     render();
     const url = new URL(location.href);
@@ -164,7 +155,7 @@ function init(root: HTMLElement): void {
   });
 
   stepsBox.addEventListener('click', (e) => {
-    if (mode !== 'latihan' || bench) return;
+    if (mode !== 'cek') return;
     const target = e.target as HTMLElement;
     if (target.closest('[data-prev]')) {
       if (view > 0) showQuiz(view - 1);
@@ -176,9 +167,9 @@ function init(root: HTMLElement): void {
       showQuiz(view + 1);
       return;
     }
-    const award = progress.completeLesson(lessonId);
-    awardLine.textContent =
-      award.xp > 0 ? `Bab selesai! Bonus +${award.xp} XP dan lencana baru. Cek di profil.` : 'Semua soal latihan sudah benar.';
+    const steps = progress.getState().steps;
+    const firstTry = quiz.filter((el) => steps[el.dataset.ex!]?.firstTry).length;
+    awardLine.textContent = `${firstTry} dari ${quiz.length} soal benar di percobaan pertama. XP-nya sudah masuk.`;
     finished = true;
     render();
     window.scrollTo({ top: 0 });

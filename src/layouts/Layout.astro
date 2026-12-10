@@ -12,16 +12,20 @@ interface Props {
   bare?: boolean;
   /** Wadah lebar untuk tata letak dua kolom (materi dengan daftar isi). */
   wide?: boolean;
+  /** Layar penuh tanpa menu situs (halaman misi Petualangan). */
+  immersive?: boolean;
 }
-const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.', bare = false, wide = false } = Astro.props;
+const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.', bare = false, wide = false, immersive = false } = Astro.props;
 const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
 const links = [
   { href: '/', label: 'Beranda', hideSm: true },
-  { href: '/peta/', label: 'Peta Level', hideSm: false },
+  { href: '/pustaka/', label: 'Pustaka', hideSm: false },
+  { href: '/petualangan/', label: 'Petualangan', hideSm: false },
   { href: '/profil/', label: 'Profil', hideSm: true },
 ];
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href) || (href === '/pustaka/' && path.startsWith('/belajar/'));
 ---
 
 <!doctype html>
@@ -37,7 +41,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       href={faviconHref()}
     />
   </head>
-  <body class:list={{ bare }}>
+  <body class:list={{ bare, immersive }}>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/"><VektorFace crop="head" size={32} title="" /> <span>Belajar Aljabar Linear</span></a>

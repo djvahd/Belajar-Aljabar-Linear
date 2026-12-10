@@ -1,10 +1,4 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ChapterMap from '../components/ChapterMap';
+// Peta Level lama pindah ke Petualangan.
+return Astro.redirect('/petualangan/');
 ---
-
-<Layout title="Peta Level">
-  <h1>Peta Level</h1>
-  <p class="muted">Selesaikan semua level di satu dunia untuk membuka dunia berikutnya.</p>
-  <ChapterMap client:load />
-</Layout>

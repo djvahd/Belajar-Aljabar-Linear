@@ -7,6 +7,10 @@ export interface ProgressState {
   steps: Record<string, { firstTry: boolean }>;
   lessons: Record<string, true>;
   badges: string[];
+  /** Materi Pustaka yang sudah dibaca sampai akhir (opsional; data lama tidak punya). */
+  read?: Record<string, true>;
+  /** Materi yang terakhir dibuka, untuk tombol "lanjut membaca". */
+  lastRead?: string;
 }
 
 export interface Award {
@@ -183,6 +187,13 @@ export function createStore(opts: StoreOptions) {
       }
       commit({ ...state, xp: state.xp + xp, lessons, badges });
       return { xp, newBadges };
+    },
+
+    /** Catat materi yang dibuka (lastRead) atau dibaca sampai akhir (read). Tidak memberi XP. */
+    markRead(lessonId: string, finished: boolean): void {
+      const read = finished && !state.read?.[lessonId] ? { ...state.read, [lessonId]: true as const } : state.read;
+      if (read === state.read && state.lastRead === lessonId) return;
+      commit({ ...state, read, lastRead: lessonId });
     },
 
     isLessonDone,

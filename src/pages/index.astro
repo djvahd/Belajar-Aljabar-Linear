@@ -1,17 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ContinueButton from '../components/ContinueButton';
+import HomeDoors from '../components/HomeDoors';
 import { TitleScreen } from '../components/WorldStage';
+import { playableIds } from '../lib/lessonIndex';
+
+const playable = playableIds();
 ---
 
 <Layout title="Belajar Aljabar Linear" bare>
   <TitleScreen client:load>
     <p class="title-tag">Kampung Matriks</p>
     <h1>Belajar Aljabar Linear</h1>
-    <p class="title-sub">Bantu tujuh warga dan nyalakan lagi Menara Grid, satu level demi satu level.</p>
-    <div class="hero-actions">
-      <ContinueButton client:load />
-      <a class="btn" href="/peta/">Peta Level</a>
-    </div>
+    <p class="title-sub">Baca materinya di Pustaka, lalu bantu tujuh warga dan nyalakan lagi Menara Grid di Petualangan.</p>
+    <HomeDoors client:load playable={playable} />
   </TitleScreen>
 </Layout>

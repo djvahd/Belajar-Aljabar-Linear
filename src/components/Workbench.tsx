@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseNumber } from '../lib/checker';
 import { applyRowOp, isRef, isRref, toFraction, type Matrix, type RowOp } from '../lib/matrix';
+import { missionStates } from '../lib/adventure';
 import { progress, useProgress } from '../lib/progressClient';
 import { worldOf } from '../lib/story';
 import NpcSprite from './NpcSprite';
@@ -82,6 +83,8 @@ export default function Workbench({
   missions,
   nextHref,
   nextLabel,
+  materiHref,
+  playable,
 }: {
   chapterId: string;
   lessonId: string;
@@ -89,6 +92,9 @@ export default function Workbench({
   missions: Mission[];
   nextHref: string;
   nextLabel: string;
+  materiHref: string;
+  /** Id misi yang punya isi, untuk menentukan urutan buka. */
+  playable: string[];
 }) {
   const state = useProgress();
   const world = worldOf(chapterId);
@@ -145,6 +151,13 @@ export default function Workbench({
     setRun({ at: 0, states, error });
   }
 
+  // Saat dibuka, langsung ke misi pertama yang belum beres (progres baru terbaca setelah hidrasi).
+  useEffect(() => {
+    const steps = progress.getState().steps;
+    const i = missions.findIndex((m) => !steps[m.id]);
+    if (i > 0) setMi(i);
+  }, []);
+
   // Jalankan blok satu per satu, lalu nilai hasil akhirnya.
   useEffect(() => {
     if (!run) return;
@@ -184,7 +197,7 @@ export default function Workbench({
   useEffect(() => {
     if (!allSolved || award !== null || state.lessons[lessonId]) return;
     const res = progress.completeLesson(lessonId);
-    setAward(res.xp > 0 ? `Bab selesai! Bonus +${res.xp} XP dan lencana baru.` : 'Semua misi level ini beres.');
+    setAward(res.xp > 0 ? `Dunia selesai! Bonus +${res.xp} XP dan lencana baru.` : 'Lampu jendela warga menyala.');
   }, [allSolved]);
 
   // H untuk petunjuk, Ctrl+Enter untuk menjalankan.
@@ -198,6 +211,24 @@ export default function Workbench({
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  const locked = missionStates(playable, state.lessons)[lessonId] === 'locked' && !new URLSearchParams(typeof location === 'undefined' ? '' : location.search).has('buka');
+  if (locked) {
+    return (
+      <div className="card lesson-panel wb-locked">
+        <p>Misi {lessonId} masih terkunci. Selesaikan misi sebelumnya di Petualangan dulu ya.</p>
+        <p className="muted">Materinya tetap bisa dibaca kapan saja di Pustaka.</p>
+        <div className="lesson-panel-actions">
+          <a className="btn" href={materiHref}>
+            Baca materi {lessonId}
+          </a>
+          <a className="btn btn-primary" href="/petualangan/">
+            Ke peta Petualangan
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   const shown = run ? run.states[run.at] : mission.start;
   const activeBlock = run && run.at > 0 ? run.at - 1 : running ? 0 : -1;
   const hotOp = run && run.at > 0 ? toOp(program[run.at - 1]) : null;
@@ -208,9 +239,9 @@ export default function Workbench({
   return (
     <div className="wb">
       <header className="wb-hud">
-        <button type="button" className="wb-back" aria-label="Kembali ke materi" onClick={() => window.dispatchEvent(new CustomEvent('lesson:mode', { detail: 'materi' }))}>
+        <a className="wb-back" href="/petualangan/" aria-label="Kembali ke peta Petualangan">
           ‹
-        </button>
+        </a>
         {world && (
           <span className="wb-thumb">
             <NpcSprite look={world.look} size={30} crop="head" />
@@ -219,7 +250,7 @@ export default function Workbench({
         <div className="wb-title">
           <b>{world?.place ?? 'Latihan'}</b>
           <small>
-            Level {lessonId} · {lessonTitle}
+            Misi {lessonId} · {lessonTitle}
           </small>
         </div>
         <label className="wb-pick">
@@ -238,6 +269,9 @@ export default function Workbench({
             <i key={m.id} data-on={solved(m)} data-cur={i === mi} />
           ))}
         </div>
+        <a className="wb-read" href={materiHref}>
+          Baca materi
+        </a>
         <span className="wb-xp">★ {state.xp}</span>
       </header>
 
@@ -319,7 +353,7 @@ export default function Workbench({
           )}
           {allSolved && (
             <div className="wb-done">
-              <b>Semua misi beres!</b> {award ?? 'Level ini sudah selesai.'}
+              <b>Semua misi beres!</b> {award ?? 'Misi ini sudah selesai.'}
               <a className="btn btn-primary" href={nextHref}>
                 {nextLabel}
               </a>

@@ -1,8 +1,8 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import VektorFace from '../../../components/VektorFace';
 import Mascot from '../../../components/Mascot';
-import Workbench, { type Mission } from '../../../components/Workbench';
+import type { Mission } from '../../../components/Workbench';
+import { missionHref } from '../../../lib/adventure';
 import PixelIcon from '../../../components/PixelIcon';
 import { curriculum, lessonHref, nextLessonAfter, prevLessonBefore } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
@@ -46,29 +46,26 @@ export function getStaticPaths() {
 const { chapter, chapterNumber, lesson, Content, goals, missions, quizCount, readCount } = Astro.props;
 const next = nextLessonAfter(lesson.id);
 const prev = prevLessonBefore(lesson.id);
-const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
-const nextLabel = next ? `Level berikutnya: ${next.lesson.id}` : 'Kembali ke peta level';
-const hasBench = missions.length > 0;
-const practiceNote = hasBench ? `${missions.length} misi` : `${quizCount} soal`;
-const minutes = Math.max(5, readCount * 2 + quizCount);
+const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/pustaka/';
+const missionLink = missions.length > 0 ? missionHref(chapter.id, lesson.slug) : null;
+const minutes = Math.max(5, readCount * 2);
 ---
 
 <Layout title={`${lesson.id} ${lesson.title}`} wide>
-  <div class="lesson" data-lesson={lesson.id} data-bench={hasBench ? 'true' : undefined}>
+  <div class="lesson" data-lesson={lesson.id}>
     <div class="lesson-main">
       <header class="lesson-head" data-pane="materi">
         <nav class="crumbs" aria-label="Jejak">
-          <a href="/peta/">Peta Level</a>
+          <a href="/pustaka/">Pustaka</a>
           <span aria-hidden="true">›</span>
-          <span>Dunia {chapterNumber} · {chapter.title}</span>
+          <span>Bab {chapterNumber} · {chapter.title}</span>
           <span aria-hidden="true">›</span>
-          <span>Level {lesson.id}</span>
+          <span>{lesson.id}</span>
         </nav>
         <h1>{lesson.title}</h1>
         <p class="lesson-meta">
           <span>± {minutes} menit baca</span>
-          <span aria-hidden="true">·</span>
-          <span>Latihan: {practiceNote}</span>
+          {quizCount > 0 && <><span aria-hidden="true">·</span><span>Cek pemahaman: {quizCount} soal</span></>}
         </p>
       </header>
 
@@ -76,20 +73,16 @@ const minutes = Math.max(5, readCount * 2 + quizCount);
         <button type="button" data-mode="materi" aria-pressed="true">
           <span class="mode-no">1</span>
           <span class="mode-label">Materi</span>
-          <span class="mode-note">baca, coba langsung</span>
+          <span class="mode-note">bacaan</span>
         </button>
-        <button type="button" data-mode="latihan" aria-pressed="false">
-          <span class="mode-no">2</span>
-          <span class="mode-label">Latihan</span>
-          <span class="mode-note">{practiceNote}</span>
-        </button>
+        {quizCount > 0 && (
+          <button type="button" data-mode="cek" aria-pressed="false">
+            <span class="mode-no">2</span>
+            <span class="mode-label">Cek Pemahaman</span>
+            <span class="mode-note">opsional · {quizCount} soal · +XP</span>
+          </button>
+        )}
       </nav>
-
-      <div id="locked" class="card lesson-panel" hidden>
-        <VektorFace client:load mood="bingung" size={104} />
-        <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
-        <a class="btn btn-primary" href="/peta/">Buka peta level</a>
-      </div>
 
       {
         goals.length > 0 && (
@@ -104,56 +97,38 @@ const minutes = Math.max(5, readCount * 2 + quizCount);
         )
       }
 
-      {
-        hasBench && (
-          <section class="bench-pane" data-pane="latihan" aria-label="Latihan">
-            <Workbench
-              client:load
-              chapterId={chapter.id}
-              lessonId={lesson.id}
-              lessonTitle={lesson.title}
-              missions={missions}
-              nextHref={nextHref}
-              nextLabel={nextLabel}
-            />
-          </section>
-        )
-      }
-
-      {
-        !hasBench && (
-          <div class="trail-bar" data-pane="latihan">
-            <button type="button" class="trail-close" data-mode-go="materi" aria-label="Kembali ke materi">
-              ✕
-            </button>
-            <div class="trail-segs" id="quiz-segs" aria-hidden="true" />
-            <span class="trail-count" id="quiz-count" />
-          </div>
-        )
-      }
+      <div class="trail-bar" data-pane="cek">
+        <button type="button" class="trail-close" data-mode-go="materi" aria-label="Kembali ke materi">✕</button>
+        <div class="trail-segs" id="quiz-segs" aria-hidden="true"></div>
+        <span class="trail-count" id="quiz-count"></span>
+      </div>
 
       <div id="steps">
         <Content components={lessonComponents} />
       </div>
 
       <div class="mode-end" data-pane="materi">
-        <button type="button" class="btn btn-primary" data-mode-go="latihan">Mulai latihan →</button>
-      </div>
-
-      <div id="complete" class="card lesson-panel" hidden>
-        <Mascot client:load mood="senang" size={130} greeting="Hebat! Satu level beres!" />
-        <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
-        <h2>LATIHAN SELESAI!</h2>
-        <p id="award"></p>
-        <div class="lesson-panel-actions">
-          <button type="button" class="btn" data-mode-go="materi">Kembali ke materi</button>
-          <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
+        <p>Sudah selesai membaca?</p>
+        <div class="mode-end-actions">
+          {quizCount > 0 && <button type="button" class="btn btn-primary" data-mode-go="cek">Cek pemahaman →</button>}
+          {missionLink && <a class="btn" href={missionLink}>Main misi {lesson.id} di Petualangan</a>}
         </div>
       </div>
 
-      <nav class="lesson-pager" data-pane="materi" aria-label="Level lain">
+      <div id="complete" class="card lesson-panel" hidden>
+        <Mascot client:load mood="senang" size={130} greeting="Pemahamanmu sudah dicek!" />
+        <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
+        <h2>CEK PEMAHAMAN SELESAI</h2>
+        <p id="award"></p>
+        <div class="lesson-panel-actions">
+          <button type="button" class="btn" data-mode-go="materi">Kembali ke materi</button>
+          {missionLink ? <a class="btn btn-primary" href={missionLink}>Main misi {lesson.id}</a> : <a class="btn btn-primary" href={nextHref}>{next ? `Materi berikutnya: ${next.lesson.id}` : 'Kembali ke Pustaka'}</a>}
+        </div>
+      </div>
+
+      <nav class="lesson-pager" data-pane="materi" aria-label="Materi lain">
         {prev ? <a href={lessonHref(prev.chapter, prev.lesson)}>← {prev.lesson.id} {prev.lesson.title}</a> : <span />}
-        {next ? <a href={nextHref}>{next.lesson.id} {next.lesson.title} →</a> : <a href="/peta/">Peta Level →</a>}
+        {next ? <a href={nextHref}>{next.lesson.id} {next.lesson.title} →</a> : <a href="/pustaka/">Pustaka →</a>}
       </nav>
     </div>
 
