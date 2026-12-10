@@ -72,3 +72,31 @@ describe('toRuns dan shade', () => {
     expect(shade('#ffffff', 0.5)).toBe('#808080');
   });
 });
+
+import { TITLE_GROUND, TITLE_H, TITLE_LAMP_Y, TITLE_TOWER_X, TITLE_W, paintTitle, withSky } from './scene';
+
+describe('withSky', () => {
+  it('menambah baris langit di atas tanpa mengubah adegan', () => {
+    const rows = paintWorld('pasar', [], false);
+    const out = withSky(rows, 10);
+    expect(out).toHaveLength(rows.length + 10);
+    expect(out.slice(10)).toEqual(rows);
+    expect(out[0]).toHaveLength(SCENE_W);
+  });
+});
+
+describe('paintTitle', () => {
+  it('berukuran tetap, semua karakter berwarna, dan tanah di TITLE_GROUND', () => {
+    const rows = paintTitle(0);
+    expect(rows).toHaveLength(TITLE_H);
+    for (const r of rows) expect(r).toHaveLength(TITLE_W);
+    const palette: Record<string, string> = { ...SCENE_PALETTE, w: '#000000', v: '#000000' };
+    for (const ch of new Set(rows.join(''))) expect(palette[ch], `karakter ${ch}`).toBeDefined();
+    expect(rows[TITLE_GROUND][2]).toBe('G');
+  });
+  it('menyalakan lampu menara sesuai jumlah dunia selesai', () => {
+    const rows = paintTitle(2);
+    expect(TITLE_LAMP_Y.map((y) => rows[y + 1][TITLE_TOWER_X])).toEqual(['y', 'y', 'n', 'n', 'n', 'n', 'n']);
+    expect(paintTitle(7).join('').includes('L')).toBe(true);
+  });
+});

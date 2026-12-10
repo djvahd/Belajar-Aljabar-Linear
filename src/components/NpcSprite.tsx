@@ -41,15 +41,22 @@ function rowsFor(accessory: Accessory): string[] {
   return rows;
 }
 
-/** Warga Kampung Matriks: satu bentuk dasar, warna dan ciri khas mengikuti dunia. */
-export default function NpcSprite({ look, size = 48, crop = 'full' }: { look: Look; size?: number; crop?: 'full' | 'head' }) {
+export const NPC_H = BASE.length;
+
+/** Piksel warga berwarna jadi, untuk digambar di dalam adegan atau sebagai potret. */
+export function npcPixels(look: Look, crop: 'full' | 'head' = 'full') {
   const palette = {
     h: look.hair, s: look.skin, c: look.shirt, p: look.pants,
     k: '#2b1a12', f: '#2b1a12', K: '#1d1d2b', W: '#f4f4f4', a: '#f4efe6', t: '#e0b84a', T: '#a8743c', G: '#d0d6e0', y: '#ffd54a',
   };
   const rows = rowsFor(look.accessory);
-  const h = crop === 'head' ? HEAD_ROWS + 1 : rows.length;
-  const px = parseSprite(rows.slice(0, h), palette);
+  return parseSprite(rows.slice(0, crop === 'head' ? HEAD_ROWS + 1 : rows.length), palette);
+}
+
+/** Potret warga Kampung Matriks: satu bentuk dasar, warna dan ciri khas mengikuti dunia. */
+export default function NpcSprite({ look, size = 48, crop = 'full' }: { look: Look; size?: number; crop?: 'full' | 'head' }) {
+  const h = crop === 'head' ? HEAD_ROWS + 1 : NPC_H;
+  const px = npcPixels(look, crop);
   return (
     <svg className="npc" width={size} height={(size * h) / NPC_W} viewBox={`0 0 ${NPC_W} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
       {px.map((p) => (

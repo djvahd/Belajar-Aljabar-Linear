@@ -8,8 +8,10 @@ import { faviconHref } from '../lib/favicon';
 interface Props {
   title: string;
   description?: string;
+  /** Isi halaman selebar layar tanpa wadah (dipakai layar awal). */
+  bare?: boolean;
 }
-const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.' } = Astro.props;
+const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.', bare = false } = Astro.props;
 const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
 const links = [
   { href: '/', label: 'Beranda', hideSm: true },
@@ -33,7 +35,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       href={faviconHref()}
     />
   </head>
-  <body>
+  <body class:list={{ bare }}>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/"><VektorFace crop="head" size={32} title="" /> <span>Belajar Aljabar Linear</span></a>
@@ -45,7 +47,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         </nav>
       </div>
     </header>
-    <main class="container page">
+    <main class:list={bare ? 'bare-main' : 'container page'}>
       <slot />
     </main>
   </body>
