@@ -15,7 +15,7 @@ export default function HintButton({ id, shown, onChange, disabled }: { id: stri
       onClick={() => onChange(shown ? false : openHint(id))}
     >
       <PixelIcon name="bulb" size={16} />
-      {shown ? 'Tutup petunjuk' : 'Petunjuk'}
+      Petunjuk
       {!opened && (
         <span className="hint-left">
           {left}/{HINT_MAX}

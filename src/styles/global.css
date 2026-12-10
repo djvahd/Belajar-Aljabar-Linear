@@ -82,14 +82,14 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-hi);
 @keyframes drop { from { transform: translate(-50%, -30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 
 /* Tombol */
-.btn { display: inline-block; cursor: pointer; text-decoration: none; font: inherit; font-weight: 700; color: var(--ink); background: var(--panel-hi); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 1.15rem; box-shadow: 0 3px 0 var(--shade); transition: transform 0.06s ease, filter 0.1s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.6rem; line-height: 1.2; box-sizing: border-box; cursor: pointer; text-decoration: none; font: inherit; font-weight: 700; color: var(--ink); background: var(--panel-hi); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 1.15rem; box-shadow: 0 3px 0 var(--shade); transition: transform 0.06s ease, filter 0.1s; }
 .btn:hover { filter: brightness(1.15); }
 .btn:active { transform: translateY(3px); box-shadow: none; }
 a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; filter: none; }
 .btn-primary { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 3px 0 var(--orange-dark); }
 .btn-primary:active { box-shadow: none; }
-.btn-small { padding: 0.2rem 0.75rem; font-size: 0.9rem; }
+.btn-small { min-height: 2rem; padding: 0.2rem 0.75rem; font-size: 0.9rem; }
 
 /* Kartu dan halaman */
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.4rem; }
@@ -497,14 +497,15 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-block[data-type='swap'] { border-left-color: #c084fc; }
 .wb-block small { color: var(--muted); font-size: 0.72rem; line-height: 1.2; }
 .wb-actions { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 1rem; }
-.btn kbd { font: inherit; font-size: 0.72rem; line-height: 1.4; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 4px; margin-left: 0.45rem; opacity: 0.7; }
+.btn kbd { font: inherit; font-size: 0.72rem; line-height: 1.4; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 4px; opacity: 0.7; }
 /* Tombol petunjuk dan aksi utama seragam: petunjuk di kiri, aksi utama di kanan. */
-.hint-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+/* Petunjuk dan aksi utama sama tinggi dan sama lebar di semua latihan dan misi. */
+.hint-btn, .action-main, .wb-run { min-width: 12.5rem; }
 .hint-btn .hint-left { font-size: 0.75rem; color: var(--muted); }
 .hint-btn[aria-pressed='true'] { border-color: var(--yellow); color: var(--yellow); }
 .action-main { margin-left: auto; }
 .wb-count { font-weight: 700; }
-.wb-run { margin-left: auto; min-width: 9rem; }
+.wb-run { margin-left: auto; }
 @media (max-width: 860px) {
   .wb { height: auto; }
   .wb-body, .wb-foot { grid-template-columns: minmax(0, 1fr); }
