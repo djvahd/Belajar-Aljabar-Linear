@@ -2,6 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import VektorFace from '../../../components/VektorFace';
 import Mascot from '../../../components/Mascot';
+import StoryScene from '../../../components/StoryScene';
 import PixelIcon from '../../../components/PixelIcon';
 import { curriculum, lessonHref, nextLessonAfter } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
@@ -38,6 +39,8 @@ const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.titl
       <p class="world-tag">DUNIA {chapterNumber} · {chapter.title}</p>
       <h1><small class="level-no">Level {lesson.id}</small> {lesson.title}</h1>
     </div>
+
+    <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} />
 
     <div id="locked" class="card lesson-panel" hidden>
       <VektorFace client:load mood="bingung" size={96} />
