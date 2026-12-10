@@ -133,3 +133,27 @@ export const SCENE_PX: Px[] = [
 export const Z_PX = parseSprite(['###', '..#', '.#.', '#..', '###'], { '#': '#b69cff' });
 /** Bintang kecil berbentuk plus untuk adegan pusing. */
 export const STAR_PX = parseSprite(['.#.', '###', '.#.'], { '#': '#ffd54a' });
+
+/**
+ * Vektor kecil 16x15 khusus adegan, supaya tingginya kira-kira sepinggang warga (18x26).
+ * Digambar ulang dari rubah acuan: ekor putih di kiri, badan oranye, kepala menghadap depan.
+ */
+export const SMALL = { w: 16, h: 15 } as const;
+export const SMALL_ROWS = [
+  '......k.......k.',
+  '.....kdk.....kdk',
+  '.....kekkkkkkkek',
+  '.....kooooooooOk',
+  '.....kokooookoOk',
+  '.kk..kOWWWWWWWOk',
+  'kWWk..kWWWkWWWk.',
+  'kWWok..kkWWWkk..',
+  'kWooOkkooWWWok..',
+  '.kooOOkooWWWOk..',
+  '..kOOOkooWWWOk..',
+  '...kkkkoOWWWOk..',
+  '......kooOWWOk..',
+  '......kdokkodk..',
+  '.......kk..kk...',
+];
+export const SMALL_PX: Px[] = parseSprite(SMALL_ROWS, PALETTE);

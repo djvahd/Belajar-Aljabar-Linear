@@ -40,3 +40,14 @@ describe('sprite maskot', () => {
     }
   });
 });
+
+describe('Vektor kecil untuk adegan', () => {
+  it('semua baris 16 kolom dan 15 baris, warnanya dari palet', async () => {
+    const { SMALL, SMALL_ROWS } = await import('./mascotSprite');
+    expect(SMALL_ROWS).toHaveLength(SMALL.h);
+    for (const row of SMALL_ROWS) {
+      expect(row).toHaveLength(SMALL.w);
+      for (const ch of row) expect(ch === '.' || ch in PALETTE).toBe(true);
+    }
+  });
+});
