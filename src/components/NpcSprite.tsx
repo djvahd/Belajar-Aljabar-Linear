@@ -18,8 +18,8 @@ const BASE_HALF = [
   '..ohhhhhh',
   '..ohhssss',
   '..ohsssss',
-  '..osssess',
-  '..osssess',
+  '..osseess',
+  '..osseess',
   '..obsssss',
   '...ossssm',
   '....ossss',
@@ -35,7 +35,7 @@ const BASE_HALF = [
   '..ococccc',
   '..osocccc',
   '...oocccc',
-  '....opppp',
+  '....ooooo',
   '....opppp',
   '....opppp',
   '....oppo.',
@@ -58,13 +58,13 @@ const HEAD_ROWS = 14;
 
 /** Lapisan ciri khas (setengah, dicerminkan): [baris, pola]. '.' berarti biarkan piksel di bawahnya. */
 const OVERLAYS: Record<Accessory, Array<[number, string]>> = {
-  kerudung: [[7, '..ohhssss'], [8, '..ohhssss'], [9, '..ohssess'], [10, '..ohssess'], [11, '..ohbssss'], [12, '..ohhsssm'], [13, '..ohhhhss'], [14, '..ohhhhhh'], [15, '..ohhhhhh'], [16, '..ochhhhh']],
+  kerudung: [[7, '..ohhssss'], [8, '..ohhssss'], [9, '..ohseess'], [10, '..ohseess'], [11, '..ohbssss'], [12, '..ohhsssm'], [13, '..ohhhhss'], [14, '..ohhhhhh'], [15, '..ohhhhhh'], [16, '..ochhhhh']],
   peci: [[2, '....ooooo'], [3, '....oKKKK'], [4, '...oKKKKK'], [5, '...oKKKKK']],
   celemek: [[15, '......a..'], [16, '......aaa'], [17, '......aaa'], [18, '.....aaaa'], [19, '.....aaaa'], [20, '.....aaaa'], [21, '.....aaaa'], [22, '.....aaaa'], [23, '.....aaaa'], [24, '.....aaaa']],
   caping: [[0, '........o'], [1, '.......ot'], [2, '......ott'], [3, '....oottt'], [4, '..oottttt'], [5, 'otttttttt'], [6, '.oTTTTTTT']],
   'topi-kapten': [[2, '....ooooo'], [3, '...oWWWWW'], [4, '...oWWWWy'], [5, '..oKKKKKK']],
-  sanggul: [[0, '.......oo'], [1, '......ohh'], [2, '.....ohhh'], [3, '.....ohhh'], [9, '..ossGeGG'], [10, '..ossGeGG']],
-  'rambut-panjang': [[8, '.ohhsssss'], [9, '.ohhssess'], [10, '.ohhssess'], [11, '.ohhbssss'], [12, '.ohho....'], [13, '.ohhho...'], [14, '.ohhhho..'], [15, '.ohhh....'], [16, '..ohh....']],
+  sanggul: [[0, '.......oo'], [1, '......ohh'], [2, '.....ohhh'], [3, '.....ohhh'], [9, '..osGeeGG'], [10, '..osGeeGG']],
+  'rambut-panjang': [[8, '.ohhsssss'], [9, '.ohhseess'], [10, '.ohhseess'], [11, '.ohhbssss'], [12, '.ohho....'], [13, '.ohhho...'], [14, '.ohhhho..'], [15, '.ohhh....'], [16, '..ohh....']],
 };
 
 /** Lapisan yang tidak simetris (selebar penuh): kuncir, jepit rambut. */
@@ -75,7 +75,9 @@ const ASYM: Partial<Record<Accessory, Array<[number, string]>>> = {
 
 const stamp = (row: string, pattern: string) => [...row].map((ch, i) => (pattern[i] && pattern[i] !== '.' ? pattern[i] : ch)).join('');
 
-/** Bayangan di sisi kiri tiap bagian (cahaya dari kanan atas), seperti latar adegan. */
+/** Bayangan dua piksel di sisi kanan tiap bagian, seperti Vektor (oranye tua dan abu-abu di sisi kanannya). */
+const EDGE = (ch: string | undefined) => ch === 'o' || ch === undefined || ch === '.';
+const LIT: Record<string, string> = { h: 'L', c: 'Q' };
 const SHADED: Record<string, string> = { h: 'H', s: 'S', c: 'C', p: 'P', a: 'A', t: 'T', W: 'G' };
 
 function rowsFor(accessory: Accessory): string[] {
@@ -83,16 +85,21 @@ function rowsFor(accessory: Accessory): string[] {
   for (const [r, half] of OVERLAYS[accessory]) rows[r] = stamp(rows[r], mirror(half));
   for (const [r, full] of ASYM[accessory] ?? []) rows[r] = stamp(rows[r], full);
   rows = rows.map((row) =>
-    [...row].map((ch, x) => (SHADED[ch] && (row[x - 1] === 'o' || row[x - 1] === undefined || row[x - 1] === '.') ? SHADED[ch] : ch)).join(''),
+    [...row].map((ch, x) => (SHADED[ch] && (EDGE(row[x + 1]) || (EDGE(row[x + 2]) && row[x + 1] === ch)) ? SHADED[ch] : ch)).join(''),
   );
+  // Sorotan terang di tepi atas rambut dan bahu, lawan dari bayangan di kanan (seperti bulu terang Vektor).
+  rows = rows.map((row, y) => [...row].map((ch, x) => (LIT[ch] && EDGE(rows[y - 1]?.[x]) && !EDGE(row[x + 1]) ? LIT[ch] : ch)).join(''));
+  // Mata 2x2 dengan kilau putih di kiri atas, seperti mata Vektor.
+  const eyeRow = rows.findIndex((r) => r.includes('ee'));
+  if (eyeRow >= 0) rows[eyeRow] = rows[eyeRow].replace(/ee/g, 'We');
   return rows;
 }
 
 /** Piksel warga berwarna jadi, untuk digambar di dalam adegan atau sebagai potret. */
 export function npcPixels(look: Look, crop: 'full' | 'head' = 'full') {
   const palette = {
-    h: look.hair, H: shade(look.hair, 0.78), s: look.skin, S: shade(look.skin, 0.86),
-    c: look.shirt, C: shade(look.shirt, 0.75), p: look.pants, P: shade(look.pants, 0.75),
+    h: look.hair, H: shade(look.hair, 0.68), s: look.skin, S: shade(look.skin, 0.8),
+    c: look.shirt, C: shade(look.shirt, 0.68), Q: shade(look.shirt, 1.25), L: shade(look.hair, 1.3), p: look.pants, P: shade(look.pants, 0.68),
     o: '#000000', e: '#000000', b: '#f2a08a', m: '#b5564a', f: '#3a2418',
     K: '#1d1d2b', W: '#f4f4f4', G: '#c9ccd6', a: '#f4efe6', A: '#d9d2c4', t: '#e0b84a', T: '#a8743c', y: '#ffd54a',
   };
