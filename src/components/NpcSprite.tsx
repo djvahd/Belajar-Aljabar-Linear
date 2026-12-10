@@ -93,7 +93,7 @@ export function npcPixels(look: Look, crop: 'full' | 'head' = 'full') {
   const palette = {
     h: look.hair, H: shade(look.hair, 0.78), s: look.skin, S: shade(look.skin, 0.86),
     c: look.shirt, C: shade(look.shirt, 0.75), p: look.pants, P: shade(look.pants, 0.75),
-    o: '#2b1a12', e: '#1d1d2b', b: '#f2a08a', m: '#b5564a', f: '#3a2418',
+    o: '#000000', e: '#000000', b: '#f2a08a', m: '#b5564a', f: '#3a2418',
     K: '#1d1d2b', W: '#f4f4f4', G: '#c9ccd6', a: '#f4efe6', A: '#d9d2c4', t: '#e0b84a', T: '#a8743c', y: '#ffd54a',
   };
   const rows = rowsFor(look.accessory);

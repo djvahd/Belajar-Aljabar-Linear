@@ -626,3 +626,11 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
   .ready .preloader { animation: none; display: none; }
   .ready .site-header, .ready .title-copy > *, .ready .home-door, .ready .title-screen .quest, .ready .title-screen .actor, .ready .title-screen .actor .actor-body { animation: none; opacity: 1; }
 }
+/* Tablet: pintu berdampingan dan ringkas, kartu misi disembunyikan (pintu Petualangan sudah menunjukkan misi berikutnya). */
+@media (max-width: 820px) {
+  .title-screen .quest { display: none; }
+  .home-door small { display: none; }
+}
+@media (min-width: 481px) and (max-width: 820px) {
+  .home-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 34rem); }
+}
