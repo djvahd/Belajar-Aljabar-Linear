@@ -9,6 +9,7 @@ const { ex } = Astro.props;
 <section class="step" data-step data-ex={ex}>
   <slot />
   <div class="step-nav">
+    <button type="button" class="btn" data-prev hidden>Kembali</button>
     <button type="button" class="btn btn-primary" data-next>Lanjut</button>
   </div>
 </section>

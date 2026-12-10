@@ -149,6 +149,7 @@ a.level:hover { background: var(--panel-hi); }
 .toc button[disabled] { color: var(--muted); cursor: default; opacity: 0.7; }
 .toc li[data-state='current'] button { background: var(--panel-hi); font-weight: 700; }
 .toc li[data-state='current'] button::before { border-color: var(--orange); background: var(--orange); }
+.toc li[data-state='open'] button::before { border-color: var(--orange); }
 .toc li[data-state='done'] button::before { border-color: var(--good); background: var(--good); }
 
 .callout { margin: 0.6rem 0; padding: 0.75rem 1rem 0.8rem; border-radius: 8px; border: 1px solid var(--line); }
@@ -167,7 +168,8 @@ a.level:hover { background: var(--panel-hi); }
 .level-no { display: block; font-size: 0.85rem; color: var(--orange); letter-spacing: 0.08em; text-transform: uppercase; }
 .step { margin-block: 1.4rem; }
 .step[hidden] { display: none; }
-.step-nav { margin-top: 1rem; }
+.step-nav { margin-top: 1rem; display: flex; gap: 0.6rem; }
+.step-nav [hidden] { display: none; }
 .lesson-panel { text-align: center; display: grid; justify-items: center; gap: 0.8rem; }
 .lesson-panel[hidden] { display: none; }
 .stars { display: flex; align-items: flex-end; gap: 0.4rem; }
@@ -228,7 +230,7 @@ a.level:hover { background: var(--panel-hi); }
 
 /* Tombol navigasi langkah hanya tampil bila JavaScript aktif */
 .step-nav { display: none; }
-.js .step-nav { display: block; }
+.js .step-nav { display: flex; }
 
 /* Sisa kelas halaman */
 .hero-stats { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; color: var(--muted); flex-wrap: wrap; }

@@ -29,28 +29,39 @@ function init(root: HTMLElement): void {
   const stepDone = (el: HTMLElement): boolean =>
     !el.dataset.ex || Boolean(progress.getState().steps[el.dataset.ex]);
   const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // current: langkah terjauh yang sudah dibuka. view: satu-satunya langkah yang sedang ditampilkan.
   let current = 0;
+  let view = 0;
 
   function render(): void {
     const complete = progress.isLessonDone(lessonId);
+    if (complete) current = last;
     steps.forEach((el, i) => {
-      el.hidden = !(complete || i <= current);
-      const btn = el.querySelector<HTMLButtonElement>('[data-next]');
-      if (!btn) return;
-      btn.hidden = complete || i !== current;
-      btn.textContent = i === last ? 'Selesai' : 'Lanjut';
-      btn.disabled = !stepDone(el);
+      el.hidden = i !== view;
+      const next = el.querySelector<HTMLButtonElement>('[data-next]');
+      const prev = el.querySelector<HTMLButtonElement>('[data-prev]');
+      if (prev) prev.hidden = i === 0;
+      if (!next) return;
+      next.hidden = complete && i === last;
+      next.textContent = i === last ? 'Selesai' : 'Lanjut';
+      next.disabled = !stepDone(el);
     });
-    completePanel.hidden = !complete;
+    completePanel.hidden = !(complete && view === last);
     renderToc(complete);
   }
 
-  // Daftar isi: langkah selesai dicentang, langkah sekarang disorot, sisanya terkunci.
+  function show(i: number): void {
+    view = i;
+    render();
+    stepsBox.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  }
+
+  // Daftar isi: langkah selesai dicentang, langkah yang tampil disorot, sisanya terkunci.
   const tocItems = [...document.querySelectorAll<HTMLElement>('[data-toc]')];
   const tocFill = document.getElementById('toc-fill');
   function renderToc(complete: boolean): void {
     tocItems.forEach((li, i) => {
-      const state = complete || i < current ? 'done' : i === current ? 'current' : 'locked';
+      const state = i === view ? 'current' : complete || i < current ? 'done' : i === current ? 'open' : 'locked';
       li.dataset.state = state;
       const btn = li.querySelector('button');
       if (btn) btn.disabled = state === 'locked';
@@ -60,16 +71,20 @@ function init(root: HTMLElement): void {
   document.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-goto]');
     if (!btn) return;
-    const target = steps[Number(btn.dataset.goto)];
-    if (target && !target.hidden) target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    const i = Number(btn.dataset.goto);
+    if (i <= current) show(i);
   });
 
   stepsBox.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('[data-next]')) return;
-    if (current < last) {
-      current += 1;
-      render();
-      steps[current].scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-prev]')) {
+      if (view > 0) show(view - 1);
+      return;
+    }
+    if (!target.closest('[data-next]')) return;
+    if (view < last) {
+      if (view === current) current += 1;
+      show(view + 1);
       return;
     }
     const award = progress.completeLesson(lessonId);
