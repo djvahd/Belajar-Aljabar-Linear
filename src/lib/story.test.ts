@@ -45,6 +45,6 @@ describe('villageStatus', () => {
   it('menyebut jumlah lampu yang menyala', () => {
     expect(villageStatus(0, 7).text).toContain('Bu Mira');
     expect(villageStatus(3, 7).text).toContain('3 dari 7');
-    expect(villageStatus(7, 7).text).toContain('Ketujuh');
+    expect(villageStatus(7, 7).text).toContain('Semua lampu');
   });
 });

@@ -275,18 +275,18 @@ a.level:hover { background: var(--panel-hi); }
 .story-lamps i[data-on='true'] { background: var(--yellow); box-shadow: 0 0 6px rgba(255, 213, 74, 0.8); }
 
 /* Gelembung ucapan di dalam gambar, ekornya menunjuk tokoh yang bicara. */
-.say { position: absolute; z-index: 2; width: max-content; max-width: min(24rem, 62%); padding: 0.45rem 0.75rem 0.5rem; background: #fbf7ee; color: #1b2033; border: 2px solid #1b2033; border-radius: 10px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); font-size: clamp(0.78rem, 1.7vw, 0.98rem); line-height: 1.4; cursor: pointer; }
+.say { position: absolute; z-index: 2; width: max-content; max-width: min(16rem, 56%); padding: 0.28rem 0.5rem 0.32rem; background: #fbf7ee; color: #1b2033; border: 2px solid #1b2033; border-radius: 7px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); font-size: clamp(0.7rem, 1.15vw, 0.82rem); line-height: 1.32; cursor: pointer; }
 .say[data-align='center'] { transform: translateX(-50%); }
 .say[data-align='right'] { transform: translateX(-100%); }
-.say::after { content: ''; position: absolute; bottom: -8px; width: 12px; height: 12px; background: #fbf7ee; border-right: 2px solid #1b2033; border-bottom: 2px solid #1b2033; transform: rotate(45deg); }
-.say[data-align='left']::after { left: 1rem; }
-.say[data-align='center']::after { left: calc(50% - 6px); }
-.say[data-align='right']::after { right: 1rem; }
-.say-name { display: block; font-family: var(--font-pixel); font-size: 0.85em; color: #2f5fb8; letter-spacing: 0.03em; }
+.say::after { content: ''; position: absolute; bottom: -6px; width: 8px; height: 8px; background: #fbf7ee; border-right: 2px solid #1b2033; border-bottom: 2px solid #1b2033; transform: rotate(45deg); }
+.say[data-align='left']::after { left: 0.7rem; }
+.say[data-align='center']::after { left: calc(50% - 4px); }
+.say[data-align='right']::after { right: 0.7rem; }
+.say-name { display: block; font-family: var(--font-pixel); font-size: 0.78em; line-height: 1.2; color: #2f5fb8; letter-spacing: 0.03em; }
 .say[data-who='vektor'] .say-name { color: #c4501b; }
-.say p { margin: 0; }
+.say p { margin: 0; display: inline; }
 .say-rest { visibility: hidden; }
-.say-next { float: right; margin: 0.2rem 0 0 0.6rem; font: inherit; font-size: 0.8em; font-weight: 700; color: #1b2033; background: #e9e2d2; border: 1px solid #c9bfa9; border-radius: 6px; padding: 0 0.45rem; cursor: pointer; }
+.say-next { display: inline-block; vertical-align: baseline; margin-left: 0.35rem; font: inherit; font-size: 0.72em; font-weight: 700; line-height: 1.3; color: #1b2033; background: #e9e2d2; border: 1px solid #c9bfa9; border-radius: 4px; padding: 0 0.3rem; cursor: pointer; }
 .say-next[disabled] { color: #1d7a45; cursor: default; }
 
 /* Layar awal: satu layar penuh berisi gambar, judul, dan tombol, seperti layar mulai game. */
@@ -305,7 +305,7 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 @media (max-width: 480px) {
   .story-place { font-size: 0.7rem; }
   .story-lamps i { width: 6px; height: 6px; }
-  .say { max-width: 72%; padding: 0.35rem 0.55rem 0.4rem; }
+  .say { max-width: 64%; font-size: 0.72rem; }
   .title-sub { font-size: 0.95rem; }
 }
 

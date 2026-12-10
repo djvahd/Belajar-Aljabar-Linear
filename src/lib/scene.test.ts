@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   GROUND,
   SCENE_H,
-  SCENE_PALETTE,
   SCENE_W,
-  VILLAGE_LAMP_Y,
   WINDOW_X,
-  paintVillage,
+  scenePalette,
   paintWorld,
   shade,
   toRuns,
@@ -21,7 +19,7 @@ describe('paintWorld', () => {
     const rows = paintWorld(kind, [true, false, true], false);
     expect(rows).toHaveLength(SCENE_H);
     for (const r of rows) expect(r).toHaveLength(SCENE_W);
-    const palette: Record<string, string> = { ...SCENE_PALETTE, w: '#000000', v: '#000000' };
+    const palette = scenePalette('#808080');
     for (const ch of new Set(rows.join(''))) expect(palette[ch], `karakter ${ch}`).toBeDefined();
   });
 
@@ -48,19 +46,6 @@ describe('paintWorld', () => {
   });
 });
 
-describe('paintVillage', () => {
-  it('menyalakan lampu menara sesuai jumlah dunia selesai, dari bawah', () => {
-    const rows = paintVillage(3);
-    const lit = VILLAGE_LAMP_Y.map((y) => at(rows, 60, y));
-    expect(lit).toEqual(['y', 'y', 'y', 'n', 'n', 'n', 'n']);
-    expect(at(rows, 60, 4)).toBe('n');
-  });
-
-  it('puncak menara menyala saat ketujuh lampu menyala', () => {
-    expect(at(paintVillage(7), 60, 4)).toBe('y');
-  });
-});
-
 describe('toRuns dan shade', () => {
   it('menggabungkan piksel sewarna yang berurutan', () => {
     expect(toRuns(['aab.'], { a: '#111111', b: '#222222' })).toEqual([
@@ -70,6 +55,7 @@ describe('toRuns dan shade', () => {
   });
   it('menggelapkan warna', () => {
     expect(shade('#ffffff', 0.5)).toBe('#808080');
+    expect(shade('#f0f0f0', 1.5)).toBe('#ffffff');
   });
 });
 
@@ -90,7 +76,7 @@ describe('paintTitle', () => {
     const rows = paintTitle(0);
     expect(rows).toHaveLength(TITLE_H);
     for (const r of rows) expect(r).toHaveLength(TITLE_W);
-    const palette: Record<string, string> = { ...SCENE_PALETTE, w: '#000000', v: '#000000' };
+    const palette = scenePalette('#808080');
     for (const ch of new Set(rows.join(''))) expect(palette[ch], `karakter ${ch}`).toBeDefined();
     expect(rows[TITLE_GROUND][2]).toBe('G');
   });
