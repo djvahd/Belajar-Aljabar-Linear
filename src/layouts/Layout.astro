@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import StatusBar from '../components/StatusBar';
 import VektorFace from '../components/VektorFace';
+import { faviconHref } from '../lib/favicon';
 
 interface Props {
   title: string;
@@ -10,6 +11,13 @@ interface Props {
 }
 const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.' } = Astro.props;
 const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
+const links = [
+  { href: '/', label: 'Beranda', hideSm: true },
+  { href: '/peta/', label: 'Peta Level', hideSm: false },
+  { href: '/profil/', label: 'Profil', hideSm: true },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
 <!doctype html>
@@ -22,16 +30,17 @@ const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Bela
     <meta name="theme-color" content="#14102b" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff8a3d' d='M0 0h1v2H0zM7 0h1v2H7zM1 2h6v4H1z'/%3E%3Cpath fill='%23fff1dc' d='M2 4h4v2H2z'/%3E%3Cpath fill='%232b1a12' d='M2 3h1v1H2zM5 3h1v1H5zM3 5h2v1H3z'/%3E%3C/svg%3E"
+      href={faviconHref()}
     />
   </head>
   <body>
     <header class="site-header">
-      <div class="container">
+      <div class="header-inner">
         <a class="brand" href="/"><VektorFace crop="head" size={32} title="" /> <span>Belajar Aljabar Linear</span></a>
         <nav class="nav" aria-label="Navigasi utama">
-          <a href="/peta/">Peta Level</a>
-          <a href="/profil/" class="hide-sm">Profil</a>
+          {links.map((l) => (
+            <a href={l.href} class={l.hideSm ? 'hide-sm' : undefined} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
+          ))}
           <StatusBar client:load />
         </nav>
       </div>

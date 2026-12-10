@@ -1,3 +1,5 @@
+import { worldOf } from '../lib/story';
+import NpcSprite from './NpcSprite';
 import { curriculum, lessonHref } from '../lib/curriculum';
 import { progress, useProgress } from '../lib/progressClient';
 import PixelIcon from './PixelIcon';
@@ -22,8 +24,14 @@ export default function ChapterMap() {
           <section key={chapter.id} className="card world" data-locked={!unlocked}>
             <div className="chapter-head">
               <div>
-                <span className="world-tag">DUNIA {ci + 1}</span>
+                <span className="world-tag">DUNIA {ci + 1}{worldOf(chapter.id) ? ` · ${worldOf(chapter.id)!.place}` : ''}</span>
                 <h2>{chapter.title}</h2>
+                {worldOf(chapter.id) && (
+                  <p className="world-npc">
+                    <NpcSprite look={worldOf(chapter.id)!.look} size={24} crop="head" />
+                    {worldOf(chapter.id)!.npc}
+                  </p>
+                )}
               </div>
               <span className="chip">
                 {doneCount}/{chapter.lessons.length}
