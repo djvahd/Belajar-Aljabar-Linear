@@ -69,20 +69,6 @@ const minutes = Math.max(5, readCount * 2);
         </p>
       </header>
 
-      <nav class="mode-tabs" data-pane="materi" aria-label="Mode belajar" hidden>
-        <button type="button" data-mode="materi" aria-pressed="true">
-          <span class="mode-no">1</span>
-          <span class="mode-label">Materi</span>
-          <span class="mode-note">bacaan</span>
-        </button>
-        {quizCount > 0 && (
-          <button type="button" data-mode="cek" aria-pressed="false">
-            <span class="mode-no">2</span>
-            <span class="mode-label">Cek Pemahaman</span>
-            <span class="mode-note">opsional · {quizCount} soal · +XP</span>
-          </button>
-        )}
-      </nav>
 
       {
         goals.length > 0 && (

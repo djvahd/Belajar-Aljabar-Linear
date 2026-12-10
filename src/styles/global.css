@@ -162,15 +162,6 @@ a.level:hover { background: var(--panel-hi); }
 .callout-summary .callout-tag { color: var(--good); }
 
 /* Tiga mode belajar: Pengantar, Materi, Latihan. */
-.mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0 0 1.2rem; scroll-margin-top: 4.5rem; }
-.mode-tabs[hidden] { display: none; }
-.mode-tabs button { display: grid; grid-template-columns: auto 1fr; column-gap: 0.55rem; align-items: center; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 10px; padding: 0.55rem 0.8rem; cursor: pointer; }
-.mode-tabs button:hover { background: var(--panel-hi); }
-.mode-no { grid-row: span 2; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; font-family: var(--font-pixel); font-size: 0.85rem; background: var(--line); }
-.mode-label { font-weight: 700; }
-.mode-note { font-size: 0.8rem; color: var(--muted); }
-.mode-tabs button[aria-pressed='true'] { border-color: var(--orange); background: var(--panel-hi); }
-.mode-tabs button[aria-pressed='true'] .mode-no { background: var(--orange); color: #1a1206; }
 .js [data-mode='materi'] .step-nav { display: none; }
 [data-mode='materi'] .step { margin-block: 0 2rem; }
 .mode-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 1.6rem 0 0; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
@@ -430,9 +421,6 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
   .chip { padding: 0.05rem 0.5rem; font-size: 0.85rem; }
 }
 @media (max-width: 480px) {
-  .mode-tabs { gap: 0.35rem; }
-  .mode-tabs button { grid-template-columns: 1fr; padding: 0.45rem 0.55rem; text-align: center; }
-  .mode-no { display: none; }
 }
 /* Halaman perjalanan harus muat satu layar: adegan dibatasi tinggi layar, soal dibuat ringkas. */
 .story-journey { max-width: max(20rem, calc((100svh - 22rem) * 2.5)); margin-inline: auto; }

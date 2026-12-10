@@ -20,7 +20,6 @@ function init(root: HTMLElement): void {
   const stepsBox = root.querySelector<HTMLElement>('#steps')!;
   const completePanel = root.querySelector<HTMLElement>('#complete')!;
   const awardLine = root.querySelector<HTMLElement>('#award')!;
-  const tabs = root.querySelector<HTMLElement>('.mode-tabs')!;
   const toc = root.querySelector<HTMLElement>('.toc')!;
   const tocList = root.querySelector<HTMLElement>('#toc-list')!;
   const tocFill = root.querySelector<HTMLElement>('#toc-fill')!;
@@ -32,7 +31,6 @@ function init(root: HTMLElement): void {
   const quiz = all.filter((s) => s.dataset.ex);
   const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const params = new URLSearchParams(location.search);
-  tabs.hidden = false;
   progress.markRead(lessonId, false);
 
   const stepDone = (el: HTMLElement): boolean => !el.dataset.ex || Boolean(progress.getState().steps[el.dataset.ex]);
@@ -96,9 +94,6 @@ function init(root: HTMLElement): void {
     const immersive = mode !== 'materi';
     document.body.classList.toggle('immersive', immersive);
     root.dataset.mode = mode;
-    for (const b of tabs.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-    }
     for (const p of panes) p.hidden = p.dataset.pane !== mode;
     toc.hidden = mode !== 'materi';
     stepsBox.hidden = mode === 'cek' && finished;
@@ -139,10 +134,6 @@ function init(root: HTMLElement): void {
   }
 
   // ---------- Kejadian ----------
-  tabs.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
-    if (b) setMode(b.dataset.mode as Mode);
-  });
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mode-go]');
     if (b) setMode(b.dataset.modeGo as Mode);
