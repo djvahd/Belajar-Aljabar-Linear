@@ -42,7 +42,27 @@ function init(root: HTMLElement): void {
       btn.disabled = !stepDone(el);
     });
     completePanel.hidden = !complete;
+    renderToc(complete);
   }
+
+  // Daftar isi: langkah selesai dicentang, langkah sekarang disorot, sisanya terkunci.
+  const tocItems = [...document.querySelectorAll<HTMLElement>('[data-toc]')];
+  const tocFill = document.getElementById('toc-fill');
+  function renderToc(complete: boolean): void {
+    tocItems.forEach((li, i) => {
+      const state = complete || i < current ? 'done' : i === current ? 'current' : 'locked';
+      li.dataset.state = state;
+      const btn = li.querySelector('button');
+      if (btn) btn.disabled = state === 'locked';
+    });
+    if (tocFill) tocFill.style.width = `${((complete ? steps.length : current) / Math.max(1, steps.length)) * 100}%`;
+  }
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-goto]');
+    if (!btn) return;
+    const target = steps[Number(btn.dataset.goto)];
+    if (target && !target.hidden) target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  });
 
   stepsBox.addEventListener('click', (e) => {
     if (!(e.target as HTMLElement).closest('[data-next]')) return;

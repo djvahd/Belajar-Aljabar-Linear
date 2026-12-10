@@ -31,8 +31,8 @@ interface Props {
 
 const Pixels = ({ list }: { list: readonly Px[] }) => (
   <>
-    {list.map((p) => (
-      <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={PALETTE[p.c] ?? p.c} />
+    {list.map((p, i) => (
+      <rect key={i} x={p.x} y={p.y} width="1" height="1" fill={PALETTE[p.c] ?? p.c} />
     ))}
   </>
 );

@@ -122,15 +122,22 @@ function PixelStage({
   }, [rows, palette, W, H]);
 
   let style: CSSProperties = mode === 'fit' ? { width: '100%', aspectRatio: `${W} / ${H}` } : { width: '100%', height: '100%' };
+  let art: CSSProperties | undefined;
   if (box && box.w > 0) {
     const d = box.dpr;
-    const s =
+    let s =
       mode === 'fit'
         ? Math.max(1, Math.floor((box.w * d) / W))
         : Math.max(1, Math.ceil(Math.max((box.w * d) / W, (box.h * d) / H)));
+    // Di layar sempit skala bulat bisa menyisakan banyak ruang kosong: naikkan satu tingkat dan potong sedikit sisi kiri-kanan.
+    if (mode === 'fit' && (W * s) / d < box.w * 0.85) s += 1;
     const cw = (W * s) / d;
     const ch = (H * s) / d;
     style = { width: `${cw}px`, height: `${ch}px` };
+    if (mode === 'fit' && cw > box.w) {
+      style.width = `${box.w}px`;
+      art = { width: `${cw}px`, left: `${Math.round(((box.w - cw) / 2) * d) / d}px` };
+    }
     // Layar awal: tengah-bawah, dibulatkan ke piksel layar supaya tidak buram.
     if (mode === 'cover') {
       style.left = `${Math.round(((box.w - cw) / 2) * d) / d}px`;
@@ -141,8 +148,8 @@ function PixelStage({
   return (
     <div ref={outer} className={`pixel-outer pixel-${mode}${className ? ` ${className}` : ''}`}>
       <div className="pixel-stage" style={style}>
-        <canvas ref={cvs} width={W} height={H} role="img" aria-label={label} />
-        <svg className="pixel-actors" viewBox={`0 0 ${W} ${H}`} shapeRendering="crispEdges" aria-hidden="true">
+        <canvas ref={cvs} width={W} height={H} role="img" aria-label={label} style={art} />
+        <svg className="pixel-actors" viewBox={`0 0 ${W} ${H}`} shapeRendering="crispEdges" aria-hidden="true" style={art}>
           {actors.map((a) => (
             <g
               key={a.label}
@@ -154,8 +161,9 @@ function PixelStage({
               <rect x={3} y={a.h - 1} width={a.w - 6} height="2" fill="rgba(8, 12, 30, 0.35)" />
               <rect x={6} y={a.h + 1} width={a.w - 12} height="1" fill="rgba(8, 12, 30, 0.25)" />
               <g className="actor-body">
-                {a.px.map((p) => (
-                  <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
+                {/* Wajah ditumpuk di atas kepala, jadi koordinat bisa sama: pakai indeks sebagai kunci. */}
+                {a.px.map((p, i) => (
+                  <rect key={i} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
                 ))}
               </g>
             </g>

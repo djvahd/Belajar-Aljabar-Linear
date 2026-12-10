@@ -122,10 +122,48 @@ a.level:hover { background: var(--panel-hi); }
 .node[data-state='locked'] { background: var(--shade); color: var(--muted); box-shadow: none; }
 
 /* Pelajaran */
-.lesson-head { margin-bottom: 1.2rem; }
-.lesson-head > a { display: inline-block; margin-bottom: 0.7rem; }
-.lesson-head .world-tag { display: block; }
-.lesson-head h1 { margin-top: 0.2rem; }
+/* ===== Materi: dua kolom (isi + daftar isi menempel), seperti Hyper Sheets ===== */
+.container-wide { width: min(100% - 2rem, 1100px); }
+.lesson { display: grid; grid-template-columns: minmax(0, 720px) 250px; gap: 2.5rem; justify-content: center; align-items: start; }
+.lesson-main { min-width: 0; }
+.lesson-head { margin-bottom: 1rem; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.crumbs a { color: var(--blue); }
+.lesson-head h1 { margin: 0.35rem 0 0.25rem; }
+.lesson-meta { display: flex; gap: 0.45rem; margin: 0; color: var(--muted); font-size: 0.9rem; }
+.goals { margin: 0 0 1.4rem; padding: 0.75rem 1rem 0.8rem; background: #1a2336; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; }
+.goals-tag, .toc-tag, .callout-tag { display: block; font-family: var(--font-pixel); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.goals-tag { color: var(--blue); margin-bottom: 0.3rem; }
+.goals ul { margin: 0; padding-left: 1.2rem; }
+.goals li { margin: 0.15rem 0; }
+.goals li::marker { content: '✓  '; color: var(--good); }
+
+.toc { position: sticky; top: 4.5rem; padding: 0.9rem 1rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.toc-tag { color: var(--muted); margin-bottom: 0.55rem; }
+.toc-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 0.7rem; }
+.toc-bar span { display: block; height: 100%; width: 0; background: var(--orange); transition: width 0.3s ease; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.toc button { display: flex; gap: 0.55rem; align-items: baseline; width: 100%; text-align: left; font: inherit; font-size: 0.9rem; line-height: 1.35; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 0.3rem 0.4rem; cursor: pointer; }
+.toc button::before { content: ''; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line); transform: translateY(1px); }
+.toc button:hover:not([disabled]) { background: var(--panel-hi); }
+.toc button[disabled] { color: var(--muted); cursor: default; opacity: 0.7; }
+.toc li[data-state='current'] button { background: var(--panel-hi); font-weight: 700; }
+.toc li[data-state='current'] button::before { border-color: var(--orange); background: var(--orange); }
+.toc li[data-state='done'] button::before { border-color: var(--good); background: var(--good); }
+
+.callout { margin: 0.6rem 0; padding: 0.75rem 1rem 0.8rem; border-radius: 8px; border: 1px solid var(--line); }
+.callout > :last-child { margin-bottom: 0; }
+.callout ul { padding-left: 1.2rem; }
+.callout-mistakes { background: #2a1d1f; border-left: 4px solid #e2604f; }
+.callout-mistakes .callout-tag { color: #ff8a7a; }
+.callout-summary { background: #1c2a24; border-left: 4px solid var(--good); }
+.callout-summary .callout-tag { color: var(--good); }
+
+.lesson-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
+@media (max-width: 960px) {
+  .lesson { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+}
 .level-no { display: block; font-size: 0.85rem; color: var(--orange); letter-spacing: 0.08em; text-transform: uppercase; }
 .step { margin-block: 1.4rem; }
 .step[hidden] { display: none; }

@@ -4,61 +4,118 @@ import VektorFace from '../../../components/VektorFace';
 import Mascot from '../../../components/Mascot';
 import StoryScene from '../../../components/StoryScene';
 import PixelIcon from '../../../components/PixelIcon';
-import { curriculum, lessonHref, nextLessonAfter } from '../../../lib/curriculum';
+import { curriculum, lessonHref, nextLessonAfter, prevLessonBefore } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
 
+interface LessonModule {
+  Content: any;
+  frontmatter?: { goals?: string[] };
+  getHeadings?: () => { depth: number; text: string }[];
+}
+
 export function getStaticPaths() {
-  const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<
-    string,
-    { Content: any }
-  >;
+  const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<string, LessonModule>;
   return curriculum.flatMap((chapter, ci) =>
     chapter.lessons.flatMap((lesson) => {
       const mod = modules[`/src/content/lessons/${chapter.id}/${lesson.slug}.mdx`];
       if (!mod) return []; // pelajaran yang belum ditulis tidak dibuatkan halaman
+      const sections = (mod.getHeadings?.() ?? []).filter((h) => h.depth === 2).map((h) => h.text);
       return [
         {
           params: { bab: chapter.id, slug: lesson.slug },
-          props: { chapter, chapterNumber: ci + 1, lesson, Content: mod.Content },
+          props: { chapter, chapterNumber: ci + 1, lesson, Content: mod.Content, goals: mod.frontmatter?.goals ?? [], sections },
         },
       ];
     }),
   );
 }
 
-const { chapter, chapterNumber, lesson, Content } = Astro.props;
+const { chapter, chapterNumber, lesson, Content, goals, sections } = Astro.props;
 const next = nextLessonAfter(lesson.id);
+const prev = prevLessonBefore(lesson.id);
 const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
 const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta level';
+// Perkiraan kasar: sekitar satu setengah menit per langkah.
+const minutes = Math.max(3, Math.round(sections.length * 1.5));
 ---
 
-<Layout title={`${lesson.id} ${lesson.title}`}>
-  <div data-lesson={lesson.id}>
-    <div class="lesson-head">
-      <a href="/peta/">← Peta Level</a>
-      <p class="world-tag">DUNIA {chapterNumber} · {chapter.title}</p>
-      <h1><small class="level-no">Level {lesson.id}</small> {lesson.title}</h1>
+<Layout title={`${lesson.id} ${lesson.title}`} wide>
+  <div class="lesson" data-lesson={lesson.id}>
+    <div class="lesson-main">
+      <header class="lesson-head">
+        <nav class="crumbs" aria-label="Jejak">
+          <a href="/peta/">Peta Level</a>
+          <span aria-hidden="true">›</span>
+          <span>Dunia {chapterNumber} · {chapter.title}</span>
+          <span aria-hidden="true">›</span>
+          <span>Level {lesson.id}</span>
+        </nav>
+        <h1>{lesson.title}</h1>
+        <p class="lesson-meta">
+          <span>{sections.length} langkah</span>
+          <span aria-hidden="true">·</span>
+          <span>± {minutes} menit</span>
+        </p>
+      </header>
+
+      {
+        goals.length > 0 && (
+          <section class="goals" aria-label="Tujuan">
+            <b class="goals-tag">Tujuan</b>
+            <ul>
+              {goals.map((g) => (
+                <li>{g}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} />
+
+      <div id="locked" class="card lesson-panel" hidden>
+        <VektorFace client:load mood="bingung" size={96} />
+        <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
+        <a class="btn btn-primary" href="/peta/">Buka peta level</a>
+      </div>
+
+      <div id="steps">
+        <Content components={lessonComponents} />
+      </div>
+
+      <div id="complete" class="card lesson-panel" hidden>
+        <Mascot client:load mood="senang" size={120} greeting="Hebat! Satu level beres!" />
+        <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
+        <h2>LEVEL SELESAI!</h2>
+        <p id="award"></p>
+        <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
+      </div>
+
+      <nav class="lesson-pager" aria-label="Level lain">
+        {prev ? <a href={lessonHref(prev.chapter, prev.lesson)}>← {prev.lesson.id} {prev.lesson.title}</a> : <span />}
+        {next ? <a href={nextHref}>{next.lesson.id} {next.lesson.title} →</a> : <a href="/peta/">Peta Level →</a>}
+      </nav>
     </div>
 
-    <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} />
-
-    <div id="locked" class="card lesson-panel" hidden>
-      <VektorFace client:load mood="bingung" size={96} />
-      <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
-      <a class="btn btn-primary" href="/peta/">Buka peta level</a>
-    </div>
-
-    <div id="steps">
-      <Content components={lessonComponents} />
-    </div>
-
-    <div id="complete" class="card lesson-panel" hidden>
-      <Mascot client:load mood="senang" size={120} greeting="Hebat! Satu level beres!" />
-      <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
-      <h2>LEVEL SELESAI!</h2>
-      <p id="award"></p>
-      <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
-    </div>
+    {
+      sections.length > 0 && (
+        <aside class="toc" aria-label="Daftar isi">
+          <b class="toc-tag">Daftar isi</b>
+          <div class="toc-bar" aria-hidden="true">
+            <span id="toc-fill" />
+          </div>
+          <ol>
+            {sections.map((s, i) => (
+              <li data-toc={i} data-state={i === 0 ? 'current' : 'locked'}>
+                <button type="button" data-goto={i}>
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )
+    }
   </div>
 
   <script>
