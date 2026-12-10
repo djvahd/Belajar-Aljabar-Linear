@@ -46,7 +46,7 @@ export default function Intro({
     <div className="intro">
       <div className="dialog intro-dialog" data-who={isVektor ? 'vektor' : 'npc'}>
         <span className="dialog-portrait">
-          {isVektor ? <VektorFace crop="head" size={52} title="" /> : <NpcSprite look={npc.look} size={46} crop="head" />}
+          {isVektor ? <VektorFace crop="head" size={48} title="" /> : <NpcSprite look={npc.look} size={46} crop="head" />}
         </span>
         <div className="dialog-body" role="status" aria-live="polite">
           <b className="dialog-name">{isVektor ? 'Vektor' : npc.name}</b>

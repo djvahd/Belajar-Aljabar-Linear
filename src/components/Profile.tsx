@@ -21,7 +21,7 @@ export default function Profile() {
   return (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
       <div className="card" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-        <Mascot mood={state.xp > 0 ? 'senang' : 'semangat'} size={96} />
+        <Mascot mood={state.xp > 0 ? 'senang' : 'semangat'} size={104} />
         <div style={{ flex: 1 }}>
           <div className="world-tag">LEVEL {level}</div>
           <span className="xpbar xpbar-wide" role="progressbar" aria-label="XP menuju level berikutnya" aria-valuenow={into} aria-valuemin={0} aria-valuemax={per}>

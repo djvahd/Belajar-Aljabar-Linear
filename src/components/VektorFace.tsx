@@ -20,7 +20,7 @@ export type Crop = 'full' | 'head';
 
 interface Props {
   mood?: Mood;
-  /** Lebar dalam piksel layar. Pakai kelipatan 24 (penuh) atau 16 (kepala) agar piksel tajam. */
+  /** Lebar dalam piksel layar. Pakai kelipatan 26 (penuh) atau 16 (kepala) agar piksel tajam. */
   size?: number;
   crop?: Crop;
   /** Kosongkan bila gambar hanya hiasan. */
@@ -62,7 +62,7 @@ function useEyeTracking(ref: React.RefObject<SVGSVGElement | null>) {
 }
 
 /** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS; logo navbar dibuat diam lewat CSS. */
-export default function VektorFace({ mood = 'semangat', size = 96, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
+export default function VektorFace({ mood = 'semangat', size = 104, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   useEyeTracking(ref);
   const parts = MOODS[mood];

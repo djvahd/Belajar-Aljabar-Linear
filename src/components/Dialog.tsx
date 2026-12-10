@@ -44,7 +44,7 @@ export default function Dialog({ lines, npc }: { lines: Line[]; npc?: { name: st
   return (
     <div className="dialog" data-who={isVektor ? 'vektor' : 'npc'} onClick={advance}>
       <span className="dialog-portrait">
-        {isVektor ? <VektorFace crop="head" size={52} title="" /> : <NpcSprite look={npc.look} size={46} crop="head" />}
+        {isVektor ? <VektorFace crop="head" size={48} title="" /> : <NpcSprite look={npc.look} size={46} crop="head" />}
       </span>
       <div className="dialog-body">
         <b className="dialog-name">{isVektor ? 'Vektor' : npc.name}</b>

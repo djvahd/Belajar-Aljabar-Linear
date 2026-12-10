@@ -2,84 +2,72 @@ import { parseSprite, type Px } from './pixel';
 
 export type Mood = 'semangat' | 'senang' | 'bingung' | 'tidur' | 'pusing';
 
-/** Kanvas penuh 24x22 piksel; kepala 16x13 digambar di (4,0). Kepala sekitar 59% tinggi badan. */
-export const CANVAS = { w: 24, h: 22 } as const;
-export const HEAD = { w: 16, h: 13 } as const;
-export const HEAD_AT = { x: 4, y: 0 } as const;
+/** Kanvas penuh 26x24 piksel; kepala 16x15 di (10,0), ekor di kiri bawah. */
+export const CANVAS = { w: 26, h: 24 } as const;
+export const HEAD = { w: 16, h: 15 } as const;
+export const HEAD_AT = { x: 10, y: 0 } as const;
 
 export const PALETTE: Record<string, string> = {
-  k: '#2b1a12', // garis tepi
-  o: '#ff8a3d', // oranye
-  d: '#d9631f', // oranye gelap (bayangan pangkal telinga)
-  l: '#ffab66', // oranye terang (batang hidung)
-  p: '#ffc9a0', // dalam telinga
-  w: '#fff1dc', // krem
-  W: '#ffffff',
-  r: '#d9453d', // lidah
-  b: '#3d7fb8', // syal
-  B: '#6ab4ee', // syal terang
+  k: '#000000', // garis tepi
+  d: '#522125', // cokelat tua (telinga, kaki)
+  e: '#ab3a3a', // dalam telinga
+  O: '#e16b24', // oranye
+  o: '#f3995a', // oranye terang
+  W: '#fbfbfb', // putih
+  w: '#d4d8c8', // bayangan bulu putih
+  t: '#d9453d', // lidah
 };
 
 /**
- * Kepala 16x13 tanpa mata dan mulut: telinga segitiga beralas lebar, bayangan tipis di pangkal telinga,
- * wajah paling lebar di bulu pipi putih lalu menyempit berbentuk V ke hidung hitam dan dagu putih.
+ * Vektor utuh 26x24, sesuai gambar acuan piksel demi piksel. Mata ditulis sebagai oranye terang di sini;
+ * matanya digambar di atasnya per ekspresi (lihat MOODS), supaya bisa berkedip dan berganti mood.
  */
-export const HEAD_ROWS = [
-  '..kk........kk..',
-  '..kWk......kWk..',
-  '..kWWk....kWWk..',
-  '..kWWokkkkoWWk..',
-  '.kWdoooooooodWk.',
-  '.kooooooooooook.',
-  '.kooooolloooook.',
-  'kWWoooollooooWWk',
-  'kWWWWoollooWWWWk',
-  '.kWWWWolloWWWWk.',
-  '..kWWWWkkWWWWk..',
-  '...kkWWWWWWkk...',
-  '.....kkkkkk.....',
-] as const;
+export const FULL_ROWS = [
+  '............kk.........kk.',
+  '...........kkdk.......kddk',
+  '..........kddddk.....kdkdk',
+  '..........kdeekOkkkkkdeedk',
+  '..........kdeeeoooooOeeedk',
+  '....kk....kdeeoooooooOeekk',
+  '...kWk....koooooooooooOOOk',
+  '..kWWk.....kOooooooooooOk.',
+  '.kWWWk.....koooooooooooOk.',
+  'kWWWWk.....kooooOOOoooOOk.',
+  'kWWWWWk...koooooOkOooooOOk',
+  'kWWWWWok..kooWWWWWWWWWWWOk',
+  'kWWWWWoOk..kWWWWkWkWWWWwk.',
+  'kWWWoooOOk..kWWWWkWWwwwk..',
+  'kooooooOOk...kkWWWWWwkk...',
+  'koOoooOOOk.kkoOWwwwwwk....',
+  '.koOOOOOOOkooooOWwwwwOk...',
+  '..kooOOOOkooooooOWWwwOk...',
+  '...koOOOkoooooooOWWWwOk...',
+  '....kkkkkoooooooOWWWOOk...',
+  '........kooOkWkoOkWkoOk...',
+  '........kodkkkkkkkkkddk...',
+  '.........kddkdkddk.kddk...',
+  '..........kkkkkkk...kk....',
+];
 
-const E = '.'.repeat(CANVAS.w);
-const fill = (rows: Record<number, string>): string[] =>
-  Array.from({ length: CANVAS.h }, (_, y) => rows[y] ?? E);
+/** Kepala: kotak 16x15 dari kanvas penuh, mulai (10,0). */
+export const HEAD_ROWS = FULL_ROWS.slice(HEAD_AT.y, HEAD_AT.y + HEAD.h).map((r) => r.slice(HEAD_AT.x, HEAD_AT.x + HEAD.w));
 
-/** Badan duduk: syal terlihat di bawah dagu, dada putih, kaki depan putih. */
-export const BODY_ROWS = fill({
-  12: '......kBBBBBBBBBBk......',
-  13: '......kbbbbbbbbbbk......',
-  14: '......koowwwwwwook......',
-  15: '.....kooowwwwwwoook.....',
-  16: '.....kooowwwwwwoook.....',
-  17: '.....kooowwwwwwoook.....',
-  18: '.....koooowwwwooook.....',
-  19: '.....kooooowwoooook.....',
-  20: '.....kwwkooooookwwk.....',
-  21: '.....kkkkkkkkkkkkkk.....',
-});
-
-/** Ekor tebal di sisi kanan, ujungnya putih. Digambar di belakang badan. */
-export const TAIL_ROWS = fill({
-  12: '.....................kk.',
-  13: '....................kWWk',
-  14: '....................kWWk',
-  15: '...................koook',
-  16: '...................koook',
-  17: '...................koodk',
-  18: '...................koodk',
-  19: '..................koodk.',
-  20: '..................kodk..',
-  21: '..................kkk...',
-});
+const isHead = (x: number, y: number) => x >= HEAD_AT.x && y < HEAD_AT.y + HEAD.h;
+/** Ekor: bagian kiri sampai baris 19, tanpa kaki depan yang ikut di kolom 9. */
+const isTail = (x: number, y: number) => !isHead(x, y) && x <= 9 && y <= 19 && !(x === 9 && y >= 18);
+const pick = (keep: (x: number, y: number) => boolean): string[] =>
+  FULL_ROWS.map((r, y) => [...r].map((ch, x) => (keep(x, y) ? ch : '.')).join(''));
+export const TAIL_ROWS = pick(isTail);
+export const BODY_ROWS = pick((x, y) => !isHead(x, y) && !isTail(x, y));
 
 const K = 'k';
 const px = (x: number, y: number, c = K): Px => ({ x, y, c });
 const box = (x: number, y: number, w: number, h: number, c = K): Px[] =>
   Array.from({ length: w * h }, (_, i) => px(x + (i % w), y + Math.floor(i / w), c));
 
-const flatEyes = [px(4, 6), px(5, 6), px(10, 6), px(11, 6)];
-const arcEyes = [px(3, 6), px(4, 5), px(5, 5), px(6, 6), px(9, 6), px(10, 5), px(11, 5), px(12, 6)];
-const xEyes = [px(3, 4), px(5, 4), px(4, 5), px(3, 6), px(5, 6), px(10, 4), px(12, 4), px(11, 5), px(10, 6), px(12, 6)];
+const flatEyes = [px(4, 10), px(5, 10), px(10, 10), px(11, 10)];
+const arcEyes = [px(3, 10), px(4, 9), px(5, 9), px(6, 10), px(9, 10), px(10, 9), px(11, 9), px(12, 10)];
+const xEyes = [px(3, 8), px(5, 8), px(4, 9), px(3, 10), px(5, 10), px(10, 8), px(12, 8), px(11, 9), px(10, 10), px(12, 10)];
 
 export interface MoodParts {
   /** Mata terbuka (tampil sebagian besar waktu). */
@@ -90,10 +78,11 @@ export interface MoodParts {
   extra: Px[];
 }
 
-/** Koordinat di ruang kepala (0..15, 0..12). Mata di baris 5-6, mulut di dagu putih (baris 11). */
+/** Koordinat di ruang kepala (0..15, 0..14). Mata di baris 8-10; mulut "w" sudah ada di gambar dasar. */
 export const MOODS: Record<Mood, MoodParts> = {
   semangat: {
-    open: [...box(4, 5, 2, 2), ...box(10, 5, 2, 2), px(5, 5, 'W'), px(11, 5, 'W')],
+    // Persis mata gambar acuan: 2x3 hitam dengan kilau putih di kiri tengah.
+    open: [...box(4, 8, 2, 3), ...box(10, 8, 2, 3), px(4, 9, 'W'), px(10, 9, 'W')],
     shut: flatEyes,
     mouth: [],
     extra: [],
@@ -101,14 +90,14 @@ export const MOODS: Record<Mood, MoodParts> = {
   senang: {
     open: arcEyes,
     shut: arcEyes,
-    mouth: [px(7, 11, 'r'), px(8, 11, 'r')],
+    mouth: [px(7, 13, 't')],
     extra: [],
   },
   bingung: {
-    open: [...box(4, 5, 2, 2), px(10, 6), px(11, 6)],
+    open: [...box(4, 8, 2, 3), px(4, 9, 'W'), px(10, 10), px(11, 10)],
     shut: flatEyes,
-    mouth: [px(8, 11)],
-    extra: [px(3, 4), px(4, 4), px(5, 4), px(10, 4), px(11, 4)],
+    mouth: [],
+    extra: [px(3, 7), px(4, 7), px(5, 7), px(10, 7), px(11, 7)],
   },
   tidur: {
     open: flatEyes,
@@ -119,14 +108,14 @@ export const MOODS: Record<Mood, MoodParts> = {
   pusing: {
     open: xEyes,
     shut: xEyes,
-    mouth: [px(8, 11, 'r'), px(9, 11, 'r')],
+    mouth: [px(7, 13, 't')],
     extra: [],
   },
 };
 
 /** Piksel kepala tanpa telinga kanan, supaya telinga kanan bisa berkedut sendiri. */
 const headAll = parseSprite(HEAD_ROWS, PALETTE);
-const isRightEar = (p: Px) => p.x >= 10 && p.y <= 3;
+const isRightEar = (p: Px) => p.x >= 11 && p.y <= 4;
 export const HEAD_PX = headAll.filter((p) => !isRightEar(p));
 export const EAR_R_PX = headAll.filter(isRightEar);
 export const BODY_PX = parseSprite(BODY_ROWS, PALETTE);
