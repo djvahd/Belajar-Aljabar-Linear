@@ -629,7 +629,11 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .intro:not(.ready) .title-copy > *,
 .intro:not(.ready) .title-screen .quest,
 .intro:not(.ready) .title-screen .actor { opacity: 0; }
-.ready .site-header { animation: in-down 0.5s ease-out 0.2s both; }
+.ready .site-header { animation: in-down 0.5s ease-out 0.2s backwards; }
+/* Header hanya boleh punya transform selama animasi: transform yang tertinggal membuat bar menu bawah (position: fixed)
+   ikut menempel ke header. Di tablet dan ponsel header cukup memudar, jadi bar bawah tetap di tempatnya. */
+@media (max-width: 820px) { .ready .site-header { animation-name: in-fade; } }
+@keyframes in-fade { from { opacity: 0; } }
 .ready .title-copy > .title-tag { animation: in-left 0.6s ease-out 0.5s both; }
 .ready .title-copy > h1 { animation: in-left 0.6s ease-out 0.62s both; }
 .ready .title-copy > .title-sub { animation: in-left 0.6s ease-out 0.74s both; }
