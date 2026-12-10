@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   BODY_PX,
   CANVAS,
@@ -36,13 +37,40 @@ const Pixels = ({ list }: { list: readonly Px[] }) => (
   </>
 );
 
-/** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Diam saat tidak disentuh; reaksi lompat diatur CSS. */
+/** Mata menoleh ke arah kursor: bergeser paling banyak satu piksel. */
+function useEyeTracking(ref: React.RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const dir = (v: number) => (Math.abs(v) < 24 ? 0 : Math.sign(v));
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--lx', String(dir(e.clientX - (r.left + r.width / 2))));
+        el.style.setProperty('--ly', String(dir(e.clientY - (r.top + r.height / 2))));
+      });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [ref]);
+}
+
+/** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS; logo navbar dibuat diam lewat CSS. */
 export default function VektorFace({ mood = 'semangat', size = 96, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEyeTracking(ref);
   const parts = MOODS[mood];
   const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: HEAD.w, h: HEAD.h } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
 
   return (
     <svg
+      ref={ref}
       className="face"
       width={size}
       height={Math.round((size * view.h) / view.w)}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { curriculum } from '../lib/curriculum';
 import { MINI_PX, MINI_ROWS, PALETTE } from '../lib/mascotSprite';
 import type { Px } from '../lib/pixel';
@@ -32,6 +32,23 @@ interface Actor {
   x: number;
   y: number;
   label: string;
+  who: 'vektor' | 'npc';
+  happy?: boolean;
+  walking?: boolean;
+}
+
+/** Vektor berjalan (melompat kecil) selama posisinya berubah, lalu berhenti. */
+function useWalking(x: number): boolean {
+  const prev = useRef(x);
+  const [walking, setWalking] = useState(false);
+  useEffect(() => {
+    if (prev.current === x) return;
+    prev.current = x;
+    setWalking(true);
+    const t = window.setTimeout(() => setWalking(false), 1200);
+    return () => window.clearTimeout(t);
+  }, [x]);
+  return walking;
 }
 
 const vektorPx = MINI_PX.map((p) => ({ ...p, c: PALETTE[p.c] ?? p.c }));
@@ -54,10 +71,18 @@ function Scene({ rows, wall, actors, slice = false }: { rows: string[]; wall: st
         <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height="1" fill={r.c} />
       ))}
       {actors.map((a) => (
-        <g key={a.label} transform={`translate(${a.x} ${a.y}) scale(${ACTOR_SCALE})`}>
-          {a.px.map((p) => (
-            <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
-          ))}
+        <g
+          key={a.label}
+          className={`actor${a.walking ? ' walking' : ''}`}
+          data-who={a.who}
+          data-happy={a.happy ? 'true' : undefined}
+          style={{ transform: `translate(${a.x}px, ${a.y}px) scale(${ACTOR_SCALE})` }}
+        >
+          <g className="actor-body">
+            {a.px.map((p) => (
+              <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
+            ))}
+          </g>
         </g>
       ))}
     </svg>
@@ -87,17 +112,19 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
   const allDone = ids.length > 0 && doneCount === ids.length;
   const key = done.join();
   const rows = useMemo(() => (world ? withSky(paintWorld(world.scene, done, allDone), EXTRA_SKY) : []), [world, key]);
+  const vx = 14 + (ids.length ? doneCount / ids.length : 0) * 30;
+  const walking = useWalking(vx);
   if (!world) return null;
 
   const h = SCENE_H + EXTRA_SKY;
   const ground = GROUND + EXTRA_SKY;
-  const vx = 14 + (ids.length ? doneCount / ids.length : 0) * 30;
+  const thisDone = lessonId ? state.lessons[lessonId] === true : false;
   const nx = 64.5 - (NPC_W * ACTOR_SCALE) / 2;
   const vTop = ground - MINI_H * ACTOR_SCALE;
   const nTop = ground - NPC_H * ACTOR_SCALE;
   const actors: Actor[] = [
-    { px: vektorPx, x: vx, y: vTop, label: 'Vektor si rubah' },
-    { px: npcPixels(world.look), x: nx, y: nTop, label: world.npc },
+    { px: vektorPx, x: vx, y: vTop, label: 'Vektor si rubah', who: 'vektor', happy: thisDone, walking },
+    { px: npcPixels(world.look), x: nx, y: nTop, label: world.npc, who: 'npc' },
   ];
   const lines = linesFor(world, lessonId, ids, state.lessons);
 
@@ -146,8 +173,8 @@ export function TitleScreen({ children }: { children?: React.ReactNode }) {
   const vx = TITLE_TOWER_X - 22;
   const vTop = TITLE_GROUND - MINI_H * ACTOR_SCALE;
   const nx = TITLE_TOWER_X + 14;
-  const actors: Actor[] = [{ px: vektorPx, x: vx, y: vTop, label: 'Vektor si rubah' }];
-  if (lit < total) actors.push({ px: npcPixels(next), x: nx, y: TITLE_GROUND - NPC_H * ACTOR_SCALE, label: nextName });
+  const actors: Actor[] = [{ px: vektorPx, x: vx, y: vTop, label: 'Vektor si rubah', who: 'vektor' }];
+  if (lit < total) actors.push({ px: npcPixels(next), x: nx, y: TITLE_GROUND - NPC_H * ACTOR_SCALE, label: nextName, who: 'npc' });
   const lines = [...PROLOGUE, villageStatus(lit, total)];
 
   return (
