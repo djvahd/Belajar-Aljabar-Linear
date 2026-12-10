@@ -3,13 +3,14 @@ interface Props {
   /** Id latihan yang harus dijawab benar sebelum tombol "Lanjut" aktif. Kosongkan bila langkah ini hanya bacaan. */
   ex?: string;
 }
+import PixelIcon from '../PixelIcon';
 const { ex } = Astro.props;
 ---
 
 <section class="step" data-step data-ex={ex}>
   <slot />
   <div class="step-nav">
-    <button type="button" class="btn" data-prev hidden>Kembali</button>
-    <button type="button" class="btn btn-primary" data-next>Lanjut</button>
+    <button type="button" class="btn" data-prev hidden><PixelIcon name="prev" size={16} /><span>Kembali</span></button>
+    <button type="button" class="btn btn-primary" data-next><span>Lanjut</span><PixelIcon name="next" size={16} /></button>
   </div>
 </section>

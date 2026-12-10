@@ -5,6 +5,7 @@ import { missionStates } from '../lib/adventure';
 import type { Mission } from '../lib/missions';
 import HitungPanel, { type Result } from './HitungPanel';
 import HintButton from './HintButton';
+import PixelIcon from './PixelIcon';
 import { openHint } from '../lib/hints';
 import { progress, useProgress } from '../lib/progressClient';
 import { worldOf } from '../lib/story';
@@ -115,6 +116,8 @@ export default function Workbench({
   playable: string[];
 }) {
   const state = useProgress();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const world = worldOf(chapterId);
   const solved = (m: Mission) => Boolean(state.steps[m.id]);
   const firstOpen = Math.max(0, missions.findIndex((m) => !solved(m)));
@@ -229,7 +232,8 @@ export default function Workbench({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const locked = missionStates(playable, state.lessons)[lessonId] === 'locked' && !new URLSearchParams(typeof location === 'undefined' ? '' : location.search).has('buka');
+  // Status kunci baru dihitung setelah terpasang di browser: server tidak tahu progres pemain, jadi tampilan awalnya harus sama dengan server.
+  const locked = mounted && missionStates(playable, state.lessons)[lessonId] === 'locked' && !new URLSearchParams(location.search).has('buka');
   if (locked) {
     return (
       <div className="card lesson-panel wb-locked">
@@ -311,9 +315,11 @@ export default function Workbench({
           <div className="wb-prog-head">
             <b>Program</b>
             <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => setProgram(program.slice(0, -1))}>
+              <PixelIcon name="undo" size={14} />
               Urungkan
             </button>
             <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => setProgram([])}>
+              <PixelIcon name="reset" size={14} />
               Kosongkan
             </button>
           </div>
@@ -422,12 +428,14 @@ export default function Workbench({
                 {program.length} blok, target {mission.target}
               </span>
               <button type="button" className="btn btn-primary wb-run" disabled={!program.length || running} onClick={start}>
+                <PixelIcon name="play" size={16} />
                 {running ? 'Berjalan…' : 'Jalankan'}
                 <kbd>Ctrl Enter</kbd>
               </button>
             </>
           ) : (
             <button type="submit" form="wb-answer" className="btn btn-primary wb-run">
+              <PixelIcon name="check" size={16} />
               Periksa
               <kbd>Enter</kbd>
             </button>

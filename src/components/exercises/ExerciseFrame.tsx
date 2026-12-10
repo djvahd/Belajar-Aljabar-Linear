@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { openHint } from '../../lib/hints';
 import HintButton from '../HintButton';
+import PixelIcon from '../PixelIcon';
 import { Rich } from '../Rich';
 import Confetti from '../Confetti';
 import VektorFace, { type Mood } from '../VektorFace';
@@ -69,6 +70,7 @@ export default function ExerciseFrame({
         {hint && status !== 'correct' && <HintButton id={hintId} shown={showHint} onChange={setShowHint} />}
         {onCheck && (
           <button type="button" className="btn btn-primary action-main" onClick={onCheck} disabled={status === 'correct'}>
+            <PixelIcon name="check" size={16} />
             {checkLabel}
             <kbd>Enter</kbd>
           </button>

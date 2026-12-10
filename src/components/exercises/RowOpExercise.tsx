@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { parseNumber } from '../../lib/checker';
 import { applyRowOp, isRef, isRref, toFraction, type Matrix, type RowOp } from '../../lib/matrix';
+import PixelIcon from '../PixelIcon';
 import ExerciseFrame from './ExerciseFrame';
 import MatrixView from './MatrixView';
 import { useExercise } from './useExercise';
@@ -110,12 +111,15 @@ export default function RowOpExercise({ id, prompt, start, goal, augmented, hint
 
         <div className="exercise-actions">
           <button type="button" className="btn btn-primary" onClick={apply} disabled={ex.solved}>
+            <PixelIcon name="play" size={16} />
             Terapkan
           </button>
           <button type="button" className="btn" onClick={undo} disabled={ex.solved || ops.length === 0}>
+            <PixelIcon name="undo" size={16} />
             Urungkan
           </button>
           <button type="button" className="btn" onClick={reset} disabled={ex.solved || ops.length === 0}>
+            <PixelIcon name="reset" size={16} />
             Ulangi dari awal
           </button>
         </div>

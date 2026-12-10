@@ -106,7 +106,7 @@ function init(root: HTMLElement): void {
         const prev = el.querySelector<HTMLButtonElement>('[data-prev]');
         if (prev) prev.hidden = i === 0;
         if (!next) return;
-        next.textContent = i === quizLast ? 'Selesai' : 'Soal berikutnya';
+        next.querySelector('span')!.textContent = i === quizLast ? 'Selesai' : 'Soal berikutnya';
         next.disabled = !stepDone(el);
       });
       renderQuizBar();
