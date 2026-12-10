@@ -1,3 +1,4 @@
+import { findAmbient, paintAmbient } from '../lib/ambient';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { curriculum } from '../lib/curriculum';
 import { CANVAS, SCENE_PX } from '../lib/mascotSprite';
@@ -118,6 +119,18 @@ function PixelStage({
       }
     }
     ctx.putImageData(img, 0, 0);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Bintang berkedip dan rumput bergoyang, sekitar 8 bingkai per detik supaya terasa seperti pixel art.
+    const amb = findAmbient(rows, (ch) => (palette[ch] ? rgb(palette[ch]) : null));
+    if (!amb.stars.length && !amb.tufts.length) return;
+    const base = img.data.slice();
+    const t0 = performance.now();
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      paintAmbient(img, base, amb, (performance.now() - t0) / 1000);
+      ctx.putImageData(img, 0, 0);
+    }, 125);
+    return () => window.clearInterval(id);
   }, [rows, palette, W, H]);
 
   let style: CSSProperties = mode === 'fit' ? { width: '100%', aspectRatio: `${W} / ${H}` } : { width: '100%', height: '100%' };
