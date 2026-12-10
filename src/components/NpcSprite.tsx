@@ -5,7 +5,7 @@ import type { Accessory, Look } from '../lib/story';
 const mirror = (half: string) => half + [...half].reverse().join('');
 
 /**
- * Bentuk dasar warga 18x43 (kepala besar, badan dan kaki panjang supaya Vektor kira-kira sepinggang), ditulis setengah lalu dicerminkan. Baris 0-2 kosong untuk topi.
+ * Bentuk dasar warga 18x29, gaya chibi seperti Vektor: kepala besar, badan dan kaki pendek, supaya serasi dengan rumah di adegan, ditulis setengah lalu dicerminkan. Baris 0-2 kosong untuk topi.
  * o garis tepi, h rambut, s kulit, e mata, b pipi, m mulut, c baju, p celana, f sepatu.
  */
 const BASE_HALF = [
@@ -29,23 +29,10 @@ const BASE_HALF = [
   '..ococccc',
   '..ococccc',
   '..ococccc',
-  '..ococccc',
-  '..ococccc',
-  '..ococccc',
-  '..ococccc',
   '..osocccc',
   '...oocccc',
   '....ooooo',
   '....opppp',
-  '....opppp',
-  '....oppo.',
-  '....oppo.',
-  '....oppo.',
-  '....oppo.',
-  '....oppo.',
-  '....oppo.',
-  '....oppo.',
-  '....oppo.',
   '....oppo.',
   '....oppo.',
   '....oppo.',
@@ -60,7 +47,7 @@ const HEAD_ROWS = 14;
 const OVERLAYS: Record<Accessory, Array<[number, string]>> = {
   kerudung: [[7, '..ohhssss'], [8, '..ohhssss'], [9, '..ohseess'], [10, '..ohseess'], [11, '..ohbssss'], [12, '..ohhsssm'], [13, '..ohhhhss'], [14, '..ohhhhhh'], [15, '..ohhhhhh'], [16, '..ochhhhh']],
   peci: [[2, '....ooooo'], [3, '....oKKKK'], [4, '...oKKKKK'], [5, '...oKKKKK']],
-  celemek: [[7, '..ohsssss'], [8, '..ossssss'], [15, '......a..'], [16, '......aaa'], [17, '......aaa'], [18, '.....aaaa'], [19, '.....aaaa'], [20, '.....aaaa'], [21, '.....aaaa'], [22, '.....aaaa'], [23, '.....aaaa'], [24, '.....aaaa']],
+  celemek: [[7, '..ohsssss'], [8, '..ossssss'], [15, '......a..'], [16, '......aaa'], [17, '......aaa'], [18, '.....aaaa'], [19, '.....aaaa'], [20, '.....aaaa'], [21, '.....aaaa']],
   caping: [[0, '........o'], [1, '.......ot'], [2, '......ott'], [3, '....oottt'], [4, '..oottttt'], [5, 'otttttttt'], [6, '.oTTTTTTT']],
   'topi-kapten': [[2, '....ooooo'], [3, '...oWWWWW'], [4, '...oWWWWy'], [5, '..oKKKKKK']],
   sanggul: [[0, '.......oo'], [1, '......ohh'], [2, '.....ohhh'], [3, '.....ohhh'], [9, '..osGeeGG'], [10, '..osGeeGG']],

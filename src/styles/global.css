@@ -638,8 +638,12 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-shows .wb-matrix { border-left: 2px solid #1f2430; border-right: 2px solid #1f2430; }
 .wb-shows-empty { margin: 0; font-weight: 700; }
 
-/* Transisi masuk dunia di halaman misi: layar gelap dengan nama tempat, lalu terbuka. Tidak menghalangi klik. */
-.world-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 0.4rem; background: #0b1020; color: #fff; pointer-events: none; animation: world-out 0.45s steps(6) 0.55s forwards; }
+/* Layar loading masuk dunia di halaman misi, selama preloader beranda: bar tersendat di tengah, penuh, lalu layar terbuka. */
+.world-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 0.5rem; background: #0b0f24; color: #fff; animation: world-out 0.45s steps(5) 5.35s forwards; }
+.world-intro .world-bar { margin-top: 0.8rem; }
+.world-intro .world-bar i { animation: world-fill 5.35s forwards; }
+.world-intro p { margin: 0; font-family: var(--font-pixel); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
+@keyframes world-fill { 0% { width: 0; } 14% { width: 38%; } 28% { width: 55%; } 36% { width: 58%; } 72% { width: 58%; } 82% { width: 72%; } 90%, 100% { width: 100%; } }
 .world-intro b { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--orange); }
 .world-intro small { color: var(--muted); }
 .world-intro > * { animation: in-up 0.35s ease-out both; }
