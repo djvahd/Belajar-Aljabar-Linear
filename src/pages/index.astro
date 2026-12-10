@@ -1,27 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Mascot from '../components/Mascot';
 import ContinueButton from '../components/ContinueButton';
-import { Prologue } from '../components/StoryScene';
+import { VillageScene } from '../components/StoryScene';
 ---
 
 <Layout title="Belajar Aljabar Linear">
   <section class="hero">
-    <Mascot client:load size={168} greeting="Halo! Colek aku ya!" idleSleep />
     <h1>Aljabar Linear, pelan-pelan, sambil main.</h1>
     <p>
-      Matriks, SPL, determinan, vektor, nilai eigen, sampai transformasi linear. Baca singkat,
-      selesaikan level, kumpulkan XP bareng Vektor si rubah. Gratis dan jalan di browser.
+      Bantu tujuh warga Kampung Matriks memecahkan masalah mereka, dari matriks dan SPL sampai nilai
+      eigen dan transformasi linear. Tiap level menyalakan satu jendela, tiap dunia menyalakan satu
+      lampu Menara Grid. Gratis dan jalan di browser.
     </p>
     <div class="hero-actions">
       <ContinueButton client:load />
       <a class="btn" href="/peta/">Lihat peta level</a>
     </div>
     <ul class="hero-stats" aria-label="Isi permainan">
-      <li><strong>7</strong> dunia</li>
+      <li><strong>7</strong> warga</li>
       <li><strong>21</strong> level</li>
-      <li><strong>XP</strong> + streak</li>
+      <li><strong>1</strong> menara</li>
     </ul>
   </section>
-  <Prologue />
+  <VillageScene client:load />
 </Layout>
