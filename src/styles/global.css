@@ -661,4 +661,12 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 @view-transition { navigation: auto; }
 .site-header { view-transition-name: site-header; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+html:active-view-transition-type(geser-kiri)::view-transition-old(root) { animation: vt-out-kiri 0.35s ease-in both; }
+html:active-view-transition-type(geser-kiri)::view-transition-new(root) { animation: vt-in-kanan 0.35s ease-out both; }
+html:active-view-transition-type(geser-kanan)::view-transition-old(root) { animation: vt-out-kanan 0.35s ease-in both; }
+html:active-view-transition-type(geser-kanan)::view-transition-new(root) { animation: vt-in-kiri 0.35s ease-out both; }
+@keyframes vt-out-kiri { to { transform: translateX(-6%); opacity: 0; } }
+@keyframes vt-out-kanan { to { transform: translateX(6%); opacity: 0; } }
+@keyframes vt-in-kanan { from { transform: translateX(6%); opacity: 0; } }
+@keyframes vt-in-kiri { from { transform: translateX(-6%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

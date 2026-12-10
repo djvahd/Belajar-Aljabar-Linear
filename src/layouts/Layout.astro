@@ -40,6 +40,32 @@ const isActive = (href: string) =>
       rel="icon"
       href={faviconHref()}
     />
+    <script is:inline>
+      // Pindah antarbagian navbar: halaman bergeser ke kiri bila tujuannya di kanan pada navbar, dan sebaliknya.
+      (function () {
+        var order = ['/', '/pustaka/', '/petualangan/', '/profil/'];
+        var section = function (url) {
+          var p = new URL(url, location.href).pathname;
+          if (p === '/') return 0;
+          if (p.indexOf('/belajar/') === 0) return 1;
+          for (var i = order.length - 1; i > 0; i--) if (p.indexOf(order[i]) === 0) return i;
+          return -1;
+        };
+        var mark = function (vt, from, to) {
+          if (!vt || !from || !to) return;
+          var a = section(from.url), b = section(to.url);
+          if (a < 0 || b < 0 || a === b) return;
+          vt.types.add(b > a ? 'geser-kiri' : 'geser-kanan');
+        };
+        window.addEventListener('pageswap', function (e) {
+          if (e.activation) mark(e.viewTransition, e.activation.from, e.activation.entry);
+        });
+        window.addEventListener('pagereveal', function (e) {
+          var act = window.navigation && navigation.activation;
+          if (act) mark(e.viewTransition, act.from, act.entry);
+        });
+      })();
+    </script>
   </head>
   <body class:list={{ bare, immersive }}>
     <header class="site-header">

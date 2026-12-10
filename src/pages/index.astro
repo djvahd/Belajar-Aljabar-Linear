@@ -13,15 +13,15 @@ const playable = playableIds();
   <script is:inline>
     (function () {
       var html = document.documentElement;
-      html.classList.add('intro');
-      // Preloader hanya sekali per sesi; kunjungan berikutnya langsung ke animasi masuk.
+      // Preloader dan animasi masuk hanya sekali per sesi; kunjungan berikutnya Beranda langsung tampil diam.
       try {
         if (sessionStorage.getItem('pre-seen')) {
-          html.classList.add('seen', 'loaded', 'ready');
+          html.classList.add('seen');
           return;
         }
         sessionStorage.setItem('pre-seen', '1');
       } catch (e) {}
+      html.classList.add('intro');
       var start = Date.now();
       // Bar sempat tersendat di tengah; setelah halaman siap (minimal 4,8 detik) bar penuh, baru layar dibuka.
       var go = function () {
