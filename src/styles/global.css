@@ -690,12 +690,12 @@ html, body, * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
 
 /* Animasi masuk karakter di halaman misi sesuai cerita, mulai saat layar loading terbuka: Vektor datang lewat jalan dari kiri,
-   lalu warga keluar dari pintu rumah atau warungnya (pintunya tepat di belakang warga) untuk menyambut, dan keduanya melompat kecil.
+   lalu warga muncul pelan di depan pintunya dan berjalan sedikit ke arah Vektor (tetap menapak tanah) untuk menyambut, dan keduanya melompat kecil.
    Gerak senang dan jalan saat misi berjalan tetap memakai animasinya sendiri. */
 @keyframes mis-masuk-kiri { 0% { translate: -70px 0; opacity: 0; } 10% { opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
-@keyframes mis-keluar-pintu { 0% { translate: 0 -5px; opacity: 0; } 35% { translate: 0 -5px; opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes mis-keluar-pintu { 0% { translate: 8px 0; opacity: 0; } 30% { translate: 6px 0; opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
 .w-ready .wb-world .actor[data-who='vektor'] { animation: mis-masuk-kiri 1.6s steps(18) 0.15s both; }
 .w-ready .wb-world .actor[data-who='npc'] { animation: mis-keluar-pintu 0.9s steps(8) 1.1s both; }
 .w-ready .wb-world .actor[data-who='vektor']:not([data-happy]):not(.walking) .actor-body { animation: step-r 0.32s steps(1) 0.15s 5, arrive-hop 0.5s steps(4) 2.05s 1, npc-idle 1.6s steps(1) 2.55s infinite; }
-.w-ready .wb-world .actor[data-who='npc']:not([data-happy]):not(.walking) .actor-body { animation: step-l 0.32s steps(1) 1.4s 2, arrive-hop 0.5s steps(4) 2.05s 1, npc-idle 1.9s steps(1) 2.55s infinite; }
+.w-ready .wb-world .actor[data-who='npc']:not([data-happy]):not(.walking) .actor-body { animation: step-l 0.32s steps(1) 1.35s 2, arrive-hop 0.5s steps(4) 2.05s 1, npc-idle 1.9s steps(1) 2.55s infinite; }
 @media (prefers-reduced-motion: reduce) { .w-ready .wb-world .actor, .w-ready .wb-world .actor .actor-body { animation: none; } }
