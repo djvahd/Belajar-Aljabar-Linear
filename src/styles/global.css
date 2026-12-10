@@ -497,7 +497,12 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-block[data-type='swap'] { border-left-color: #c084fc; }
 .wb-block small { color: var(--muted); font-size: 0.72rem; line-height: 1.2; }
 .wb-actions { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 1rem; }
-.wb-hint-btn kbd { font: inherit; font-size: 0.75rem; padding: 0 0.3rem; border: 1px solid var(--line); border-radius: 4px; margin-left: 0.3rem; }
+.btn kbd { font: inherit; font-size: 0.72rem; line-height: 1.4; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 4px; margin-left: 0.45rem; opacity: 0.7; }
+/* Tombol petunjuk dan aksi utama seragam: petunjuk di kiri, aksi utama di kanan. */
+.hint-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.hint-btn .hint-left { font-size: 0.75rem; color: var(--muted); }
+.hint-btn[aria-pressed='true'] { border-color: var(--yellow); color: var(--yellow); }
+.action-main { margin-left: auto; }
 .wb-count { font-weight: 700; }
 .wb-run { margin-left: auto; min-width: 9rem; }
 @media (max-width: 860px) {

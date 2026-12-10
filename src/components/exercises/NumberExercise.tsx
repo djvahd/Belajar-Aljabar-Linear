@@ -26,7 +26,6 @@ export default function NumberExercise({ id, prompt, answer, tol, hint }: Props)
         value={value}
         disabled={ex.solved}
         onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && check()}
       />
     </ExerciseFrame>
   );

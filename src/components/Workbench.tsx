@@ -4,6 +4,8 @@ import { applyRowOp, isRef, isRref, toFraction, type Matrix, type RowOp } from '
 import { missionStates } from '../lib/adventure';
 import type { Mission } from '../lib/missions';
 import HitungPanel, { type Result } from './HitungPanel';
+import HintButton from './HintButton';
+import { openHint } from '../lib/hints';
 import { progress, useProgress } from '../lib/progressClient';
 import { worldOf } from '../lib/story';
 import NpcSprite from './NpcSprite';
@@ -220,7 +222,7 @@ export default function Workbench({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest('input, select, textarea');
-      if (!typing && e.key.toLowerCase() === 'h') setHint((h) => !h);
+      if (!typing && e.key.toLowerCase() === 'h' && mission.hint) setHint((h) => (h ? false : openHint(mission.id)));
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) start();
     };
     window.addEventListener('keydown', onKey);
@@ -413,9 +415,7 @@ export default function Workbench({
         </div>
         )}
         <div className="wb-actions">
-          <button type="button" className="btn wb-hint-btn" onClick={() => setHint((h) => !h)} disabled={!mission.hint}>
-            Petunjuk <kbd>H</kbd>
-          </button>
+          <HintButton id={mission.id} shown={hint} onChange={setHint} disabled={!mission.hint} />
           {mission.kind === 'obe' ? (
             <>
               <span className="wb-count">
@@ -423,10 +423,14 @@ export default function Workbench({
               </span>
               <button type="button" className="btn btn-primary wb-run" disabled={!program.length || running} onClick={start}>
                 {running ? 'Berjalan…' : 'Jalankan'}
+                <kbd>Ctrl Enter</kbd>
               </button>
             </>
           ) : (
-            <span className="wb-count">Tekan Enter atau Periksa</span>
+            <button type="submit" form="wb-answer" className="btn btn-primary wb-run">
+              Periksa
+              <kbd>Enter</kbd>
+            </button>
           )}
         </div>
       </footer>

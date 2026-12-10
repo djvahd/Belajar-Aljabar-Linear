@@ -44,7 +44,7 @@ export default function HitungPanel({ mission, solved, onResult }: { mission: Hi
 
   const wide = mission.answer[0].length;
   return (
-    <form className="wb-answer" onSubmit={check}>
+    <form id="wb-answer" className="wb-answer" onSubmit={check}>
       <p className="wb-goal">
         <Rich text={mission.ask} />
       </p>
@@ -63,9 +63,6 @@ export default function HitungPanel({ mission, solved, onResult }: { mission: Hi
           )),
         )}
       </div>
-      <button type="submit" className="btn btn-primary wb-run">
-        Periksa
-      </button>
     </form>
   );
 }
