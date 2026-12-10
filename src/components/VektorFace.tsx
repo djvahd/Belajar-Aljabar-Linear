@@ -61,7 +61,7 @@ function useEyeTracking(ref: React.RefObject<SVGSVGElement | null>) {
   }, [ref]);
 }
 
-/** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS. */
+/** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS; logo navbar dibuat diam lewat CSS. */
 export default function VektorFace({ mood = 'semangat', size = 96, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   useEyeTracking(ref);

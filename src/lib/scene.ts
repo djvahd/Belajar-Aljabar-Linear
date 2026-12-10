@@ -22,6 +22,7 @@ export const SCENE_PALETTE: Record<string, string> = {
   K: '#2a2a3a', t: '#4d5478', T: '#6b739c',
   A: '#d9453d', W: '#f2ece0', O: '#ff9a3d', j: '#a8743c',
   x: '#9a7344', X: '#c9a36a', P: '#7a2638', U: '#1f4f7a', u: '#5d9ad0',
+  l: '#2f8f4e',
 };
 
 const SKY = new Set(['a', 'b', 'c', 'e', 's']);
@@ -352,4 +353,119 @@ export function shade(hex: string, f = 0.72): string {
   const n = parseInt(hex.slice(1), 16);
   const ch = (v: number) => Math.round(v * f).toString(16).padStart(2, '0');
   return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+
+/** Tambahkan langit polos berbintang di atas adegan: ruang untuk gelembung dialog. */
+export function withSky(rows: readonly string[], extra: number, seed = 11): string[] {
+  const w = rows[0]?.length ?? SCENE_W;
+  const r = rng(seed);
+  const sky = Array.from({ length: extra }, () => [...'a'.repeat(w)]);
+  for (let i = 0; i < Math.round((w * extra) / 90); i++) sky[Math.floor(r() * extra)][Math.floor(r() * w)] = r() > 0.85 ? 'S' : 's';
+  return [...sky.map((s) => s.join('')), ...rows];
+}
+
+/** Layar awal: panorama Kampung Matriks yang lebih lebar dan tinggi. */
+export const TITLE_W = 200;
+export const TITLE_H = 112;
+export const TITLE_GROUND = 92;
+export const TITLE_TOWER_X = 100;
+/** Baris lampu menara di layar awal, dari bawah ke atas. */
+export const TITLE_LAMP_Y = [80, 74, 68, 62, 56, 50, 44] as const;
+
+export function paintTitle(lampsLit: number, total: number = TITLE_LAMP_Y.length): string[] {
+  const W = TITLE_W;
+  const H = TITLE_H;
+  const G = TITLE_GROUND;
+  const base = makeGrid(W, H);
+  const set = (x: number, y: number, ch: string) => {
+    if (x >= 0 && x < W && y >= 0 && y < H) base.cells[y][x] = ch;
+  };
+  const get = (x: number, y: number) => base.cells[y]?.[x];
+  const rect = base.rect;
+
+  // Langit berlapis dengan peralihan papan catur.
+  const bands: Array<[string, number]> = [['a', 0], ['b', 30], ['c', 56], ['e', 74]];
+  bands.forEach(([ch, y0], i) => rect(0, y0, W, (bands[i + 1]?.[1] ?? G) - y0, ch));
+  for (let i = 1; i < bands.length; i++) {
+    const y = bands[i][1];
+    for (let x = 0; x < W; x++) if ((x + y) % 2 === 0) set(x, y - 1, bands[i][0]);
+  }
+  const r = rng(5);
+  for (let i = 0; i < 90; i++) set(Math.floor(r() * W), Math.floor(r() * 64), r() > 0.85 ? 'S' : 's');
+  for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y <= 42) set(162 + x, 22 + y, 'm');
+  set(160, 20, 'M');
+  set(164, 25, 'M');
+  set(165, 19, 'M');
+
+  for (let x = 0; x < W; x++) {
+    const far = 76 + Math.round(4 * Math.sin(x / 17) + 2 * Math.sin(x / 7.3));
+    rect(x, far, 1, G - far, 'h');
+    const near = 83 + Math.round(3 * Math.sin(x / 11 + 1) + 1.5 * Math.sin(x / 4.1));
+    rect(x, near, 1, G - near, 'H');
+  }
+  rect(0, G, W, 1, 'G');
+  rect(0, G + 1, W, H - G - 1, 'g');
+  for (let i = 0; i < 70; i++) set(Math.floor(r() * W), G + 2 + Math.floor(r() * 18), 'G');
+  for (let y = G + 1; y < H; y++) {
+    const w = 6 + Math.floor((y - G) * 1.4);
+    rect(TITLE_TOWER_X - Math.floor(w / 2), y, w, 1, 'D');
+  }
+
+  const cottage = (x: number, w: number, h: number, wall: string, on: boolean[]) => {
+    rect(x, G - h, w, h, wall);
+    rect(x, G - h, w, 1, 'v');
+    for (let i = 0; ; i++) {
+      const rw = w + 4 - 2 * i;
+      if (rw < 3) break;
+      rect(x - 2 + i, G - h - 1 - i, rw, 1, i % 2 ? 'r' : 'R');
+    }
+    on.forEach((o, i) => {
+      const wx = x + 3 + i * 6;
+      rect(wx - 1, G - h + 3, 5, 5, 'F');
+      rect(wx, G - h + 4, 3, 3, o ? 'y' : 'n');
+      if (o) set(wx, G - h + 4, 'Y');
+    });
+    rect(x + Math.floor(w / 2) - 2, G - 7, 4, 7, 'F');
+    rect(x + Math.floor(w / 2) - 1, G - 6, 2, 6, 'd');
+  };
+  const tree = (x: number, h: number) => {
+    rect(x + 2, G - 4, 2, 4, 'j');
+    for (let i = 0; i < h; i++) rect(x + Math.abs(i - Math.floor(h / 2)) - 1, G - 4 - h + i, 8 - 2 * Math.abs(i - Math.floor(h / 2)) + 2, 1, 'l');
+  };
+  const on = (n: number) => lampsLit >= n;
+  tree(4, 8);
+  cottage(16, 26, 14, 'w', [on(1), on(2), on(3), on(4)]);
+  tree(48, 6);
+  cottage(60, 16, 11, 'v', [on(2), on(5)]);
+  cottage(124, 18, 12, 'v', [on(3), on(6)]);
+  tree(146, 7);
+  cottage(158, 28, 15, 'w', [on(4), on(5), on(6), on(7)]);
+  tree(190, 6);
+
+  // Menara Grid di tengah: satu lampu per dunia, puncak menyala saat semua selesai.
+  const tx = TITLE_TOWER_X - 9;
+  rect(tx, 44, 18, G - 44, 't');
+  for (let y = 46; y < G; y += 3) for (let x = tx + (y % 2) * 2; x < tx + 18; x += 4) set(x, y, 'T');
+  rect(tx - 3, 41, 24, 3, 'T');
+  rect(tx + 3, 31, 12, 10, 'F');
+  const allLit = lampsLit >= total;
+  rect(tx + 4, 32, 10, 8, allLit ? 'y' : 'n');
+  for (let i = 0; i < 6; i++) rect(tx + 1 + i, 30 - i, 16 - 2 * i, 1, i % 2 ? 'r' : 'R');
+  TITLE_LAMP_Y.slice(0, total).forEach((y, i) => {
+    rect(TITLE_TOWER_X - 3, y - 1, 6, 5, 'F');
+    rect(TITLE_TOWER_X - 2, y, 4, 3, i < lampsLit ? 'y' : 'n');
+  });
+  rect(TITLE_TOWER_X - 3, G - 7, 6, 7, 'd');
+  if (allLit) {
+    for (let d = 1; d <= 60; d++) {
+      const spread = Math.floor(d / 3);
+      for (let y = 36 - spread; y <= 37 + spread; y++) {
+        for (const x of [tx - d, tx + 18 + d]) {
+          const ch = get(x, y);
+          if ((x + y) % 2 === 0 && ch && ['a', 'b', 'c', 'e', 's'].includes(ch)) set(x, y, 'L');
+        }
+      }
+    }
+  }
+  return base.rows();
 }
