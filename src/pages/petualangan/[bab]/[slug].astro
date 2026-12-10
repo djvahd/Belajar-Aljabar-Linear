@@ -1,0 +1,81 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Workbench from '../../../components/Workbench';
+import NpcSprite from '../../../components/NpcSprite';
+import { worldOf } from '../../../lib/story';
+import { flatLessons, lessonHref } from '../../../lib/curriculum';
+import { missionHref } from '../../../lib/adventure';
+import { missionsOf, playableIds } from '../../../lib/lessonIndex';
+
+export function getStaticPaths() {
+  const playable = playableIds();
+  return flatLessons()
+    .filter(({ chapter, lesson }) => missionsOf(chapter.id, lesson.slug).length > 0)
+    .map(({ chapter, lesson }) => {
+      // Misi berikutnya yang sudah ada isinya, atau kembali ke peta.
+      const after = flatLessons().slice(flatLessons().findIndex((x) => x.lesson.id === lesson.id) + 1);
+      const next = after.find((x) => playable.includes(x.lesson.id));
+      return {
+        params: { bab: chapter.id, slug: lesson.slug },
+        props: {
+          chapter,
+          lesson,
+          missions: missionsOf(chapter.id, lesson.slug),
+          playable,
+          nextHref: next ? missionHref(next.chapter.id, next.lesson.slug) : '/petualangan/',
+          nextLabel: next ? `Misi berikutnya: ${next.lesson.id}` : 'Kembali ke peta Petualangan',
+        },
+      };
+    });
+}
+
+const { chapter, lesson, missions, playable, nextHref, nextLabel } = Astro.props;
+const world = worldOf(chapter.id);
+---
+
+<Layout title={`Misi ${lesson.id} · Petualangan`} bare immersive>
+  <script is:inline>
+    // Sama seperti preloader beranda: bar tersendat di tengah, penuh setelah halaman siap (minimal 4,8 detik), lalu layar dibuka.
+    (function () {
+      var html = document.documentElement;
+      var start = Date.now();
+      var go = function () {
+        if (html.classList.contains('w-loaded')) return;
+        setTimeout(function () {
+          html.classList.add('w-loaded');
+          setTimeout(function () { html.classList.add('w-ready'); }, 550);
+        }, Math.max(0, 4800 - (Date.now() - start)));
+      };
+      if (document.readyState === 'complete') go();
+      else window.addEventListener('load', go);
+      setTimeout(go, 8000);
+    })();
+  </script>
+  <noscript><style>.world-intro { display: none; }</style></noscript>
+  {
+    world && (
+      <div class="world-intro" aria-hidden="true">
+        <NpcSprite look={world.look} size={72} crop="head" />
+        <b>{world.place}</b>
+        <small>
+          Misi {lesson.id} · {world.npc}
+        </small>
+        <div class="pre-bar world-bar"><i></i></div>
+        <p>Memuat {world.place}…</p>
+      </div>
+    )
+  }
+  <div class="bench-page">
+    <Workbench
+      client:load
+      chapterId={chapter.id}
+      lessonId={lesson.id}
+      lessonTitle={lesson.title}
+      missions={missions}
+      playable={playable}
+      nextHref={nextHref}
+      nextLabel={nextLabel}
+      materiHref={lessonHref(chapter, lesson)}
+    />
+  </div>
+</Layout>

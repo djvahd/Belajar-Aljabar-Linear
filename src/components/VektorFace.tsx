@@ -20,7 +20,7 @@ export type Crop = 'full' | 'head';
 
 interface Props {
   mood?: Mood;
-  /** Lebar dalam piksel layar. Pakai kelipatan 24 (penuh) atau 16 (kepala) agar piksel tajam. */
+  /** Lebar dalam piksel layar. Pakai kelipatan 26 (penuh) atau 16 (kepala) agar piksel tajam. */
   size?: number;
   crop?: Crop;
   /** Kosongkan bila gambar hanya hiasan. */
@@ -31,8 +31,8 @@ interface Props {
 
 const Pixels = ({ list }: { list: readonly Px[] }) => (
   <>
-    {list.map((p) => (
-      <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={PALETTE[p.c] ?? p.c} />
+    {list.map((p, i) => (
+      <rect key={i} x={p.x} y={p.y} width="1" height="1" fill={PALETTE[p.c] ?? p.c} />
     ))}
   </>
 );
@@ -62,11 +62,14 @@ function useEyeTracking(ref: React.RefObject<SVGSVGElement | null>) {
 }
 
 /** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS; logo navbar dibuat diam lewat CSS. */
-export default function VektorFace({ mood = 'semangat', size = 96, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
+const HEAD_PAD = 2;
+
+export default function VektorFace({ mood = 'semangat', size = 104, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   useEyeTracking(ref);
   const parts = MOODS[mood];
-  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: HEAD.w, h: HEAD.h } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
+  // Potongan kepala diberi 2 baris kosong di bawah: titik tengah wajah (tanpa telinga) jatuh di tengah kotak, jadi tidak terlihat turun.
+  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: HEAD.w, h: HEAD.h + HEAD_PAD } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
 
   return (
     <svg

@@ -103,7 +103,7 @@ export const WORLDS: World[] = [
   {
     chapter: 'bab-3-spl',
     place: 'Warung Sistem',
-    npc: 'Mbak Racik',
+    npc: 'Mas Asep',
     scene: 'warung',
     look: { hair: '#4a2418', skin: '#e8b996', shirt: '#e0a21a', pants: '#2e5a6b', wall: '#a8553a', accessory: 'celemek' },
     intro: 'Tiga bumbu, tiga pesanan, takarannya hilang. Kita cari takaran yang cocok untuk semua pesanan sekaligus.',

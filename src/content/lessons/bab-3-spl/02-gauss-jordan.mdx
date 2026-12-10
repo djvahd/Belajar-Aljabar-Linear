@@ -1,5 +1,9 @@
 ---
 title: Gauss dan Gauss-Jordan
+goals:
+  - Menulis SPL sebagai matriks yang diperbanyak dan mengolahnya dengan OBE.
+  - Membedakan kapan berhenti di eselon baris (Gauss) dan kapan lanjut ke eselon tereduksi (Gauss-Jordan).
+  - Membaca solusi langsung dari matriks eselon baris tereduksi.
 ---
 
 <Step>
@@ -70,10 +74,41 @@ Matriks yang diperbanyaknya adalah $\begin{bmatrix}1&1&2&9\\2&4&-3&1\\3&6&-5&0\e
 
 <Step>
 
+## Salah yang sering muncul
+
+<SalahUmum>
+
+- **Mengubah satu baris tapi lupa kolom paling kanan.** Kolom $b$ ikut dihitung di setiap OBE; kalau terlewat, solusinya meleset.
+- **Mengurangi dengan baris yang sudah berubah di langkah yang sama.** Selesaikan satu operasi dulu, baru pakai hasilnya untuk operasi berikutnya.
+- **Berhenti di eselon baris tapi membaca solusi seolah sudah tereduksi.** Di bentuk eselon biasa masih perlu substitusi mundur.
+
+</SalahUmum>
+
+</Step>
+
+<Step ex="3.2-q4">
+
+## Cek pemahaman
+
+<ChoiceExercise
+  id="3.2-q4"
+  prompt="Matriks yang diperbanyak sudah menjadi $\begin{bmatrix}1&2&5\\0&1&2\end{bmatrix}$. Kalau memakai metode Gauss, langkah berikutnya apa?"
+  options={["Substitusi mundur: $y = 2$, lalu $x = 5 - 2 \\cdot 2 = 1$", "Langsung baca $x = 5$ dan $y = 2$", "Tukar baris 1 dan baris 2", "Ulangi dari awal dengan Gauss-Jordan"]}
+  correct={0}
+/>
+
+</Step>
+
+<Step>
+
 ## Ringkasan
+
+<Ringkasan>
 
 - Tulis SPL sebagai $[A \mid b]$, lalu olah dengan OBE.
 - Gauss: sampai eselon baris, lalu substitusi mundur.
 - Gauss-Jordan: sampai eselon baris tereduksi, solusi terbaca langsung.
+
+</Ringkasan>
 
 </Step>

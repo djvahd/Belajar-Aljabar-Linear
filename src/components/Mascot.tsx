@@ -29,7 +29,7 @@ interface Props {
 }
 
 /** Maskot yang bisa dicolek (klik, sentuh, atau Enter/Spasi), punya gelembung ucapan, dan bisa tertidur. */
-export default function Mascot({ mood = 'semangat', size = 96, crop = 'full', greeting, quips = QUIPS, idleSleep = false }: Props) {
+export default function Mascot({ mood = 'semangat', size = 104, crop = 'full', greeting, quips = QUIPS, idleSleep = false }: Props) {
   const [override, setOverride] = useState<Mood | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
   const [poke, setPoke] = useState(0);

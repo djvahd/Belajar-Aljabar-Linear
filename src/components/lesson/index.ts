@@ -6,6 +6,8 @@ import RowOpExercise from './RowOpExercise.astro';
 import VectorPlayground from './VectorPlayground.astro';
 import TransformExercise from './TransformExercise.astro';
 import EigenExercise from './EigenExercise.astro';
+import SalahUmum from './SalahUmum.astro';
+import Ringkasan from './Ringkasan.astro';
 
 /** Komponen yang bisa dipakai langsung di file MDX pelajaran tanpa import. */
 export const lessonComponents = {
@@ -17,4 +19,6 @@ export const lessonComponents = {
   VectorPlayground,
   TransformExercise,
   EigenExercise,
+  SalahUmum,
+  Ringkasan,
 };

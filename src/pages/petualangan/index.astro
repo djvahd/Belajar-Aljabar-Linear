@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdventureMap from '../../components/AdventureMap';
+import { playableIds } from '../../lib/lessonIndex';
+
+const playable = playableIds();
+---
+
+<Layout title="Petualangan">
+  <h1>Petualangan</h1>
+  <p class="muted">Bantu warga Kampung Matriks, satu misi demi satu misi. Misi terbuka berurutan; tiap misi beres menyalakan lampu jendela warganya.</p>
+  <AdventureMap client:load playable={playable} />
+</Layout>

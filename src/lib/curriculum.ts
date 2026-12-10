@@ -103,3 +103,12 @@ export const nextLessonAfter = (
   const i = all.findIndex((x) => x.lesson.id === lessonId);
   return i >= 0 ? all[i + 1] : undefined;
 };
+
+/** Pelajaran sebelum pelajaran ini (lintas bab), atau undefined bila ini yang pertama. */
+export const prevLessonBefore = (
+  lessonId: string,
+): { chapter: Chapter; lesson: Lesson } | undefined => {
+  const all = flatLessons();
+  const i = all.findIndex((x) => x.lesson.id === lessonId);
+  return i > 0 ? all[i - 1] : undefined;
+};

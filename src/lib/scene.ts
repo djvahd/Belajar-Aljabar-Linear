@@ -28,6 +28,8 @@ export const SCENE_PALETTE: Record<string, string> = {
   '1': '#2e3168', '2': '#474e8e', '3': '#1b3446', '4': '#2a5262', H: '#1d3440', '5': '#2a4c52',
   // Rumput dari tepi terang ke depan yang gelap, dan jalan tanah.
   G: '#5cb85c', '8': '#3f8d47', g: '#2e6b3a', '6': '#265c33', '7': '#1b4426', q: '#7bd66a',
+  // Pucuk helai rumput yang bergoyang (warna sama dengan 8 dan q; penanda untuk animasi angin).
+  '^': '#3f8d47', '~': '#7bd66a',
   D: '#6b4a2e', '9': '#8a6440', '0': '#4a311d',
   // Atap genteng: garis tepi, celah, dasar, sisi terang.
   '!': '#5e1d1b', '#': '#902f2b', r: '#b8403a', R: '#d65a4b',
@@ -266,8 +268,8 @@ function ground(g: Grid, G: number, path: { cx: number; spread: number } | null,
     const near = y >= b1;
     const tip = near ? '8' : 'q';
     const base = near ? 'g' : '8';
-    // Helai rumput: satu tegak di tengah, dua miring di samping.
-    g.fset(x, y, tip);
+    // Helai rumput: satu tegak di tengah, dua miring di samping. Pucuk tengah ditandai supaya bisa bergoyang.
+    g.fset(x, y, near ? '^' : '~');
     g.fset(x, y + 1, base);
     if (grassy(x - 1, y + 1)) g.fset(x - 1, y + 1, tip);
     if (grassy(x + 1, y + 1)) g.fset(x + 1, y + 1, tip);

@@ -1,4 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { openHint } from '../../lib/hints';
+import HintButton from '../HintButton';
+import PixelIcon, { type IconName } from '../PixelIcon';
 import { Rich } from '../Rich';
 import Confetti from '../Confetti';
 import VektorFace, { type Mood } from '../VektorFace';
@@ -12,6 +15,8 @@ interface Props {
   /** Bila diisi, tombol "Periksa" ditampilkan. */
   onCheck?: () => void;
   checkLabel?: string;
+  /** Ikon tombol aksi utama; bawaannya centang. */
+  checkIcon?: IconName;
   children: ReactNode;
 }
 
@@ -30,11 +35,34 @@ export default function ExerciseFrame({
   gained,
   onCheck,
   checkLabel = 'Periksa',
+  checkIcon = 'check',
   children,
 }: Props) {
   const [showHint, setShowHint] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const hintId = `${prompt}|${hint ?? ''}`;
+
+  // Tombol pintas hanya untuk latihan yang sedang tampil: H untuk petunjuk, Enter untuk periksa.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = box.current;
+      if (!el || el.offsetParent === null || e.ctrlKey || e.metaKey || e.altKey) return;
+      const typing = (e.target as HTMLElement).closest('input, textarea, select');
+      if (!typing && e.key.toLowerCase() === 'h' && hint && status !== 'correct') setShowHint((s) => (s ? false : openHint(hintId)));
+      // Enter memeriksa saat fokus di dalam latihan ini (bukan di tombol, yang sudah punya Enter sendiri) atau tidak di mana pun.
+      const target = e.target as HTMLElement;
+      const here = el.contains(target) ? !target.closest('button, a, select, textarea') : target === document.body;
+      if (e.key === 'Enter' && onCheck && status !== 'correct' && here) {
+        e.preventDefault();
+        onCheck();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   return (
-    <div className="card exercise" role="group" aria-label="Latihan">
+    <div ref={box} className="card exercise" role="group" aria-label="Latihan">
       <div className="exercise-top">
         <VektorFace mood={MOOD[status]} crop="head" size={80} />
         <div className="exercise-prompt">
@@ -45,14 +73,12 @@ export default function ExerciseFrame({
       <div>{children}</div>
 
       <div className="exercise-actions">
+        {hint && status !== 'correct' && <HintButton id={hintId} shown={showHint} onChange={setShowHint} />}
         {onCheck && (
-          <button type="button" className="btn btn-primary" onClick={onCheck} disabled={status === 'correct'}>
+          <button type="button" className="btn btn-primary action-main" onClick={onCheck} disabled={status === 'correct'}>
+            <PixelIcon name={checkIcon} size={16} />
             {checkLabel}
-          </button>
-        )}
-        {hint && status !== 'correct' && (
-          <button type="button" className="btn btn-small" onClick={() => setShowHint((s) => !s)}>
-            {showHint ? 'Sembunyikan petunjuk' : 'Petunjuk'}
+            <kbd>Enter</kbd>
           </button>
         )}
       </div>

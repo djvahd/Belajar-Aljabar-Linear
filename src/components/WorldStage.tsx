@@ -1,3 +1,4 @@
+import { findAmbient, paintAmbient } from '../lib/ambient';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { curriculum } from '../lib/curriculum';
 import { CANVAS, SCENE_PX } from '../lib/mascotSprite';
@@ -12,8 +13,7 @@ import {
   paintWorld,
   scenePalette,
 } from '../lib/scene';
-import { WORLDS, linesFor, worldOf } from '../lib/story';
-import Dialog from './Dialog';
+import { WORLDS, worldOf } from '../lib/story';
 import NpcSprite, { NPC_H, NPC_W, npcPixels } from './NpcSprite';
 
 const TITLE_WALL = '#7a5a8a';
@@ -119,18 +119,37 @@ function PixelStage({
       }
     }
     ctx.putImageData(img, 0, 0);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Bintang berkedip dan rumput bergoyang, sekitar 8 bingkai per detik supaya terasa seperti pixel art.
+    const amb = findAmbient(rows, (ch) => (palette[ch] ? rgb(palette[ch]) : null));
+    if (!amb.stars.length && !amb.tufts.length) return;
+    const base = img.data.slice();
+    const t0 = performance.now();
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      paintAmbient(img, base, amb, (performance.now() - t0) / 1000);
+      ctx.putImageData(img, 0, 0);
+    }, 125);
+    return () => window.clearInterval(id);
   }, [rows, palette, W, H]);
 
   let style: CSSProperties = mode === 'fit' ? { width: '100%', aspectRatio: `${W} / ${H}` } : { width: '100%', height: '100%' };
+  let art: CSSProperties | undefined;
   if (box && box.w > 0) {
     const d = box.dpr;
-    const s =
+    let s =
       mode === 'fit'
         ? Math.max(1, Math.floor((box.w * d) / W))
         : Math.max(1, Math.ceil(Math.max((box.w * d) / W, (box.h * d) / H)));
+    // Di layar sempit skala bulat bisa menyisakan banyak ruang kosong: naikkan satu tingkat dan potong sedikit sisi kiri-kanan.
+    if (mode === 'fit' && (W * s) / d < box.w * 0.85) s += 1;
     const cw = (W * s) / d;
     const ch = (H * s) / d;
     style = { width: `${cw}px`, height: `${ch}px` };
+    if (mode === 'fit' && cw > box.w) {
+      style.width = `${box.w}px`;
+      art = { width: `${cw}px`, left: `${Math.round(((box.w - cw) / 2) * d) / d}px` };
+    }
     // Layar awal: tengah-bawah, dibulatkan ke piksel layar supaya tidak buram.
     if (mode === 'cover') {
       style.left = `${Math.round(((box.w - cw) / 2) * d) / d}px`;
@@ -141,8 +160,8 @@ function PixelStage({
   return (
     <div ref={outer} className={`pixel-outer pixel-${mode}${className ? ` ${className}` : ''}`}>
       <div className="pixel-stage" style={style}>
-        <canvas ref={cvs} width={W} height={H} role="img" aria-label={label} />
-        <svg className="pixel-actors" viewBox={`0 0 ${W} ${H}`} shapeRendering="crispEdges" aria-hidden="true">
+        <canvas ref={cvs} width={W} height={H} role="img" aria-label={label} style={art} />
+        <svg className="pixel-actors" viewBox={`0 0 ${W} ${H}`} shapeRendering="crispEdges" aria-hidden="true" style={art}>
           {actors.map((a) => (
             <g
               key={a.label}
@@ -154,8 +173,9 @@ function PixelStage({
               <rect x={3} y={a.h - 1} width={a.w - 6} height="2" fill="rgba(8, 12, 30, 0.35)" />
               <rect x={6} y={a.h + 1} width={a.w - 12} height="1" fill="rgba(8, 12, 30, 0.25)" />
               <g className="actor-body">
-                {a.px.map((p) => (
-                  <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
+                {/* Wajah ditumpuk di atas kepala, jadi koordinat bisa sama: pakai indeks sebagai kunci. */}
+                {a.px.map((p, i) => (
+                  <rect key={i} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
                 ))}
               </g>
             </g>
@@ -173,10 +193,20 @@ function PixelStage({
 }
 
 /**
- * Adegan cerita satu dunia. Tanpa lessonId: warga memperkenalkan diri.
- * Dengan lessonId: percakapan permintaan, lalu terima kasih setelah level selesai.
+ * Dunia satu bab untuk panel kanan Latihan: adegan piksel, Vektor dan warga, papan di dalam adegan (children).
+ * vektorAt 0..1 menggeser Vektor mendekati warga; Vektor berjalan setiap posisinya berubah.
  */
-export default function StoryScene({ chapterId, lessonId }: { chapterId: string; lessonId?: string }) {
+export default function WorldStage({
+  chapterId,
+  vektorAt = 0,
+  happy = false,
+  children,
+}: {
+  chapterId: string;
+  vektorAt?: number;
+  happy?: boolean;
+  children?: ReactNode;
+}) {
   const state = useProgress();
   const world = worldOf(chapterId);
   const ids = curriculum.find((c) => c.id === chapterId)?.lessons.map((l) => l.id) ?? [];
@@ -186,40 +216,44 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
   const key = done.join();
   const rows = useMemo(() => (world ? paintWorld(world.scene, done, allDone) : []), [world, key]);
   const palette = useMemo(() => scenePalette(world?.look.wall ?? TITLE_WALL), [world]);
-  const vx = Math.round((14 + (ids.length ? doneCount / ids.length : 0) * 30) * SCALE);
+  const npcCenter = 64.5;
+  const vMax = npcCenter - NPC_W / SCALE / 2 - CANVAS.w / SCALE - 2;
+  const vx = Math.round((6 + Math.min(1, Math.max(0, vektorAt)) * (vMax - 6)) * SCALE);
   const walking = useWalking(vx);
   if (!world) return null;
 
   const ground = GROUND * SCALE;
-  const thisDone = lessonId ? state.lessons[lessonId] === true : false;
-  const nx = Math.round(64.5 * SCALE - NPC_W / 2);
-  const vTop = ground - CANVAS.h;
-  const nTop = ground - NPC_H;
   const actors: Actor[] = [
-    { px: SCENE_PX, x: vx, y: vTop, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy: thisDone, walking },
-    { px: npcPixels(world.look), x: nx, y: nTop, w: NPC_W, h: NPC_H, label: world.npc, who: 'npc' },
+    { px: SCENE_PX, x: vx, y: ground - CANVAS.h, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy, walking },
+    {
+      px: npcPixels(world.look),
+      x: Math.round(npcCenter * SCALE - NPC_W / 2),
+      y: ground - NPC_H,
+      w: NPC_W,
+      h: NPC_H,
+      label: world.npc,
+      who: 'npc',
+      happy,
+    },
   ];
-  const lines = linesFor(world, lessonId, ids, state.lessons);
 
   return (
-    <section className="story" aria-label={`Cerita: ${world.place}, bersama ${world.npc}`}>
-      <PixelStage
-        rows={rows}
-        palette={palette}
-        actors={actors}
-        mode="fit"
-        className="story-scene"
-        label={`${world.place}: Vektor dan ${world.npc}`}
-        footer={<Dialog key={lines.map((l) => l.text).join('|')} lines={lines} npc={{ name: world.npc, look: world.look }} />}
-      >
-        <span className="story-place">{world.place}</span>
-        <span className="story-lamps" aria-label={`Jendela menyala ${doneCount} dari ${ids.length}`}>
-          {done.map((d, i) => (
-            <i key={i} data-on={d} />
-          ))}
-        </span>
-      </PixelStage>
-    </section>
+    <PixelStage
+      rows={rows}
+      palette={palette}
+      actors={actors}
+      mode="fit"
+      className="story-scene world-stage"
+      label={`${world.place}: Vektor dan ${world.npc}`}
+    >
+      {children}
+      <span className="story-place">{world.place}</span>
+      <span className="story-lamps" aria-label={`Jendela menyala ${doneCount} dari ${ids.length}`}>
+        {done.map((d, i) => (
+          <i key={i} data-on={d} />
+        ))}
+      </span>
+    </PixelStage>
   );
 }
 
@@ -237,7 +271,9 @@ export function TitleScreen({ children }: { children?: ReactNode }) {
   const vTop = foot - CANVAS.h;
   const nx = TITLE_TOWER_X * SCALE + 22;
   const actors: Actor[] = [{ px: SCENE_PX, x: vx, y: vTop, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor' }];
-  if (lit < total) actors.push({ px: npcPixels(next.look), x: nx, y: foot - NPC_H, w: NPC_W, h: NPC_H, label: next.npc, who: 'npc' });
+  // Warga di layar awal selalu sama: pemuda berbaju putih (warga Warung Sistem).
+  const host = WORLDS[2];
+  actors.push({ px: npcPixels(host.look), x: nx, y: foot - NPC_H, w: NPC_W, h: NPC_H, label: host.npc, who: 'npc' });
 
   return (
     <section className="title-screen" aria-label="Kampung Matriks">

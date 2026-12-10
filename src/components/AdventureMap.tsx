@@ -1,24 +1,21 @@
 import { worldOf } from '../lib/story';
 import NpcSprite from './NpcSprite';
-import { curriculum, lessonHref } from '../lib/curriculum';
-import { progress, useProgress } from '../lib/progressClient';
+import { curriculum } from '../lib/curriculum';
+import { missionHref, missionStates } from '../lib/adventure';
+import { useProgress } from '../lib/progressClient';
 import PixelIcon from './PixelIcon';
 import VektorFace from './VektorFace';
 
-/** Peta Materi: tiap bab adalah satu dunia, tiap pelajaran adalah satu level di jalurnya. */
-export default function ChapterMap() {
-  useProgress(); // render ulang saat progres berubah
-
-  // Level yang sedang dimainkan: pelajaran pertama yang terbuka tetapi belum selesai.
-  const current = curriculum
-    .flatMap((c) => c.lessons)
-    .find((l) => progress.isLessonUnlocked(l.id) && !progress.isLessonDone(l.id));
+/** Peta Petualangan: tiap bab adalah satu dunia, tiap subbab satu misi. Misi terbuka berurutan. */
+export default function AdventureMap({ playable }: { playable: string[] }) {
+  const progressState = useProgress();
+  const states = missionStates(playable, progressState.lessons);
 
   return (
     <div className="worlds">
       {curriculum.map((chapter, ci) => {
-        const unlocked = progress.isChapterUnlocked(chapter.id);
-        const doneCount = chapter.lessons.filter((l) => progress.isLessonDone(l.id)).length;
+        const unlocked = chapter.lessons.some((l) => states[l.id] === 'done' || states[l.id] === 'current');
+        const doneCount = chapter.lessons.filter((l) => states[l.id] === 'done').length;
         const pct = Math.round((doneCount / chapter.lessons.length) * 100);
         return (
           <section key={chapter.id} className="card world" data-locked={!unlocked}>
@@ -42,10 +39,10 @@ export default function ChapterMap() {
             </div>
             <ol className="levels">
               {chapter.lessons.map((lesson) => {
-                const done = progress.isLessonDone(lesson.id);
-                const open = progress.isLessonUnlocked(lesson.id);
-                const isCurrent = current?.id === lesson.id;
-                const state = done ? 'done' : isCurrent ? 'current' : open ? 'open' : 'locked';
+                const state = states[lesson.id];
+                const done = state === 'done';
+                const isCurrent = state === 'current';
+                const open = done || isCurrent;
                 const inner = (
                   <>
                     <span className="node" data-state={state}>
@@ -58,7 +55,7 @@ export default function ChapterMap() {
                       )}
                     </span>
                     <span className="level-title">
-                      <small>Level {lesson.id}</small>
+                      <small>{state === 'soon' ? `Misi ${lesson.id} · segera hadir` : `Misi ${lesson.id}`}</small>
                       {lesson.title}
                     </span>
                     {isCurrent && <VektorFace mood="semangat" crop="head" size={48} title="Kamu di sini" />}
@@ -67,11 +64,11 @@ export default function ChapterMap() {
                 return (
                   <li key={lesson.id} data-state={state}>
                     {open ? (
-                      <a className="level" href={lessonHref(chapter, lesson)}>
+                      <a className="level" href={missionHref(chapter.id, lesson.slug)}>
                         {inner}
                       </a>
                     ) : (
-                      <span className="level level-locked" aria-label={`${lesson.id} ${lesson.title}, terkunci`}>
+                      <span className="level level-locked" aria-label={`${lesson.id} ${lesson.title}, ${state === 'soon' ? 'segera hadir' : 'terkunci'}`}>
                         {inner}
                       </span>
                     )}

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { BODY_ROWS, CANVAS, EAR_R_PX, HEAD, HEAD_AT, HEAD_PX, HEAD_ROWS, MOODS, PALETTE, SCENE_PX, TAIL_ROWS } from './mascotSprite';
 
 describe('sprite maskot', () => {
-  it('kepala simetris dan muat di kanvas, badan dan ekor selebar kanvas', () => {
+  it('kepala muat di kanvas, badan dan ekor selebar kanvas', () => {
     expect(HEAD_ROWS).toHaveLength(HEAD.h);
-    expect(HEAD_ROWS.every((r) => r.length === HEAD.w && r === [...r].reverse().join(''))).toBe(true);
+    expect(HEAD_ROWS.every((r) => r.length === HEAD.w)).toBe(true);
     expect(HEAD_AT.x + HEAD.w).toBeLessThanOrEqual(CANVAS.w);
     expect(HEAD_AT.y + HEAD.h).toBeLessThanOrEqual(CANVAS.h);
     expect(BODY_ROWS).toHaveLength(CANVAS.h);

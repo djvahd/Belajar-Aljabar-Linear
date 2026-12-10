@@ -1,64 +1,130 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import VektorFace from '../../../components/VektorFace';
 import Mascot from '../../../components/Mascot';
-import StoryScene from '../../../components/StoryScene';
+import { missionsOf } from '../../../lib/lessonIndex';
+import { missionHref } from '../../../lib/adventure';
 import PixelIcon from '../../../components/PixelIcon';
-import { curriculum, lessonHref, nextLessonAfter } from '../../../lib/curriculum';
+import { curriculum, lessonHref, nextLessonAfter, prevLessonBefore } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
 
+interface LessonModule {
+  Content: any;
+  frontmatter?: { goals?: string[] };
+}
+
 export function getStaticPaths() {
-  const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<
+  const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<string, LessonModule>;
+  const sources = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true, query: '?raw', import: 'default' }) as Record<
     string,
-    { Content: any }
+    string
   >;
   return curriculum.flatMap((chapter, ci) =>
     chapter.lessons.flatMap((lesson) => {
-      const mod = modules[`/src/content/lessons/${chapter.id}/${lesson.slug}.mdx`];
+      const path = `/src/content/lessons/${chapter.id}/${lesson.slug}.mdx`;
+      const mod = modules[path];
       if (!mod) return []; // pelajaran yang belum ditulis tidak dibuatkan halaman
+      const src = sources[path] ?? '';
       return [
         {
           params: { bab: chapter.id, slug: lesson.slug },
-          props: { chapter, chapterNumber: ci + 1, lesson, Content: mod.Content },
+          props: {
+            chapter,
+            chapterNumber: ci + 1,
+            lesson,
+            Content: mod.Content,
+            goals: mod.frontmatter?.goals ?? [],
+            missions: missionsOf(chapter.id, lesson.slug),
+            quizCount: (src.match(/<Step\s+ex=/g) ?? []).length,
+            readCount: (src.match(/<Step\s*>/g) ?? []).length,
+          },
         },
       ];
     }),
   );
 }
 
-const { chapter, chapterNumber, lesson, Content } = Astro.props;
+const { chapter, chapterNumber, lesson, Content, goals, missions, quizCount, readCount } = Astro.props;
 const next = nextLessonAfter(lesson.id);
-const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
-const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta level';
+const prev = prevLessonBefore(lesson.id);
+const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/pustaka/';
+const missionLink = missions.length > 0 ? missionHref(chapter.id, lesson.slug) : null;
+const minutes = Math.max(5, readCount * 2);
 ---
 
-<Layout title={`${lesson.id} ${lesson.title}`}>
-  <div data-lesson={lesson.id}>
-    <div class="lesson-head">
-      <a href="/peta/">← Peta Level</a>
-      <p class="world-tag">DUNIA {chapterNumber} · {chapter.title}</p>
-      <h1><small class="level-no">Level {lesson.id}</small> {lesson.title}</h1>
+<Layout title={`${lesson.id} ${lesson.title}`} wide>
+  <div class="lesson" data-lesson={lesson.id}>
+    <div class="lesson-main">
+      <header class="lesson-head" data-pane="materi">
+        <nav class="crumbs" aria-label="Jejak">
+          <a href="/pustaka/">Pustaka</a>
+          <span aria-hidden="true">›</span>
+          <span>Bab {chapterNumber} · {chapter.title}</span>
+          <span aria-hidden="true">›</span>
+          <span>{lesson.id}</span>
+        </nav>
+        <h1>{lesson.title}</h1>
+        <p class="lesson-meta">
+          <span>± {minutes} menit baca</span>
+          {quizCount > 0 && <><span aria-hidden="true">·</span><span>Cek pemahaman: {quizCount} soal</span></>}
+        </p>
+      </header>
+
+
+      {
+        goals.length > 0 && (
+          <section class="goals" data-pane="materi" aria-label="Tujuan">
+            <b class="goals-tag">Tujuan</b>
+            <ul>
+              {goals.map((g) => (
+                <li>{g}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <div class="trail-bar" data-pane="cek">
+        <button type="button" class="trail-close" data-mode-go="materi" aria-label="Kembali ke materi">✕</button>
+        <div class="trail-segs" id="quiz-segs" aria-hidden="true"></div>
+        <span class="trail-count" id="quiz-count"></span>
+      </div>
+
+      <div id="steps">
+        <Content components={lessonComponents} />
+      </div>
+
+      <div class="mode-end" data-pane="materi">
+        <p>Sudah selesai membaca?</p>
+        <div class="mode-end-actions">
+          {quizCount > 0 && <button type="button" class="btn btn-primary" data-mode-go="cek">Cek pemahaman →</button>}
+          {missionLink && <a class="btn" href={missionLink}>Main misi {lesson.id} di Petualangan</a>}
+        </div>
+      </div>
+
+      <div id="complete" class="card lesson-panel" hidden>
+        <Mascot client:load mood="senang" size={130} greeting="Pemahamanmu sudah dicek!" />
+        <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
+        <h2>CEK PEMAHAMAN SELESAI</h2>
+        <p id="award"></p>
+        <div class="lesson-panel-actions">
+          <button type="button" class="btn" data-mode-go="materi">Kembali ke materi</button>
+          {missionLink ? <a class="btn btn-primary" href={missionLink}>Main misi {lesson.id}</a> : <a class="btn btn-primary" href={nextHref}>{next ? `Materi berikutnya: ${next.lesson.id}` : 'Kembali ke Pustaka'}</a>}
+        </div>
+      </div>
+
+      <nav class="lesson-pager" data-pane="materi" aria-label="Materi lain">
+        {prev ? <a href={lessonHref(prev.chapter, prev.lesson)}>← {prev.lesson.id} {prev.lesson.title}</a> : <span />}
+        {next ? <a href={nextHref}>{next.lesson.id} {next.lesson.title} →</a> : <a href="/pustaka/">Pustaka →</a>}
+      </nav>
     </div>
 
-    <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} />
-
-    <div id="locked" class="card lesson-panel" hidden>
-      <VektorFace client:load mood="bingung" size={96} />
-      <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
-      <a class="btn btn-primary" href="/peta/">Buka peta level</a>
-    </div>
-
-    <div id="steps">
-      <Content components={lessonComponents} />
-    </div>
-
-    <div id="complete" class="card lesson-panel" hidden>
-      <Mascot client:load mood="senang" size={120} greeting="Hebat! Satu level beres!" />
-      <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
-      <h2>LEVEL SELESAI!</h2>
-      <p id="award"></p>
-      <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
-    </div>
+    <aside class="toc" aria-label="Daftar isi" hidden>
+      <b class="toc-tag">Daftar isi</b>
+      <div class="toc-bar" aria-hidden="true">
+        <span id="toc-fill"></span>
+      </div>
+      <ol id="toc-list"></ol>
+    </aside>
   </div>
 
   <script>

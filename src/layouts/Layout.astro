@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import StatusBar from '../components/StatusBar';
 import VektorFace from '../components/VektorFace';
+import PixelIcon from '../components/PixelIcon';
 import { faviconHref } from '../lib/favicon';
 
 interface Props {
@@ -10,16 +11,22 @@ interface Props {
   description?: string;
   /** Isi halaman selebar layar tanpa wadah (dipakai layar awal). */
   bare?: boolean;
+  /** Wadah lebar untuk tata letak dua kolom (materi dengan daftar isi). */
+  wide?: boolean;
+  /** Layar penuh tanpa menu situs (halaman misi Petualangan). */
+  immersive?: boolean;
 }
-const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.', bare = false } = Astro.props;
+const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.', bare = false, wide = false, immersive = false } = Astro.props;
 const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
 const links = [
-  { href: '/', label: 'Beranda', hideSm: true },
-  { href: '/peta/', label: 'Peta Level', hideSm: false },
-  { href: '/profil/', label: 'Profil', hideSm: true },
-];
+  { href: '/', label: 'Beranda', icon: 'home' },
+  { href: '/pustaka/', label: 'Pustaka', icon: 'book' },
+  { href: '/petualangan/', label: 'Petualangan', icon: 'flag' },
+  { href: '/profil/', label: 'Profil', icon: 'user' },
+] as const;
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href) || (href === '/pustaka/' && path.startsWith('/belajar/'));
 ---
 
 <!doctype html>
@@ -34,20 +41,49 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       rel="icon"
       href={faviconHref()}
     />
+    <script is:inline>
+      // Pindah antarbagian navbar: halaman bergeser ke kiri bila tujuannya di kanan pada navbar, dan sebaliknya.
+      (function () {
+        var order = ['/', '/pustaka/', '/petualangan/', '/profil/'];
+        var section = function (url) {
+          var p = new URL(url, location.href).pathname;
+          if (p === '/') return 0;
+          if (p.indexOf('/belajar/') === 0) return 1;
+          for (var i = order.length - 1; i > 0; i--) if (p.indexOf(order[i]) === 0) return i;
+          return -1;
+        };
+        var mark = function (vt, from, to) {
+          if (!vt || !from || !to) return;
+          var a = section(from.url), b = section(to.url);
+          if (a < 0 || b < 0 || a === b) return;
+          // Dari atau ke Beranda: memudar pelan, bukan bergeser.
+          vt.types.add(a === 0 || b === 0 ? 'pudar' : b > a ? 'geser-kiri' : 'geser-kanan');
+        };
+        window.addEventListener('pageswap', function (e) {
+          if (e.activation) mark(e.viewTransition, e.activation.from, e.activation.entry);
+        });
+        window.addEventListener('pagereveal', function (e) {
+          // Tandai bila halaman ini masuk lewat view transition, supaya fade cadangan di CSS tidak ikut jalan (dobel).
+          if (e.viewTransition) document.documentElement.classList.add('vt');
+          var act = window.navigation && navigation.activation;
+          if (act) mark(e.viewTransition, act.from, act.entry);
+        });
+      })();
+    </script>
   </head>
-  <body class:list={{ bare }}>
+  <body class:list={{ bare, immersive }}>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/"><VektorFace crop="head" size={32} title="" /> <span>Belajar Aljabar Linear</span></a>
         <nav class="nav" aria-label="Navigasi utama">
           {links.map((l) => (
-            <a href={l.href} class={l.hideSm ? 'hide-sm' : undefined} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
+            <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}><PixelIcon name={l.icon} size={20} /><span>{l.label}</span></a>
           ))}
-          <StatusBar client:load />
         </nav>
+        <StatusBar client:load />
       </div>
     </header>
-    <main class:list={bare ? 'bare-main' : 'container page'}>
+    <main class:list={bare ? 'bare-main' : ['container', 'page', { 'container-wide': wide }]}>
       <slot />
     </main>
   </body>

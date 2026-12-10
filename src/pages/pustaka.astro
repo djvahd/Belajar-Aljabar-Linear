@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LibraryList from '../components/LibraryList';
+import { flatLessons } from '../lib/curriculum';
+import { hasLesson } from '../lib/lessonIndex';
+
+const written = flatLessons()
+  .filter(({ chapter, lesson }) => hasLesson(chapter.id, lesson.slug))
+  .map(({ lesson }) => lesson.id);
+---
+
+<Layout title="Pustaka">
+  <h1>Pustaka</h1>
+  <p class="muted">Semua materi terbuka. Pilih bab mana saja, baca, lalu cek pemahamanmu untuk tambahan XP.</p>
+  <LibraryList client:load written={written} />
+</Layout>
