@@ -677,3 +677,7 @@ html:active-view-transition-type(pudar)::view-transition-new(root) { animation: 
 @keyframes vt-in-kanan { from { transform: translateX(6%); opacity: 0; } }
 @keyframes vt-in-kiri { from { transform: translateX(-6%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* Scrollbar disembunyikan di seluruh situs; halaman tetap bisa digulir dengan roda, sentuh, dan keyboard. */
+html, body, * { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
