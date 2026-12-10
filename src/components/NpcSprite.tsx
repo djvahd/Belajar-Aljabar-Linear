@@ -60,16 +60,17 @@ const HEAD_ROWS = 14;
 const OVERLAYS: Record<Accessory, Array<[number, string]>> = {
   kerudung: [[7, '..ohhssss'], [8, '..ohhssss'], [9, '..ohseess'], [10, '..ohseess'], [11, '..ohbssss'], [12, '..ohhsssm'], [13, '..ohhhhss'], [14, '..ohhhhhh'], [15, '..ohhhhhh'], [16, '..ochhhhh']],
   peci: [[2, '....ooooo'], [3, '....oKKKK'], [4, '...oKKKKK'], [5, '...oKKKKK']],
-  celemek: [[15, '......a..'], [16, '......aaa'], [17, '......aaa'], [18, '.....aaaa'], [19, '.....aaaa'], [20, '.....aaaa'], [21, '.....aaaa'], [22, '.....aaaa'], [23, '.....aaaa'], [24, '.....aaaa']],
+  celemek: [[7, '..ohsssss'], [8, '..ossssss'], [15, '......a..'], [16, '......aaa'], [17, '......aaa'], [18, '.....aaaa'], [19, '.....aaaa'], [20, '.....aaaa'], [21, '.....aaaa'], [22, '.....aaaa'], [23, '.....aaaa'], [24, '.....aaaa']],
   caping: [[0, '........o'], [1, '.......ot'], [2, '......ott'], [3, '....oottt'], [4, '..oottttt'], [5, 'otttttttt'], [6, '.oTTTTTTT']],
   'topi-kapten': [[2, '....ooooo'], [3, '...oWWWWW'], [4, '...oWWWWy'], [5, '..oKKKKKK']],
   sanggul: [[0, '.......oo'], [1, '......ohh'], [2, '.....ohhh'], [3, '.....ohhh'], [9, '..osGeeGG'], [10, '..osGeeGG']],
   'rambut-panjang': [[8, '.ohhsssss'], [9, '.ohhseess'], [10, '.ohhseess'], [11, '.ohhbssss'], [12, '.ohho....'], [13, '.ohhho...'], [14, '.ohhhho..'], [15, '.ohhh....'], [16, '..ohh....']],
 };
 
-/** Lapisan yang tidak simetris (selebar penuh): kuncir, jepit rambut. */
+/** Lapisan yang tidak simetris (selebar penuh): jambul, jepit rambut. */
 const ASYM: Partial<Record<Accessory, Array<[number, string]>>> = {
-  celemek: [[4, '..............oo..'], [5, '..............ohho'], [6, '...............oho'], [7, '...............oho'], [8, '...............oo.']],
+  // Mas Racik: rambut pendek berjambul di depan, tanpa kuncir.
+  celemek: [[2, '.......oo.........'], [3, '......ohho........'], [4, '.......ohhoo......']],
   'rambut-panjang': [[5, '............y.....']],
 };
 
@@ -85,7 +86,7 @@ function rowsFor(accessory: Accessory): string[] {
   for (const [r, half] of OVERLAYS[accessory]) rows[r] = stamp(rows[r], mirror(half));
   for (const [r, full] of ASYM[accessory] ?? []) rows[r] = stamp(rows[r], full);
   rows = rows.map((row) =>
-    [...row].map((ch, x) => (SHADED[ch] && (EDGE(row[x + 1]) || (EDGE(row[x + 2]) && row[x + 1] === ch)) ? SHADED[ch] : ch)).join(''),
+    [...row].map((ch, x) => (SHADED[ch] && (EDGE(row[x + 1]) || (ch !== 's' && EDGE(row[x + 2]) && row[x + 1] === ch)) ? SHADED[ch] : ch)).join(''),
   );
   // Sorotan terang di tepi atas rambut dan bahu, lawan dari bayangan di kanan (seperti bulu terang Vektor).
   rows = rows.map((row, y) => [...row].map((ch, x) => (LIT[ch] && EDGE(rows[y - 1]?.[x]) && !EDGE(row[x + 1]) ? LIT[ch] : ch)).join(''));
