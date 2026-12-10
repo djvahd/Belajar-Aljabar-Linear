@@ -262,7 +262,7 @@ export default function Workbench({
         </a>
         {world && (
           <span className="wb-thumb">
-            <NpcSprite look={world.look} size={30} crop="head" />
+            <NpcSprite look={world.look} size={36} crop="head" />
           </span>
         )}
         <div className="wb-title">

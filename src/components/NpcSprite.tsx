@@ -97,10 +97,20 @@ export function npcPixels(look: Look, crop: 'full' | 'head' = 'full') {
 
 /** Potret warga Kampung Matriks: satu bentuk dasar, warna dan ciri khas mengikuti dunia. */
 export default function NpcSprite({ look, size = 48, crop = 'full' }: { look: Look; size?: number; crop?: 'full' | 'head' }) {
-  const h = crop === 'head' ? HEAD_ROWS + 1 : NPC_H;
   const px = npcPixels(look, crop);
+  let view = { x: 0, y: 0, w: NPC_W, h: NPC_H };
+  if (crop === 'head') {
+    // Kepala dipotong rapat ke piksel yang terisi lalu dijadikan persegi, supaya pas di tengah (kiri-kanan dan atas-bawah),
+    // apa pun topinya. Baris kosong di atas kepala (tempat topi) tidak ikut mendorong wajah ke bawah.
+    const xs = px.map((p) => p.x);
+    const ys = px.map((p) => p.y);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    const w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1;
+    const side = Math.max(w, h);
+    view = { x: x0 - (side - w) / 2, y: y0 - (side - h) / 2, w: side, h: side };
+  }
   return (
-    <svg className="npc" width={size} height={(size * h) / NPC_W} viewBox={`0 0 ${NPC_W} ${h}`} shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="npc" width={size} height={(size * view.h) / view.w} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} shapeRendering="crispEdges" aria-hidden="true">
       {px.map((p) => (
         <rect key={`${p.x}-${p.y}`} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
       ))}
