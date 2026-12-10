@@ -14,6 +14,14 @@ const playable = playableIds();
     (function () {
       var html = document.documentElement;
       html.classList.add('intro');
+      // Preloader hanya sekali per sesi; kunjungan berikutnya langsung ke animasi masuk.
+      try {
+        if (sessionStorage.getItem('pre-seen')) {
+          html.classList.add('seen', 'loaded', 'ready');
+          return;
+        }
+        sessionStorage.setItem('pre-seen', '1');
+      } catch (e) {}
       var start = Date.now();
       // Bar sempat tersendat di tengah; setelah halaman siap (minimal 4,8 detik) bar penuh, baru layar dibuka.
       var go = function () {

@@ -571,6 +571,7 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .pre-bar i { display: block; height: 100%; width: 0; background: var(--orange); animation: pre-fill 4.8s forwards; }
 .loaded .pre-bar i { width: 100%; animation: none; transition: width 0.4s steps(4); }
 .ready .preloader { animation: pre-out 0.45s steps(5) forwards; }
+.seen .preloader { display: none !important; }
 @keyframes pre-bob { 50% { transform: translateY(-4px); } }
 @keyframes pre-fill {
   0% { width: 0; animation-timing-function: steps(4); }
@@ -636,3 +637,17 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-shows figcaption { font-size: 1em; color: #8a6d3b; }
 .wb-shows .wb-matrix { border-left: 2px solid #1f2430; border-right: 2px solid #1f2430; }
 .wb-shows-empty { margin: 0; font-weight: 700; }
+
+/* Transisi masuk dunia di halaman misi: layar gelap dengan nama tempat, lalu terbuka. Tidak menghalangi klik. */
+.world-intro { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 0.4rem; background: #0b1020; color: #fff; pointer-events: none; animation: world-out 0.45s steps(6) 0.55s forwards; }
+.world-intro b { font-size: clamp(1.4rem, 3vw, 2rem); color: var(--orange); }
+.world-intro small { color: var(--muted); }
+.world-intro > * { animation: in-up 0.35s ease-out both; }
+@keyframes world-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .world-intro { display: none; } }
+
+/* Pindah halaman mulus tanpa JS (View Transitions lintas dokumen); browser yang belum mendukung mengabaikannya. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

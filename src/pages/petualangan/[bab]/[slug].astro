@@ -1,6 +1,8 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import Workbench from '../../../components/Workbench';
+import NpcSprite from '../../../components/NpcSprite';
+import { worldOf } from '../../../lib/story';
 import { flatLessons, lessonHref } from '../../../lib/curriculum';
 import { missionHref } from '../../../lib/adventure';
 import { missionsOf, playableIds } from '../../../lib/lessonIndex';
@@ -28,9 +30,21 @@ export function getStaticPaths() {
 }
 
 const { chapter, lesson, missions, playable, nextHref, nextLabel } = Astro.props;
+const world = worldOf(chapter.id);
 ---
 
 <Layout title={`Misi ${lesson.id} · Petualangan`} bare immersive>
+  {
+    world && (
+      <div class="world-intro" aria-hidden="true">
+        <NpcSprite look={world.look} size={72} crop="head" />
+        <b>{world.place}</b>
+        <small>
+          Misi {lesson.id} · {world.npc}
+        </small>
+      </div>
+    )
+  }
   <div class="bench-page">
     <Workbench
       client:load
