@@ -19,24 +19,24 @@ export const PALETTE: Record<string, string> = {
 };
 
 /**
- * Vektor utuh 26x24, sesuai gambar acuan piksel demi piksel. Mata ditulis sebagai oranye terang di sini;
+ * Vektor utuh 26x24 dari gambar acuan; kepalanya dibuat simetris (hidung dan mulut dua piksel) supaya wajahnya pas di tengah. Mata ditulis sebagai oranye terang di sini;
  * matanya digambar di atasnya per ekspresi (lihat MOODS), supaya bisa berkedip dan berganti mood.
  */
 export const FULL_ROWS = [
-  '............kk.........kk.',
-  '...........kkdk.......kddk',
-  '..........kddddk.....kdkdk',
-  '..........kdeekOkkkkkdeedk',
+  '............kk........kk..',
+  '...........kkdk......kdkk.',
+  '..........kddddk....kddddk',
+  '..........kdeekOkkkkOkeedk',
   '..........kdeeeoooooOeeedk',
-  '....kk....kdeeoooooooOeekk',
+  '....kk....kdeeoooooooOeedk',
   '...kWk....koooooooooooOOOk',
   '..kWWk.....kOooooooooooOk.',
   '.kWWWk.....koooooooooooOk.',
   'kWWWWk.....kooooOOOoooOOk.',
-  'kWWWWWk...koooooOkOooooOOk',
+  'kWWWWWk...koooooOkkooooOOk',
   'kWWWWWok..kooWWWWWWWWWWWOk',
-  'kWWWWWoOk..kWWWWkWkWWWWwk.',
-  'kWWWoooOOk..kWWWWkWWwwwk..',
+  'kWWWWWoOk..kWWWWkWWkWWWwk.',
+  'kWWWoooOOk..kWWWWkkWwwwk..',
   'kooooooOOk...kkWWWWWwkk...',
   'koOoooOOOk.kkoOWwwwwwk....',
   '.koOOOOOOOkooooOWwwwwOk...',
@@ -90,7 +90,7 @@ export const MOODS: Record<Mood, MoodParts> = {
   senang: {
     open: arcEyes,
     shut: arcEyes,
-    mouth: [px(7, 13, 't')],
+    mouth: [px(7, 13, 't'), px(8, 13, 't')],
     extra: [],
   },
   bingung: {
@@ -108,7 +108,7 @@ export const MOODS: Record<Mood, MoodParts> = {
   pusing: {
     open: xEyes,
     shut: xEyes,
-    mouth: [px(7, 13, 't')],
+    mouth: [px(7, 13, 't'), px(8, 13, 't')],
     extra: [],
   },
 };
