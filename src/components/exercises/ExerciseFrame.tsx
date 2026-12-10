@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { openHint } from '../../lib/hints';
 import HintButton from '../HintButton';
-import PixelIcon from '../PixelIcon';
+import PixelIcon, { type IconName } from '../PixelIcon';
 import { Rich } from '../Rich';
 import Confetti from '../Confetti';
 import VektorFace, { type Mood } from '../VektorFace';
@@ -15,6 +15,8 @@ interface Props {
   /** Bila diisi, tombol "Periksa" ditampilkan. */
   onCheck?: () => void;
   checkLabel?: string;
+  /** Ikon tombol aksi utama; bawaannya centang. */
+  checkIcon?: IconName;
   children: ReactNode;
 }
 
@@ -33,6 +35,7 @@ export default function ExerciseFrame({
   gained,
   onCheck,
   checkLabel = 'Periksa',
+  checkIcon = 'check',
   children,
 }: Props) {
   const [showHint, setShowHint] = useState(false);
@@ -46,7 +49,10 @@ export default function ExerciseFrame({
       if (!el || el.offsetParent === null || e.ctrlKey || e.metaKey || e.altKey) return;
       const typing = (e.target as HTMLElement).closest('input, textarea, select');
       if (!typing && e.key.toLowerCase() === 'h' && hint && status !== 'correct') setShowHint((s) => (s ? false : openHint(hintId)));
-      if (e.key === 'Enter' && onCheck && status !== 'correct' && typing?.matches('input') && el.contains(typing)) {
+      // Enter memeriksa saat fokus di dalam latihan ini (bukan di tombol, yang sudah punya Enter sendiri) atau tidak di mana pun.
+      const target = e.target as HTMLElement;
+      const here = el.contains(target) ? !target.closest('button, a, select, textarea') : target === document.body;
+      if (e.key === 'Enter' && onCheck && status !== 'correct' && here) {
         e.preventDefault();
         onCheck();
       }
@@ -70,7 +76,7 @@ export default function ExerciseFrame({
         {hint && status !== 'correct' && <HintButton id={hintId} shown={showHint} onChange={setShowHint} />}
         {onCheck && (
           <button type="button" className="btn btn-primary action-main" onClick={onCheck} disabled={status === 'correct'}>
-            <PixelIcon name="check" size={16} />
+            <PixelIcon name={checkIcon} size={16} />
             {checkLabel}
             <kbd>Enter</kbd>
           </button>

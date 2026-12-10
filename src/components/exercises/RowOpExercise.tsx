@@ -78,7 +78,7 @@ export default function RowOpExercise({ id, prompt, start, goal, augmented, hint
   };
 
   return (
-    <ExerciseFrame prompt={prompt} hint={hint} status={ex.status} gained={ex.gained}>
+    <ExerciseFrame prompt={prompt} hint={hint} status={ex.status} gained={ex.gained} onCheck={apply} checkLabel="Terapkan" checkIcon="play">
       <div style={{ display: 'grid', gap: '0.8rem' }}>
         <MatrixView m={current} augmented={augmented} />
 
@@ -109,17 +109,14 @@ export default function RowOpExercise({ id, prompt, start, goal, augmented, hint
           )}
         </div>
 
-        <div className="exercise-actions">
-          <button type="button" className="btn btn-primary" onClick={apply} disabled={ex.solved}>
-            <PixelIcon name="play" size={16} />
-            Terapkan
-          </button>
-          <button type="button" className="btn" onClick={undo} disabled={ex.solved || ops.length === 0}>
-            <PixelIcon name="undo" size={16} />
+        {/* Alat bantu kecil seperti Urungkan/Kosongkan di misi; aksi utama (Terapkan) ada di bar bawah bersama Petunjuk. */}
+        <div className="exercise-tools">
+          <button type="button" className="btn btn-small" onClick={undo} disabled={ex.solved || ops.length === 0}>
+            <PixelIcon name="undo" size={14} />
             Urungkan
           </button>
-          <button type="button" className="btn" onClick={reset} disabled={ex.solved || ops.length === 0}>
-            <PixelIcon name="reset" size={16} />
+          <button type="button" className="btn btn-small" onClick={reset} disabled={ex.solved || ops.length === 0}>
+            <PixelIcon name="reset" size={14} />
             Ulangi dari awal
           </button>
         </div>

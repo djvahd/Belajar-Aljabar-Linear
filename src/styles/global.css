@@ -228,6 +228,7 @@ body.immersive .lesson { grid-template-columns: minmax(0, 960px); }
 .exercise input[type='text'] { font: inherit; font-weight: 700; text-align: center; color: var(--ink); width: 6rem; padding: 0.4rem 0.5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--shade); }
 .exercise select { font: inherit; font-weight: 700; padding: 0.35rem; border-radius: 10px; border: 1px solid var(--line); background: var(--shade); color: var(--ink); }
 .exercise-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+.exercise-tools { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .feedback { position: relative; border-radius: 10px; padding: 0.5rem 0.9rem; font-weight: 700; }
 .feedback.ok { background: var(--good-bg); color: var(--good); border: 1px solid #1d6b43; }
 .feedback.no { background: var(--bad-bg); color: var(--bad); border: 1px solid #7a2b38; }
