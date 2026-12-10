@@ -62,11 +62,14 @@ function useEyeTracking(ref: React.RefObject<SVGSVGElement | null>) {
 }
 
 /** Maskot rubah "Vektor": pixel art dengan syal, ekor, dan lima ekspresi. Animasinya diatur CSS; logo navbar dibuat diam lewat CSS. */
+const HEAD_PAD = 2;
+
 export default function VektorFace({ mood = 'semangat', size = 104, crop = 'full', title = 'Vektor si rubah', poke = 0 }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   useEyeTracking(ref);
   const parts = MOODS[mood];
-  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: HEAD.w, h: HEAD.h } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
+  // Potongan kepala diberi 2 baris kosong di bawah: titik tengah wajah (tanpa telinga) jatuh di tengah kotak, jadi tidak terlihat turun.
+  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: HEAD.w, h: HEAD.h + HEAD_PAD } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
 
   return (
     <svg
