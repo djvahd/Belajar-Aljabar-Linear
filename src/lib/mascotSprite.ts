@@ -74,17 +74,18 @@ export const TAIL_ROWS = fill({
   20: tail('kdok...'),
 });
 
-/** Vektor kecil untuk adegan cerita, skala piksel sama dengan warga (12 lebar). */
+/** Vektor kecil untuk adegan cerita: versi mini kepala besar (telinga, pita dahi, pipi V, dagu putih), skala piksel sama dengan warga (12 lebar). */
 export const MINI_ROWS = [
-  '.k......k...',
-  '.kWk..kWk...',
-  '.kWokkoWk...',
-  'kooooooook..',
-  'kokooookok..',
+  'k........k..',
+  'kWk....kWk..',
+  'kWok..koWk..',
+  'kWokkkkoWk..',
+  'koddddddok..',
+  'kokollokok..',
   'kWoollooWk..',
   '.kWWkkWWk.k.',
-  '..kbbbbk.kWk',
-  '..kowwok.kok',
+  '..kkWWkk.kWk',
+  '..kbbbbk.kok',
   '..kowwokkok.',
   '..kkkkkk....',
 ] as const;

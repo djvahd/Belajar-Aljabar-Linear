@@ -26,6 +26,8 @@ describe('sprite maskot', () => {
   it('Vektor kecil 12 lebar, sama dengan warga, dan lebih pendek dari warga (15 baris)', () => {
     expect(MINI_ROWS.every((r) => r.length === 12)).toBe(true);
     expect(MINI_ROWS.length).toBeLessThan(15);
+    // Kepala mini (10 kolom pertama, 7 baris di atas ekor) simetris seperti kepala besar.
+    for (const r of MINI_ROWS.slice(0, 7)) expect(r.slice(0, 10)).toBe([...r.slice(0, 10)].reverse().join(''));
   });
 
   it('piksel ekspresi tetap di dalam kepala dan warnanya ada di palet', () => {
