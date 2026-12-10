@@ -530,6 +530,10 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
   .bench-page .wb { height: calc(100svh - 0.8rem); }
   .wb-hud { gap: 0.5rem; padding: 0.45rem 0.6rem; }
   .wb-xp, .wb-read span { display: none; }
+  /* Pilihan misi dan tombol materi sama tinggi (36px) dan berbingkai sama, supaya baris HUD rapi. */
+  .wb-pick select { height: 2.25rem; font-size: 0.9rem; padding: 0 1.8rem 0 0.75rem; background-position: right 0.65rem center; }
+  .wb-read { justify-content: center; width: 2.25rem; height: 2.25rem; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-hi); }
+  .wb-back { padding: 0 0.15rem; }
   .wb-thumb { width: 32px; height: 32px; }
   .wb-title b { font-size: 0.95rem; }
   .wb-pick { margin-left: auto; }
