@@ -4,13 +4,13 @@ import VektorFace from '../../../components/VektorFace';
 import Mascot from '../../../components/Mascot';
 import StoryScene from '../../../components/StoryScene';
 import PixelIcon from '../../../components/PixelIcon';
-import type { IntroStep } from '../../../components/Intro';
+import type { JourneyPage } from '../../../components/Journey';
 import { curriculum, lessonHref, nextLessonAfter, prevLessonBefore } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
 
 interface LessonModule {
   Content: any;
-  frontmatter?: { goals?: string[]; intro?: IntroStep[] };
+  frontmatter?: { goals?: string[]; journey?: JourneyPage[] };
 }
 
 export function getStaticPaths() {
@@ -25,8 +25,6 @@ export function getStaticPaths() {
       const mod = modules[path];
       if (!mod) return []; // pelajaran yang belum ditulis tidak dibuatkan halaman
       const src = sources[path] ?? '';
-      const quizCount = (src.match(/<Step\s+ex=/g) ?? []).length;
-      const readCount = (src.match(/<Step\s*>/g) ?? []).length;
       return [
         {
           params: { bab: chapter.id, slug: lesson.slug },
@@ -36,9 +34,9 @@ export function getStaticPaths() {
             lesson,
             Content: mod.Content,
             goals: mod.frontmatter?.goals ?? [],
-            intro: mod.frontmatter?.intro ?? [],
-            quizCount,
-            readCount,
+            journey: mod.frontmatter?.journey ?? [],
+            quizCount: (src.match(/<Step\s+ex=/g) ?? []).length,
+            readCount: (src.match(/<Step\s*>/g) ?? []).length,
           },
         },
       ];
@@ -46,24 +44,23 @@ export function getStaticPaths() {
   );
 }
 
-const { chapter, chapterNumber, lesson, Content, goals, intro, quizCount, readCount } = Astro.props;
+const { chapter, chapterNumber, lesson, Content, goals, journey, quizCount, readCount } = Astro.props;
 const next = nextLessonAfter(lesson.id);
 const prev = prevLessonBefore(lesson.id);
 const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
-const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta level';
-// Perkiraan kasar: satu menit per bagian bacaan, dua menit per soal.
-const minutes = Math.max(3, readCount + quizCount * 2);
+const nextLabel = next ? `Level berikutnya: ${next.lesson.id}` : 'Kembali ke peta level';
+const storyQuiz = journey.filter((p) => p.quiz).length;
 const modes = [
-  { id: 'pengantar', label: 'Pengantar', note: intro.length ? `${intro.length} potong` : 'cerita' },
+  { id: 'perjalanan', label: 'Perjalanan', note: journey.length ? `cerita · ${storyQuiz} soal` : 'cerita' },
   { id: 'materi', label: 'Materi', note: `${readCount} bagian` },
-  { id: 'latihan', label: 'Latihan', note: `${quizCount} soal` },
+  { id: 'latihan', label: 'Latihan materi', note: `${quizCount} soal` },
 ];
 ---
 
 <Layout title={`${lesson.id} ${lesson.title}`} wide>
-  <div class="lesson" data-lesson={lesson.id} data-has-intro={intro.length > 0 ? 'true' : undefined}>
+  <div class="lesson" data-lesson={lesson.id}>
     <div class="lesson-main">
-      <header class="lesson-head">
+      <header class="lesson-head" data-pane="materi">
         <nav class="crumbs" aria-label="Jejak">
           <a href="/peta/">Peta Level</a>
           <span aria-hidden="true">›</span>
@@ -75,13 +72,11 @@ const modes = [
         <p class="lesson-meta">
           <span>{readCount} bagian materi</span>
           <span aria-hidden="true">·</span>
-          <span>{quizCount} soal</span>
-          <span aria-hidden="true">·</span>
-          <span>± {minutes} menit</span>
+          <span>{quizCount} soal latihan</span>
         </p>
       </header>
 
-      <nav class="mode-tabs" aria-label="Mode belajar" hidden>
+      <nav class="mode-tabs" data-pane="materi" aria-label="Mode belajar" hidden>
         {
           modes.map((m, i) => (
             <button type="button" data-mode={m.id} aria-pressed="false">
@@ -99,10 +94,17 @@ const modes = [
         <a class="btn btn-primary" href="/peta/">Buka peta level</a>
       </div>
 
-      <section data-pane="pengantar" aria-label="Pengantar">
-        <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} intro={intro.length ? intro : undefined} />
+      <section data-pane="perjalanan" aria-label="Perjalanan">
+        <StoryScene
+          client:load
+          chapterId={chapter.id}
+          lessonId={lesson.id}
+          journey={journey.length ? journey : undefined}
+          nextHref={nextHref}
+          nextLabel={nextLabel}
+        />
         {
-          intro.length === 0 && (
+          journey.length === 0 && (
             <div class="mode-end">
               <button type="button" class="btn btn-primary" data-mode-go="materi">
                 Lanjut ke materi
@@ -111,6 +113,13 @@ const modes = [
           )
         }
       </section>
+
+      <div class="trail-bar" data-pane="latihan">
+        <a class="trail-close" href="/peta/" aria-label="Keluar ke peta level">✕</a>
+        <div class="trail-segs" id="quiz-segs" aria-hidden="true"></div>
+        <span class="trail-count" id="quiz-count"></span>
+        <button type="button" class="trail-link" data-mode-go="materi">Kembali ke materi</button>
+      </div>
 
       {
         goals.length > 0 && (
@@ -130,25 +139,28 @@ const modes = [
       </div>
 
       <div class="mode-end" data-pane="materi">
-        <button type="button" class="btn btn-primary" data-mode-go="latihan">Mulai latihan →</button>
+        <button type="button" class="btn btn-primary" data-mode-go="latihan">Lanjut ke latihan materi →</button>
       </div>
 
       <div id="complete" class="card lesson-panel" hidden>
         <Mascot client:load mood="senang" size={130} greeting="Hebat! Satu level beres!" />
         <div class="stars" aria-hidden="true"><PixelIcon client:load name="star" size={40} className="c-yellow" /><PixelIcon client:load name="star" size={52} className="c-yellow" /><PixelIcon client:load name="star" size={40} className="c-yellow" /></div>
-        <h2>LEVEL SELESAI!</h2>
+        <h2>LATIHAN SELESAI!</h2>
         <p id="award"></p>
-        <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
+        <div class="lesson-panel-actions">
+          <button type="button" class="btn" data-mode-go="materi">Kembali ke materi</button>
+          <a class="btn btn-primary" href={nextHref}>{nextLabel}</a>
+        </div>
       </div>
 
-      <nav class="lesson-pager" aria-label="Level lain">
+      <nav class="lesson-pager" data-pane="materi" aria-label="Level lain">
         {prev ? <a href={lessonHref(prev.chapter, prev.lesson)}>← {prev.lesson.id} {prev.lesson.title}</a> : <span />}
         {next ? <a href={nextHref}>{next.lesson.id} {next.lesson.title} →</a> : <a href="/peta/">Peta Level →</a>}
       </nav>
     </div>
 
     <aside class="toc" aria-label="Daftar isi" hidden>
-      <b class="toc-tag" id="toc-title">Daftar isi</b>
+      <b class="toc-tag">Daftar isi</b>
       <div class="toc-bar" aria-hidden="true">
         <span id="toc-fill"></span>
       </div>
