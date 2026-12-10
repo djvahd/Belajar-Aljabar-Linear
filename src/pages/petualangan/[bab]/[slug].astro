@@ -34,6 +34,24 @@ const world = worldOf(chapter.id);
 ---
 
 <Layout title={`Misi ${lesson.id} · Petualangan`} bare immersive>
+  <script is:inline>
+    // Sama seperti preloader beranda: bar tersendat di tengah, penuh setelah halaman siap (minimal 4,8 detik), lalu layar dibuka.
+    (function () {
+      var html = document.documentElement;
+      var start = Date.now();
+      var go = function () {
+        if (html.classList.contains('w-loaded')) return;
+        setTimeout(function () {
+          html.classList.add('w-loaded');
+          setTimeout(function () { html.classList.add('w-ready'); }, 550);
+        }, Math.max(0, 4800 - (Date.now() - start)));
+      };
+      if (document.readyState === 'complete') go();
+      else window.addEventListener('load', go);
+      setTimeout(go, 8000);
+    })();
+  </script>
+  <noscript><style>.world-intro { display: none; }</style></noscript>
   {
     world && (
       <div class="world-intro" aria-hidden="true">
