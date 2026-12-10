@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BODY_ROWS, CANVAS, EAR_R_PX, HEAD, HEAD_AT, HEAD_PX, HEAD_ROWS, MINI_ROWS, MOODS, PALETTE, TAIL_ROWS } from './mascotSprite';
+import { BODY_ROWS, CANVAS, EAR_R_PX, HEAD, HEAD_AT, HEAD_PX, HEAD_ROWS, MOODS, PALETTE, SCENE_PX, TAIL_ROWS } from './mascotSprite';
 
 describe('sprite maskot', () => {
-  it('kepala 16x16 simetris dan muat di kanvas, badan dan ekor selebar kanvas', () => {
+  it('kepala simetris dan muat di kanvas, badan dan ekor selebar kanvas', () => {
     expect(HEAD_ROWS).toHaveLength(HEAD.h);
     expect(HEAD_ROWS.every((r) => r.length === HEAD.w && r === [...r].reverse().join(''))).toBe(true);
     expect(HEAD_AT.x + HEAD.w).toBeLessThanOrEqual(CANVAS.w);
@@ -13,7 +13,7 @@ describe('sprite maskot', () => {
   });
 
   it('semua karakter punya warna di palet', () => {
-    const used = new Set([...HEAD_ROWS, ...BODY_ROWS, ...TAIL_ROWS, ...MINI_ROWS].join('').replaceAll('.', ''));
+    const used = new Set([...HEAD_ROWS, ...BODY_ROWS, ...TAIL_ROWS].join('').replaceAll('.', ''));
     for (const ch of used) expect(PALETTE[ch], `karakter ${ch}`).toBeDefined();
   });
 
@@ -23,11 +23,12 @@ describe('sprite maskot', () => {
     expect(EAR_R_PX.length).toBeGreaterThan(0);
   });
 
-  it('Vektor kecil 12 lebar, sama dengan warga, dan lebih pendek dari warga (15 baris)', () => {
-    expect(MINI_ROWS.every((r) => r.length === 12)).toBe(true);
-    expect(MINI_ROWS.length).toBeLessThan(15);
-    // Kepala mini (10 kolom pertama, 7 baris di atas ekor) simetris seperti kepala besar.
-    for (const r of MINI_ROWS.slice(0, 7)) expect(r.slice(0, 10)).toBe([...r.slice(0, 10)].reverse().join(''));
+  it('Vektor di adegan berwarna jadi dan muat di kanvas', () => {
+    expect(SCENE_PX.length).toBeGreaterThan(100);
+    for (const p of SCENE_PX) {
+      expect(p.c).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(p.x >= 0 && p.x < CANVAS.w && p.y >= 0 && p.y < CANVAS.h).toBe(true);
+    }
   });
 
   it('piksel ekspresi tetap di dalam kepala dan warnanya ada di palet', () => {

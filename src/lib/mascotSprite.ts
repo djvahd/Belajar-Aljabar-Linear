@@ -72,22 +72,6 @@ export const TAIL_ROWS = fill({
   21: '..................kkk...',
 });
 
-/** Vektor kecil untuk adegan cerita: versi mini kepala besar (telinga lebar, bulu pipi, dagu putih), skala piksel sama dengan warga (12 lebar). */
-export const MINI_ROWS = [
-  '.kk....kk...',
-  '.kWk..kWk...',
-  '.kWokkoWk...',
-  'kooooooook..',
-  'kokollokok..',
-  'kWWolloWWk..',
-  '.kWWkkWWk.k.',
-  '..kkWWkk.kWk',
-  '..kbbbbk.kok',
-  '.koowwookok.',
-  '.kwkookwkk..',
-  '.kkkkkkkk...',
-] as const;
-
 const K = 'k';
 const px = (x: number, y: number, c = K): Px => ({ x, y, c });
 const box = (x: number, y: number, w: number, h: number, c = K): Px[] =>
@@ -147,7 +131,14 @@ export const HEAD_PX = headAll.filter((p) => !isRightEar(p));
 export const EAR_R_PX = headAll.filter(isRightEar);
 export const BODY_PX = parseSprite(BODY_ROWS, PALETTE);
 export const TAIL_PX = parseSprite(TAIL_ROWS, PALETTE);
-export const MINI_PX = parseSprite(MINI_ROWS, PALETTE);
+
+/** Vektor utuh untuk adegan cerita: ekor, badan, kepala, dan mata semangat, warnanya sudah jadi. */
+export const SCENE_PX: Px[] = [
+  ...TAIL_PX,
+  ...BODY_PX,
+  ...headAll.map((p) => ({ ...p, x: p.x + HEAD_AT.x, y: p.y + HEAD_AT.y })),
+  ...MOODS.semangat.open.map((p) => ({ x: p.x + HEAD_AT.x, y: p.y + HEAD_AT.y, c: PALETTE[p.c] ?? p.c })),
+];
 
 /** Huruf "z" 3x5 untuk adegan tidur. */
 export const Z_PX = parseSprite(['###', '..#', '.#.', '#..', '###'], { '#': '#b69cff' });

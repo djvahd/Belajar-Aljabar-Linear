@@ -1,53 +1,84 @@
 import { parseSprite } from '../lib/pixel';
+import { shade } from '../lib/scene';
 import type { Accessory, Look } from '../lib/story';
 
-/** Bentuk dasar warga 12x15. Baris 0-1 kosong untuk topi. */
-const BASE = [
-  '............',
-  '............',
-  '....hhhh....',
-  '...hhhhhh...',
-  '...hssssh...',
-  '...skssks...',
-  '...ssssss...',
-  '....ssss....',
-  '...cccccc...',
-  '..sccccccs..',
-  '..sccccccs..',
-  '...cccccc...',
-  '...pppppp...',
-  '...pp..pp...',
-  '...ff..ff...',
-];
-export const NPC_W = 12;
-const HEAD_ROWS = 8;
+const mirror = (half: string) => half + [...half].reverse().join('');
 
-/** Lapisan ciri khas: [baris, pola]. '.' berarti biarkan piksel di bawahnya. */
+/**
+ * Bentuk dasar warga 18x26, ditulis setengah lalu dicerminkan. Baris 0-2 kosong untuk topi.
+ * o garis tepi, h rambut, s kulit, e mata, b pipi, m mulut, c baju, p celana, f sepatu.
+ */
+const BASE_HALF = [
+  '.........',
+  '.........',
+  '.........',
+  '......ooo',
+  '....oohhh',
+  '...ohhhhh',
+  '..ohhhhhh',
+  '..ohhssss',
+  '..ohsssss',
+  '..osssess',
+  '..osssess',
+  '..obsssss',
+  '...ossssm',
+  '....ossss',
+  '.....ooss',
+  '...oocccc',
+  '..occcccc',
+  '..ococccc',
+  '..ococccc',
+  '..osocccc',
+  '...oocccc',
+  '....opppp',
+  '....opppp',
+  '....oppo.',
+  '....offo.',
+  '....oooo.',
+];
+export const NPC_W = 18;
+export const NPC_H = BASE_HALF.length;
+const HEAD_ROWS = 14;
+
+/** Lapisan ciri khas (setengah, dicerminkan): [baris, pola]. '.' berarti biarkan piksel di bawahnya. */
 const OVERLAYS: Record<Accessory, Array<[number, string]>> = {
-  kerudung: [[1, '....hhhh....'], [2, '...hhhhhh...'], [5, '...h....h...'], [6, '...h....h...'], [7, '...hssssh...'], [8, '..hhhhhhhh..']],
-  peci: [[1, '....KKKK....'], [2, '...KKKKKK...']],
-  celemek: [[3, '...hhhhhhh..'], [4, '...hssssh.h.'], [9, '...a....a...'], [10, '...aaaaaa...'], [11, '...aaaaaa...']],
-  caping: [[0, '.....tt.....'], [1, '...tttttt...'], [2, '.ttttttttTt.']],
-  'topi-kapten': [[0, '....WWWW....'], [1, '...WWyWWW...'], [2, '...KKKKKKK..'], [6, '...hssssh...'], [7, '....hhhh....']],
-  sanggul: [[0, '.....hh.....'], [1, '....hhhh....'], [5, '...GkGGkG...']],
-  'rambut-panjang': [[2, '....hhhhy...'], [5, '..hskssksh..'], [6, '..hssssssh..'], [7, '..h......h..'], [8, '..h......h..']],
+  kerudung: [[7, '..ohhssss'], [8, '..ohhssss'], [9, '..ohssess'], [10, '..ohssess'], [11, '..ohbssss'], [12, '..ohhsssm'], [13, '..ohhhhss'], [14, '..ohhhhhh'], [15, '..ohhhhhh'], [16, '..ochhhhh']],
+  peci: [[2, '....ooooo'], [3, '....oKKKK'], [4, '...oKKKKK'], [5, '...oKKKKK']],
+  celemek: [[15, '......a..'], [16, '......aaa'], [17, '......aaa'], [18, '.....aaaa'], [19, '.....aaaa'], [20, '.....aaaa']],
+  caping: [[0, '........o'], [1, '.......ot'], [2, '......ott'], [3, '....oottt'], [4, '..oottttt'], [5, 'otttttttt'], [6, '.oTTTTTTT']],
+  'topi-kapten': [[2, '....ooooo'], [3, '...oWWWWW'], [4, '...oWWWWy'], [5, '..oKKKKKK']],
+  sanggul: [[0, '.......oo'], [1, '......ohh'], [2, '.....ohhh'], [3, '.....ohhh'], [9, '..ossGeGG'], [10, '..ossGeGG']],
+  'rambut-panjang': [[8, '.ohhsssss'], [9, '.ohhssess'], [10, '.ohhssess'], [11, '.ohhbssss'], [12, '.ohho....'], [13, '.ohhho...'], [14, '.ohhhho..'], [15, '.ohhh....'], [16, '..ohh....']],
 };
 
+/** Lapisan yang tidak simetris (selebar penuh): kuncir, jepit rambut. */
+const ASYM: Partial<Record<Accessory, Array<[number, string]>>> = {
+  celemek: [[4, '..............oo..'], [5, '..............ohho'], [6, '...............oho'], [7, '...............oho'], [8, '...............oo.']],
+  'rambut-panjang': [[5, '............y.....']],
+};
+
+const stamp = (row: string, pattern: string) => [...row].map((ch, i) => (pattern[i] && pattern[i] !== '.' ? pattern[i] : ch)).join('');
+
+/** Bayangan di sisi kiri tiap bagian (cahaya dari kanan atas), seperti latar adegan. */
+const SHADED: Record<string, string> = { h: 'H', s: 'S', c: 'C', p: 'P', a: 'A', t: 'T', W: 'G' };
+
 function rowsFor(accessory: Accessory): string[] {
-  const rows = [...BASE];
-  for (const [r, pattern] of OVERLAYS[accessory]) {
-    rows[r] = [...rows[r]].map((ch, i) => (pattern[i] && pattern[i] !== '.' ? pattern[i] : ch)).join('');
-  }
+  let rows = BASE_HALF.map(mirror);
+  for (const [r, half] of OVERLAYS[accessory]) rows[r] = stamp(rows[r], mirror(half));
+  for (const [r, full] of ASYM[accessory] ?? []) rows[r] = stamp(rows[r], full);
+  rows = rows.map((row) =>
+    [...row].map((ch, x) => (SHADED[ch] && (row[x - 1] === 'o' || row[x - 1] === undefined || row[x - 1] === '.') ? SHADED[ch] : ch)).join(''),
+  );
   return rows;
 }
-
-export const NPC_H = BASE.length;
 
 /** Piksel warga berwarna jadi, untuk digambar di dalam adegan atau sebagai potret. */
 export function npcPixels(look: Look, crop: 'full' | 'head' = 'full') {
   const palette = {
-    h: look.hair, s: look.skin, c: look.shirt, p: look.pants,
-    k: '#2b1a12', f: '#2b1a12', K: '#1d1d2b', W: '#f4f4f4', a: '#f4efe6', t: '#e0b84a', T: '#a8743c', G: '#d0d6e0', y: '#ffd54a',
+    h: look.hair, H: shade(look.hair, 0.78), s: look.skin, S: shade(look.skin, 0.86),
+    c: look.shirt, C: shade(look.shirt, 0.75), p: look.pants, P: shade(look.pants, 0.75),
+    o: '#2b1a12', e: '#1d1d2b', b: '#f2a08a', m: '#b5564a', f: '#3a2418',
+    K: '#1d1d2b', W: '#f4f4f4', G: '#c9ccd6', a: '#f4efe6', A: '#d9d2c4', t: '#e0b84a', T: '#a8743c', y: '#ffd54a',
   };
   const rows = rowsFor(look.accessory);
   return parseSprite(rows.slice(0, crop === 'head' ? HEAD_ROWS + 1 : rows.length), palette);
