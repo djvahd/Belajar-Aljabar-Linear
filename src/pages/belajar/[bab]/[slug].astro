@@ -4,43 +4,64 @@ import VektorFace from '../../../components/VektorFace';
 import Mascot from '../../../components/Mascot';
 import StoryScene from '../../../components/StoryScene';
 import PixelIcon from '../../../components/PixelIcon';
+import type { IntroStep } from '../../../components/Intro';
 import { curriculum, lessonHref, nextLessonAfter, prevLessonBefore } from '../../../lib/curriculum';
 import { lessonComponents } from '../../../components/lesson';
 
 interface LessonModule {
   Content: any;
-  frontmatter?: { goals?: string[] };
-  getHeadings?: () => { depth: number; text: string }[];
+  frontmatter?: { goals?: string[]; intro?: IntroStep[] };
 }
 
 export function getStaticPaths() {
   const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<string, LessonModule>;
+  const sources = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true, query: '?raw', import: 'default' }) as Record<
+    string,
+    string
+  >;
   return curriculum.flatMap((chapter, ci) =>
     chapter.lessons.flatMap((lesson) => {
-      const mod = modules[`/src/content/lessons/${chapter.id}/${lesson.slug}.mdx`];
+      const path = `/src/content/lessons/${chapter.id}/${lesson.slug}.mdx`;
+      const mod = modules[path];
       if (!mod) return []; // pelajaran yang belum ditulis tidak dibuatkan halaman
-      const sections = (mod.getHeadings?.() ?? []).filter((h) => h.depth === 2).map((h) => h.text);
+      const src = sources[path] ?? '';
+      const quizCount = (src.match(/<Step\s+ex=/g) ?? []).length;
+      const readCount = (src.match(/<Step\s*>/g) ?? []).length;
       return [
         {
           params: { bab: chapter.id, slug: lesson.slug },
-          props: { chapter, chapterNumber: ci + 1, lesson, Content: mod.Content, goals: mod.frontmatter?.goals ?? [], sections },
+          props: {
+            chapter,
+            chapterNumber: ci + 1,
+            lesson,
+            Content: mod.Content,
+            goals: mod.frontmatter?.goals ?? [],
+            intro: mod.frontmatter?.intro ?? [],
+            quizCount,
+            readCount,
+          },
         },
       ];
     }),
   );
 }
 
-const { chapter, chapterNumber, lesson, Content, goals, sections } = Astro.props;
+const { chapter, chapterNumber, lesson, Content, goals, intro, quizCount, readCount } = Astro.props;
 const next = nextLessonAfter(lesson.id);
 const prev = prevLessonBefore(lesson.id);
 const nextHref = next ? lessonHref(next.chapter, next.lesson) : '/peta/';
 const nextLabel = next ? `Level berikutnya: ${next.lesson.id} ${next.lesson.title}` : 'Kembali ke peta level';
-// Perkiraan kasar: sekitar satu setengah menit per langkah.
-const minutes = Math.max(3, Math.round(sections.length * 1.5));
+// Perkiraan kasar: satu menit per bagian bacaan, dua menit per soal.
+const minutes = Math.max(3, readCount + quizCount * 2);
+const modes = [
+  { id: 'pengantar', label: 'Pengantar', note: intro.length ? `${intro.length} potong` : 'cerita' },
+  { id: 'materi', label: 'Materi', note: `${readCount} bagian` },
+  { id: 'latihan', label: 'Latihan', note: `${quizCount} soal` },
+];
 ---
 
 <Layout title={`${lesson.id} ${lesson.title}`} wide>
-  <div class="lesson" data-lesson={lesson.id}>
+  <div class="lesson" data-lesson={lesson.id} data-has-intro={intro.length > 0 ? 'true' : undefined}>
     <div class="lesson-main">
       <header class="lesson-head">
         <nav class="crumbs" aria-label="Jejak">
@@ -52,15 +73,48 @@ const minutes = Math.max(3, Math.round(sections.length * 1.5));
         </nav>
         <h1>{lesson.title}</h1>
         <p class="lesson-meta">
-          <span>{sections.length} langkah</span>
+          <span>{readCount} bagian materi</span>
+          <span aria-hidden="true">·</span>
+          <span>{quizCount} soal</span>
           <span aria-hidden="true">·</span>
           <span>± {minutes} menit</span>
         </p>
       </header>
 
+      <nav class="mode-tabs" aria-label="Mode belajar" hidden>
+        {
+          modes.map((m, i) => (
+            <button type="button" data-mode={m.id} aria-pressed="false">
+              <span class="mode-no">{i + 1}</span>
+              <span class="mode-label">{m.label}</span>
+              <span class="mode-note">{m.note}</span>
+            </button>
+          ))
+        }
+      </nav>
+
+      <div id="locked" class="card lesson-panel" hidden>
+        <VektorFace client:load mood="bingung" size={96} />
+        <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
+        <a class="btn btn-primary" href="/peta/">Buka peta level</a>
+      </div>
+
+      <section data-pane="pengantar" aria-label="Pengantar">
+        <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} intro={intro.length ? intro : undefined} />
+        {
+          intro.length === 0 && (
+            <div class="mode-end">
+              <button type="button" class="btn btn-primary" data-mode-go="materi">
+                Lanjut ke materi
+              </button>
+            </div>
+          )
+        }
+      </section>
+
       {
         goals.length > 0 && (
-          <section class="goals" aria-label="Tujuan">
+          <section class="goals" data-pane="materi" aria-label="Tujuan">
             <b class="goals-tag">Tujuan</b>
             <ul>
               {goals.map((g) => (
@@ -71,16 +125,12 @@ const minutes = Math.max(3, Math.round(sections.length * 1.5));
         )
       }
 
-      <StoryScene client:load chapterId={chapter.id} lessonId={lesson.id} />
-
-      <div id="locked" class="card lesson-panel" hidden>
-        <VektorFace client:load mood="bingung" size={96} />
-        <p>Level ini masih terkunci. Selesaikan level sebelumnya dulu ya.</p>
-        <a class="btn btn-primary" href="/peta/">Buka peta level</a>
-      </div>
-
       <div id="steps">
         <Content components={lessonComponents} />
+      </div>
+
+      <div class="mode-end" data-pane="materi">
+        <button type="button" class="btn btn-primary" data-mode-go="latihan">Mulai latihan →</button>
       </div>
 
       <div id="complete" class="card lesson-panel" hidden>
@@ -97,25 +147,13 @@ const minutes = Math.max(3, Math.round(sections.length * 1.5));
       </nav>
     </div>
 
-    {
-      sections.length > 0 && (
-        <aside class="toc" aria-label="Daftar isi">
-          <b class="toc-tag">Daftar isi</b>
-          <div class="toc-bar" aria-hidden="true">
-            <span id="toc-fill" />
-          </div>
-          <ol>
-            {sections.map((s, i) => (
-              <li data-toc={i} data-state={i === 0 ? 'current' : 'locked'}>
-                <button type="button" data-goto={i}>
-                  {s}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      )
-    }
+    <aside class="toc" aria-label="Daftar isi" hidden>
+      <b class="toc-tag" id="toc-title">Daftar isi</b>
+      <div class="toc-bar" aria-hidden="true">
+        <span id="toc-fill"></span>
+      </div>
+      <ol id="toc-list"></ol>
+    </aside>
   </div>
 
   <script>

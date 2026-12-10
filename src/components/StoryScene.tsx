@@ -14,6 +14,8 @@ import {
 } from '../lib/scene';
 import { WORLDS, linesFor, worldOf } from '../lib/story';
 import Dialog from './Dialog';
+import Intro, { boardAt, type IntroStep } from './Intro';
+import { Tex } from './Rich';
 import NpcSprite, { NPC_H, NPC_W, npcPixels } from './NpcSprite';
 
 const TITLE_WALL = '#7a5a8a';
@@ -184,8 +186,18 @@ function PixelStage({
  * Adegan cerita satu dunia. Tanpa lessonId: warga memperkenalkan diri.
  * Dengan lessonId: percakapan permintaan, lalu terima kasih setelah level selesai.
  */
-export default function StoryScene({ chapterId, lessonId }: { chapterId: string; lessonId?: string }) {
+export default function StoryScene({
+  chapterId,
+  lessonId,
+  intro,
+}: {
+  chapterId: string;
+  lessonId?: string;
+  /** Pengantar bertahap; bila ada, menggantikan percakapan biasa di bawah adegan. */
+  intro?: IntroStep[];
+}) {
   const state = useProgress();
+  const [k, setK] = useState(0);
   const world = worldOf(chapterId);
   const ids = curriculum.find((c) => c.id === chapterId)?.lessons.map((l) => l.id) ?? [];
   const done = ids.map((id) => state.lessons[id] === true);
@@ -208,6 +220,7 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
     { px: npcPixels(world.look), x: nx, y: nTop, w: NPC_W, h: NPC_H, label: world.npc, who: 'npc' },
   ];
   const lines = linesFor(world, lessonId, ids, state.lessons);
+  const board = intro ? boardAt(intro, k) : undefined;
 
   return (
     <section className="story" aria-label={`Cerita: ${world.place}, bersama ${world.npc}`}>
@@ -218,8 +231,19 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
         mode="fit"
         className="story-scene"
         label={`${world.place}: Vektor dan ${world.npc}`}
-        footer={<Dialog key={lines.map((l) => l.text).join('|')} lines={lines} npc={{ name: world.npc, look: world.look }} />}
+        footer={
+          intro && intro.length > 0 ? (
+            <Intro steps={intro} k={k} setK={setK} npc={{ name: world.npc, look: world.look }} />
+          ) : (
+            <Dialog key={lines.map((l) => l.text).join('|')} lines={lines} npc={{ name: world.npc, look: world.look }} />
+          )
+        }
       >
+        {board && (
+          <div className="story-board" key={board}>
+            <Tex tex={board} display />
+          </div>
+        )}
         <span className="story-place">{world.place}</span>
         <span className="story-lamps" aria-label={`Jendela menyala ${doneCount} dari ${ids.length}`}>
           {done.map((d, i) => (
