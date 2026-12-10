@@ -112,10 +112,10 @@ export default function RowOpExercise({ id, prompt, start, goal, augmented, hint
           <button type="button" className="btn btn-primary" onClick={apply} disabled={ex.solved}>
             Terapkan
           </button>
-          <button type="button" className="btn btn-small" onClick={undo} disabled={ex.solved || ops.length === 0}>
+          <button type="button" className="btn" onClick={undo} disabled={ex.solved || ops.length === 0}>
             Urungkan
           </button>
-          <button type="button" className="btn btn-small" onClick={reset} disabled={ex.solved || ops.length === 0}>
+          <button type="button" className="btn" onClick={reset} disabled={ex.solved || ops.length === 0}>
             Ulangi dari awal
           </button>
         </div>

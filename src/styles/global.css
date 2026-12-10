@@ -497,12 +497,17 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-block[data-type='swap'] { border-left-color: #c084fc; }
 .wb-block small { color: var(--muted); font-size: 0.72rem; line-height: 1.2; }
 .wb-actions { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 1rem; }
-.btn kbd { font: inherit; font-size: 0.72rem; line-height: 1.4; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 4px; opacity: 0.7; }
+.btn kbd { font: inherit; font-size: 0.75rem; line-height: 1.4; padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 4px; opacity: 0.7; }
 /* Petunjuk di kiri (biasa, secukupnya), aksi utama di ujung kanan (oranye, lebih lebar). Sama di latihan dan misi. */
 .hint-btn { padding-inline: 0.9rem; }
 .action-main, .wb-run { min-width: 11rem; }
+/* Di latihan semua tombol sama tinggi dan sama lebar minimum; tombol lanjut selalu di kanan, seperti Periksa. */
+.exercise-actions .btn, .step-nav .btn { min-width: 11rem; }
+.step-nav [data-next] { margin-left: auto; }
 .wb-actions:only-child { grid-column: 1 / -1; }
 .hint-btn .hint-left { font-size: 0.75rem; color: var(--muted); }
+/* Isi tombol seragam: label 1rem tebal, ikon 1em, badge dan keterangan kecil 0.75rem. */
+.btn .pxicon { width: 1em; height: 1em; flex: none; }
 .hint-btn[aria-pressed='true'] { border-color: var(--yellow); color: var(--yellow); }
 .action-main { margin-left: auto; }
 .wb-count { font-weight: 700; }
@@ -682,3 +687,13 @@ html:active-view-transition-type(pudar)::view-transition-new(root) { animation: 
 /* Scrollbar disembunyikan di seluruh situs; halaman tetap bisa digulir dengan roda, sentuh, dan keyboard. */
 html, body, * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
+
+/* Animasi masuk karakter di halaman misi, mulai saat layar loading terbuka: Vektor berjalan dari kiri, warga dari kanan lalu melompat kecil.
+   Gerak senang dan jalan saat misi berjalan tetap memakai animasinya sendiri. */
+@keyframes mis-masuk-kiri { 0% { translate: -70px 0; opacity: 0; } 10% { opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes mis-masuk-kanan { 0% { translate: 50px 0; opacity: 0; } 10% { opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
+.w-ready .wb-world .actor[data-who='vektor'] { animation: mis-masuk-kiri 1.6s steps(18) 0.15s both; }
+.w-ready .wb-world .actor[data-who='npc'] { animation: mis-masuk-kanan 1.2s steps(14) 0.5s both; }
+.w-ready .wb-world .actor[data-who='vektor']:not([data-happy]):not(.walking) .actor-body { animation: step-r 0.32s steps(1) 0.15s 5, arrive-hop 0.5s steps(4) 1.75s 1, npc-idle 1.6s steps(1) 2.25s infinite; }
+.w-ready .wb-world .actor[data-who='npc']:not([data-happy]):not(.walking) .actor-body { animation: step-l 0.32s steps(1) 0.5s 4, arrive-hop 0.5s steps(4) 1.7s 1, npc-idle 1.9s steps(1) 2.2s infinite; }
+@media (prefers-reduced-motion: reduce) { .w-ready .wb-world .actor, .w-ready .wb-world .actor .actor-body { animation: none; } }
