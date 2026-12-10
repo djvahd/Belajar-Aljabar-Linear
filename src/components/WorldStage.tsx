@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { curriculum } from '../lib/curriculum';
 import { CANVAS, SCENE_PX } from '../lib/mascotSprite';
 import type { Px } from '../lib/pixel';
-import { progress, useProgress } from '../lib/progressClient';
+import { useProgress } from '../lib/progressClient';
 import {
   GROUND,
   SCALE,
@@ -12,10 +12,7 @@ import {
   paintWorld,
   scenePalette,
 } from '../lib/scene';
-import { WORLDS, linesFor, worldOf } from '../lib/story';
-import Dialog from './Dialog';
-import Journey, { boardAt, firstQuiz, type JourneyPage } from './Journey';
-import { Tex } from './Rich';
+import { WORLDS, worldOf } from '../lib/story';
 import NpcSprite, { NPC_H, NPC_W, npcPixels } from './NpcSprite';
 
 const TITLE_WALL = '#7a5a8a';
@@ -183,27 +180,21 @@ function PixelStage({
 }
 
 /**
- * Adegan cerita satu dunia. Tanpa lessonId: warga memperkenalkan diri.
- * Dengan lessonId: percakapan permintaan, lalu terima kasih setelah level selesai.
+ * Dunia satu bab untuk panel kanan Latihan: adegan piksel, Vektor dan warga, papan di dalam adegan (children).
+ * vektorAt 0..1 menggeser Vektor mendekati warga; Vektor berjalan setiap posisinya berubah.
  */
-export default function StoryScene({
+export default function WorldStage({
   chapterId,
-  lessonId,
-  journey,
-  nextHref = '/peta/',
-  nextLabel = 'Kembali ke peta level',
+  vektorAt = 0,
+  happy = false,
+  children,
 }: {
   chapterId: string;
-  lessonId?: string;
-  /** Perjalanan berhalaman (pengantar lalu latihan cerita); bila ada, menggantikan percakapan biasa. */
-  journey?: JourneyPage[];
-  nextHref?: string;
-  nextLabel?: string;
+  vektorAt?: number;
+  happy?: boolean;
+  children?: ReactNode;
 }) {
   const state = useProgress();
-  const [k, setK] = useState(0);
-  const [award, setAward] = useState<string | null>(null);
-  const top = useRef<HTMLElement>(null);
   const world = worldOf(chapterId);
   const ids = curriculum.find((c) => c.id === chapterId)?.lessons.map((l) => l.id) ?? [];
   const done = ids.map((id) => state.lessons[id] === true);
@@ -212,138 +203,45 @@ export default function StoryScene({
   const key = done.join();
   const rows = useMemo(() => (world ? paintWorld(world.scene, done, allDone) : []), [world, key]);
   const palette = useMemo(() => scenePalette(world?.look.wall ?? TITLE_WALL), [world]);
-
-  const pages = journey && journey.length > 0 ? journey : null;
-  const n = pages?.length ?? 0;
-  const quizAt = pages ? firstQuiz(pages) : 0;
-  const finished = pages !== null && award !== null;
-  const inPractice = pages !== null && (finished || k >= quizAt);
-  // Perjalanan: warga menunggu di depan warung saat pengantar, lalu pindah ke dekat menara saat latihan cerita.
-  // Vektor berjalan maju tiap halaman dan berhenti tepat sebelum warga.
-  const npcCenter = inPractice ? 100 : 64.5;
+  const npcCenter = 64.5;
   const vMax = npcCenter - NPC_W / SCALE / 2 - CANVAS.w / SCALE - 2;
-  const page = pages ? pages[Math.min(k, n - 1)] : null;
-  const frac = pages ? (finished ? 1 : page?.at ?? (n > 1 ? k / (n - 1) : 0)) : 0;
-  const vCoarse = pages
-    ? Math.min(vMax, 6 + frac * 66)
-    : 14 + (ids.length ? doneCount / ids.length : 0) * 30;
-  const vx = Math.round(vCoarse * SCALE);
-  const nx = Math.round(npcCenter * SCALE - NPC_W / 2);
+  const vx = Math.round((6 + Math.min(1, Math.max(0, vektorAt)) * (vMax - 6)) * SCALE);
   const walking = useWalking(vx);
-  const npcWalking = useWalking(nx);
-
-  useEffect(() => {
-    if (!pages) return;
-    const el = top.current;
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
-  }, [k, award]);
-
   if (!world) return null;
 
   const ground = GROUND * SCALE;
-  const thisDone = lessonId ? state.lessons[lessonId] === true : false;
-  const vTop = ground - CANVAS.h;
-  const nTop = ground - NPC_H;
   const actors: Actor[] = [
-    { px: SCENE_PX, x: vx, y: vTop, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy: thisDone, walking },
-    { px: npcPixels(world.look), x: nx, y: nTop, w: NPC_W, h: NPC_H, label: world.npc, who: 'npc', walking: npcWalking },
+    { px: SCENE_PX, x: vx, y: ground - CANVAS.h, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy, walking },
+    {
+      px: npcPixels(world.look),
+      x: Math.round(npcCenter * SCALE - NPC_W / 2),
+      y: ground - NPC_H,
+      w: NPC_W,
+      h: NPC_H,
+      label: world.npc,
+      who: 'npc',
+      happy,
+    },
   ];
-  const lines = linesFor(world, lessonId, ids, state.lessons);
-  const board = pages && !finished ? boardAt(pages, k) : undefined;
-  const npc = { name: world.npc, look: world.look };
-  const solved = (p: JourneyPage) => !p.quiz || Boolean(state.steps[p.quiz.id]);
-
-  const next = () => {
-    if (!pages || !page) return;
-    if (k < n - 1) return setK(k + 1);
-    const res = lessonId ? progress.completeLesson(lessonId) : { xp: 0, newBadges: [] };
-    setAward(res.xp > 0 ? `Bab selesai! Bonus +${res.xp} XP dan lencana baru.` : 'Perjalanan level ini selesai.');
-  };
-
-  let footer: ReactNode;
-  if (!pages || !page) {
-    footer = <Dialog key={lines.map((l) => l.text).join('|')} lines={lines} npc={npc} />;
-  } else if (finished) {
-    footer = (
-      <div className="journey">
-        <Dialog key={lines.map((l) => l.text).join('|')} lines={lines} npc={npc} />
-        <div className="journey-side">
-          <p className="journey-detail journey-award">
-            <b>Level selesai!</b> {award}
-          </p>
-          <div className="journey-nav">
-            <button type="button" className="btn" onClick={() => goToMode('materi')}>
-              Baca materi
-            </button>
-            <a className="btn btn-primary" href={nextHref}>
-              {nextLabel}
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  } else {
-    footer = (
-      <Journey
-        page={page}
-        npc={npc}
-        canNext={solved(page)}
-        isLast={k === n - 1}
-        canBack={k > 0}
-        onNext={next}
-        onBack={() => setK(k - 1)}
-      />
-    );
-  }
 
   return (
-    <section ref={top} className={`story${pages ? ' story-journey' : ''}`} aria-label={`Cerita: ${world.place}, bersama ${world.npc}`}>
-      {pages && (
-        <div className="trail-bar">
-          <a className="trail-close" href="/peta/" aria-label="Keluar ke peta level">
-            ✕
-          </a>
-          <div className="trail-segs" aria-hidden="true">
-            {pages.map((p, i) => (
-              <i key={i} data-part={i < quizAt ? 'intro' : 'quiz'} data-on={finished || i <= k} />
-            ))}
-          </div>
-          <span className="trail-count">
-            {finished ? 'Selesai' : `${inPractice ? 'Latihan cerita' : 'Pengantar'} · ${k + 1} dari ${n}`}
-          </span>
-          <button type="button" className="trail-link" onClick={() => goToMode('materi')}>
-            Baca materi
-          </button>
-        </div>
-      )}
-      <PixelStage
-        rows={rows}
-        palette={palette}
-        actors={actors}
-        mode="fit"
-        className="story-scene"
-        label={`${world.place}: Vektor dan ${world.npc}`}
-        footer={footer}
-      >
-        {board && (
-          <div className="story-board" key={board}>
-            <Tex tex={board} display />
-          </div>
-        )}
-        <span className="story-place">{world.place}</span>
-        <span className="story-lamps" aria-label={`Jendela menyala ${doneCount} dari ${ids.length}`}>
-          {done.map((d, i) => (
-            <i key={i} data-on={d} />
-          ))}
-        </span>
-      </PixelStage>
-    </section>
+    <PixelStage
+      rows={rows}
+      palette={palette}
+      actors={actors}
+      mode="fit"
+      className="story-scene world-stage"
+      label={`${world.place}: Vektor dan ${world.npc}`}
+    >
+      {children}
+      <span className="story-place">{world.place}</span>
+      <span className="story-lamps" aria-label={`Jendela menyala ${doneCount} dari ${ids.length}`}>
+        {done.map((d, i) => (
+          <i key={i} data-on={d} />
+        ))}
+      </span>
+    </PixelStage>
   );
-}
-
-/** Mengabari halaman pelajaran untuk pindah mode (dipakai lessonShell). */
-function goToMode(mode: 'materi' | 'latihan'): void {
-  window.dispatchEvent(new CustomEvent('lesson:mode', { detail: mode }));
 }
 
 /** Beranda: layar awal penuh berisi Kampung Matriks dengan Menara Grid, judul, dan tombol mulai. */

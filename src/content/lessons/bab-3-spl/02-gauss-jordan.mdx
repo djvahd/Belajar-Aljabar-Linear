@@ -4,63 +4,39 @@ goals:
   - Menulis SPL sebagai matriks yang diperbanyak dan mengolahnya dengan OBE.
   - Membedakan kapan berhenti di eselon baris (Gauss) dan kapan lanjut ke eselon tereduksi (Gauss-Jordan).
   - Membaca solusi langsung dari matriks eselon baris tereduksi.
-journey:
-  - say: 'Pesanan hari ini datang sebagai tiga persamaan, campur aduk semua.'
-    concept: 'SPL bisa ditulis sebagai satu matriks'
-    detail: 'Ambil koefisien tiap variabel dan angka di ruas kanan. Hasilnya matriks yang diperbanyak $[A \mid b]$: satu baris untuk satu persamaan.'
-    board: '\left[\begin{array}{rrr|r}1&1&2&9\\2&4&-3&1\\3&6&-5&0\end{array}\right]'
-  - say: 'Aku coret satu bumbu dari tiap baris pakai OBE.'
-    concept: 'OBE mengosongkan kolom di bawah 1 utama'
-    detail: 'Baris 2 dikurangi 2 kali baris 1, baris 3 dikurangi 3 kali baris 1. Kolom pertama di bawah angka 1 jadi nol semua.'
-    board: '\left[\begin{array}{rrr|r}1&1&2&9\\0&2&-7&-17\\0&3&-11&-27\end{array}\right]'
-  - say: 'Kalau sudah berbentuk tangga, aku boleh berhenti di sini.'
-    concept: 'Gauss: berhenti di eselon baris'
-    detail: 'Dari baris paling bawah langsung ketemu $z = 3$. Masukkan ke baris di atasnya untuk $y$, lalu $x$. Cara naik satu per satu ini disebut substitusi mundur.'
-    board: '\left[\begin{array}{rrr|r}1&1&2&9\\0&1&-\frac{7}{2}&-\frac{17}{2}\\0&0&1&3\end{array}\right]'
-  - say: 'Atau aku teruskan sampai rapi sekali.'
-    concept: 'Gauss-Jordan: lanjut sampai eselon tereduksi'
-    detail: 'Kosongkan juga angka di atas tiap 1 utama. Solusinya terbaca langsung di kolom kanan: $x = 1$, $y = 2$, $z = 3$.'
-    board: '\left[\begin{array}{rrr|r}1&0&0&1\\0&1&0&2\\0&0&1&3\end{array}\right]'
-  - who: vektor
-    say: 'Dua jalan, hasilnya sama. Bedanya cuma di mana kita berhenti. Mbak, ada pesanan lagi?'
-    concept: 'Sekarang giliranmu membantu'
-    detail: 'Pesanan baru: $x + y = 5$ dan $2x + 3y = 12$.'
-    board: '\left[\begin{array}{rr|r}1&1&5\\2&3&12\end{array}\right]'
-  - say: 'Angka 2 di kiri bawah itu mengganggu. Coret dulu, yuk.'
-    quiz:
-      type: choice
-      id: 3.2-c1
-      prompt: 'Langkah OBE mana yang mengosongkan angka 2 di kiri bawah?'
-      options: ['Baris 2 dikurangi 2 kali baris 1', 'Baris 1 dikurangi baris 2', 'Tukar baris 1 dan baris 2', 'Kalikan baris 2 dengan 2']
-      correct: 0
-  - say: 'Pas! Sekarang bentuknya sudah seperti tangga.'
-    note: 'Baris 2 menjadi $[\,0 \;\; 1 \mid 2\,]$. Matriks sudah berbentuk eselon baris: 1 utama tiap baris ada di kanan 1 utama baris di atasnya.'
-    board: '\left[\begin{array}{rr|r}1&1&5\\0&1&2\end{array}\right]'
-  - say: 'Pakai cara Gauss: baris bawah sudah bilang $y = 2$.'
-    quiz:
-      type: number
-      id: 3.2-c2
-      prompt: 'Baris atas berbunyi $x + y = 5$, dan $y = 2$. Berapa $x$?'
-      answer: 3
-      hint: 'Ganti y dengan 2, lalu pindahkan ke ruas kanan.'
-  - who: vektor
-    say: 'Kalau mau Gauss-Jordan, kita kosongkan juga angka di atas 1 utama.'
-    note: 'Baris 1 dikurangi baris 2 menghasilkan $[\,1 \;\; 0 \mid 3\,]$. Sekarang solusinya terbaca langsung: $x = 3$, $y = 2$.'
-    board: '\left[\begin{array}{rr|r}1&0&3\\0&1&2\end{array}\right]'
-  - say: 'Pesanan terakhir hari ini, tiga bumbu. Rapikan sampai tuntas ya!'
-    board: '\left[\begin{array}{rrr|r}1&2&1&8\\0&1&1&5\\0&0&1&3\end{array}\right]'
-    quiz:
-      type: rowop
-      id: 3.2-c3
-      prompt: 'Ubah matriks pesanan ini ke eselon baris tereduksi.'
-      start: [[1, 2, 1, 8], [0, 1, 1, 5], [0, 0, 1, 3]]
-      goal: rref
-      augmented: true
-      hint: 'Mulai dari bawah: kosongkan angka di atas 1 utama baris 3, lalu di atas 1 utama baris 2.'
-  - who: vektor
-    say: 'Semua pesanan beres! Jendela warung Mbak Racik makin terang.'
-    concept: 'Gauss berhenti di tangga, Gauss-Jordan sampai rapi'
-    detail: 'Mau lebih dalam? Buka Materi untuk contoh lengkap, lalu coba latihan materinya.'
+missions:
+  - id: 3.2-m1
+    title: 'Pesanan dua bumbu'
+    story: 'Mbak Racik dapat pesanan: $x + y = 5$ dan $2x + 3y = 12$. Angka 2 di kiri bawah bikin pusing. Rapikan pesanannya jadi bentuk tangga.'
+    start: [[1, 1, 5], [2, 3, 12]]
+    goal: ref
+    target: 1
+    augmented: true
+    hint: 'Kosongkan angka 2 di bawah 1 utama: TAMBAH ke B2 sebanyak $-2$ kali B1.'
+  - id: 3.2-m2
+    title: 'Rapikan sampai tuntas'
+    story: 'Bentuk tangganya sudah jadi. Mbak Racik ingin jumlah tiap bumbu langsung terbaca, tanpa hitung mundur.'
+    start: [[1, 1, 5], [0, 1, 2]]
+    goal: rref
+    target: 1
+    augmented: true
+    hint: 'Kosongkan angka di atas 1 utama B2: TAMBAH ke B1 sebanyak $-1$ kali B2.'
+  - id: 3.2-m3
+    title: 'Catatan yang terbalik'
+    story: 'Kertas pesanan tertukar urutannya dan baris atas dimulai dengan nol. Susun ulang lalu rapikan sampai tuntas.'
+    start: [[0, 2, 4], [1, 1, 3]]
+    goal: rref
+    target: 3
+    augmented: true
+    hint: 'TUKAR B1 dan B2 dulu, lalu KALI B2 dengan $\tfrac12$, lalu kosongkan angka di atas 1 utama B2.'
+  - id: 3.2-m4
+    title: 'Pesanan tiga bumbu'
+    story: 'Pesanan besar: $x + y + 2z = 9$, $2x + 4y - 3z = 1$, $3x + 6y - 5z = 0$. Rapikan sampai tiap bumbu terbaca.'
+    start: [[1, 1, 2, 9], [2, 4, -3, 1], [3, 6, -5, 0]]
+    goal: rref
+    target: 8
+    augmented: true
+    hint: 'Kolom 1 dulu (B2 dan B3 dikurangi kelipatan B1), lalu jadikan 1 utama di B2 dan B3, baru kosongkan angka di atasnya dari bawah ke atas.'
 ---
 
 <Step>

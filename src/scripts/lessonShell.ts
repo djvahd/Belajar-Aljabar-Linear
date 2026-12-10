@@ -1,14 +1,13 @@
 import { progress } from '../lib/progressClient';
 
-type Mode = 'perjalanan' | 'materi' | 'latihan';
-const MODES: Mode[] = ['perjalanan', 'materi', 'latihan'];
+type Mode = 'materi' | 'latihan';
+const MODES: Mode[] = ['materi', 'latihan'];
 
 /**
- * Mengatur satu pelajaran di browser dalam tiga mode, seperti Hyper Sheets:
- * - Perjalanan: pengantar lalu latihan cerita, berhalaman di dalam adegan (diatur komponen StoryScene).
- * - Materi: satu-satunya mode yang digulir; semua bagian bacaan, daftar isi mengikuti posisi gulir.
- * - Latihan materi: soal dari materi, satu per halaman; tombol Lanjut terkunci sampai jawabannya benar.
- * Perjalanan dan latihan tampil layar penuh tanpa menu situs, supaya terasa seperti game.
+ * Mengatur satu pelajaran di browser dalam dua mode, seperti Hyper Sheets:
+ * - Materi: satu-satunya mode yang digulir; bacaan dengan soal "coba langsung" di tengahnya, daftar isi mengikuti posisi gulir.
+ * - Latihan: workbench misi (komponen Workbench) bila pelajaran punya misi; bila tidak, soal satu per halaman.
+ * Latihan tampil layar penuh tanpa menu situs, supaya terasa seperti game.
  * Tanpa JavaScript semua bagian tetap tampil berurutan.
  */
 const root = document.querySelector<HTMLElement>('[data-lesson]');
@@ -26,11 +25,13 @@ function init(root: HTMLElement): void {
   const toc = root.querySelector<HTMLElement>('.toc')!;
   const tocList = root.querySelector<HTMLElement>('#toc-list')!;
   const tocFill = root.querySelector<HTMLElement>('#toc-fill')!;
-  const quizSegs = root.querySelector<HTMLElement>('#quiz-segs')!;
-  const quizCount = root.querySelector<HTMLElement>('#quiz-count')!;
+  const quizSegs = root.querySelector<HTMLElement>('#quiz-segs');
+  const quizCount = root.querySelector<HTMLElement>('#quiz-count');
+  const bench = root.dataset.bench === 'true';
   const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')];
   const all = [...stepsBox.querySelectorAll<HTMLElement>('[data-step]')];
-  const reading = all.filter((s) => !s.dataset.ex);
+  // Materi memuat semua bagian, termasuk soal coba langsung.
+  const reading = all;
   const quiz = all.filter((s) => s.dataset.ex);
   const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // ?buka di URL melewati penguncian bab (untuk penulis konten yang menguji pelajaran).
@@ -90,12 +91,13 @@ function init(root: HTMLElement): void {
   );
 
   // ---------- Bilah atas latihan ----------
-  quizSegs.replaceChildren(...quiz.map(() => document.createElement('i')));
+  quizSegs?.replaceChildren(...quiz.map(() => document.createElement('i')));
   function renderQuizBar(): void {
+    if (!quizSegs || !quizCount) return;
     [...quizSegs.children].forEach((seg, i) => {
       (seg as HTMLElement).dataset.on = String(finished || stepDone(quiz[i]) || i <= view);
     });
-    quizCount.textContent = finished ? 'Selesai' : `Latihan materi · ${view + 1} dari ${quiz.length}`;
+    quizCount.textContent = finished ? 'Selesai' : `Latihan · ${view + 1} dari ${quiz.length}`;
   }
 
   // ---------- Tampilan per mode ----------
@@ -108,10 +110,10 @@ function init(root: HTMLElement): void {
     }
     for (const p of panes) p.hidden = p.dataset.pane !== mode;
     toc.hidden = mode !== 'materi';
-    stepsBox.hidden = mode === 'perjalanan' || (mode === 'latihan' && finished);
+    stepsBox.hidden = mode === 'latihan' && (bench || finished);
     if (mode === 'materi') {
-      for (const el of all) el.hidden = Boolean(el.dataset.ex);
-    } else if (mode === 'latihan') {
+      for (const el of all) el.hidden = false;
+    } else if (!bench) {
       for (const el of all) el.hidden = el !== quiz[view];
       quiz.forEach((el, i) => {
         const next = el.querySelector<HTMLButtonElement>('[data-next]');
@@ -123,12 +125,12 @@ function init(root: HTMLElement): void {
       });
       renderQuizBar();
     }
-    completePanel.hidden = !(mode === 'latihan' && finished);
+    completePanel.hidden = !(mode === 'latihan' && !bench && finished);
     renderToc();
   }
 
   function setMode(m: Mode): void {
-    if (m === 'latihan' && quiz.length === 0) m = 'materi';
+    if (m === 'latihan' && !bench && quiz.length === 0) m = 'materi';
     mode = m;
     if (m === 'latihan') finished = false;
     readingAt = 0;
@@ -162,7 +164,7 @@ function init(root: HTMLElement): void {
   });
 
   stepsBox.addEventListener('click', (e) => {
-    if (mode !== 'latihan') return;
+    if (mode !== 'latihan' || bench) return;
     const target = e.target as HTMLElement;
     if (target.closest('[data-prev]')) {
       if (view > 0) showQuiz(view - 1);
@@ -176,7 +178,7 @@ function init(root: HTMLElement): void {
     }
     const award = progress.completeLesson(lessonId);
     awardLine.textContent =
-      award.xp > 0 ? `Bab selesai! Bonus +${award.xp} XP dan lencana baru. Cek di profil.` : 'Semua soal latihan materi sudah benar.';
+      award.xp > 0 ? `Bab selesai! Bonus +${award.xp} XP dan lencana baru. Cek di profil.` : 'Semua soal latihan sudah benar.';
     finished = true;
     render();
     window.scrollTo({ top: 0 });
@@ -184,7 +186,7 @@ function init(root: HTMLElement): void {
 
   progress.subscribe(render);
 
-  // Mode awal: dari ?mode=, lalu Perjalanan untuk level baru, Materi untuk level yang sudah selesai.
+  // Mode awal: dari ?mode=, selain itu Materi.
   const asked = params.get('mode') as Mode | null;
-  setMode(asked && MODES.includes(asked) ? asked : progress.isLessonDone(lessonId) ? 'materi' : 'perjalanan');
+  setMode(asked && MODES.includes(asked) ? asked : 'materi');
 }
