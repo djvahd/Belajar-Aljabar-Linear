@@ -547,11 +547,13 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .home-door em { font-style: normal; font-size: 0.82rem; color: var(--orange); font-weight: 700; margin-top: 0.3rem; }
 @media (max-width: 520px) { .home-doors { grid-template-columns: minmax(0, 1fr); } }
 
-/* Layar lebar: judul dan pintu di kanan supaya menara di tengah tetap terlihat. */
+/* Layar lebar: judul di kiri, pintu di kanan, supaya menara di tengah tetap terlihat. */
 @media (min-width: 821px) {
-  .title-copy { left: auto; right: clamp(1.2rem, 4vw, 4rem); top: clamp(6rem, 17vh, 10rem); transform: none; width: min(32rem, 33vw); text-align: right; justify-items: end; }
+  .title-copy { left: clamp(1.2rem, 4vw, 4rem); right: clamp(1.2rem, 4vw, 4rem); top: clamp(4rem, 12vh, 8rem); transform: none; width: auto; text-align: left; justify-items: start; grid-template-columns: min(30rem, 30vw) 1fr; align-items: start; }
+  .title-copy > :not(.home-doors) { grid-column: 1; }
+  .title-copy .home-doors { grid-column: 2; grid-row: 1 / span 4; align-self: end; justify-self: end; width: min(30rem, 34vw); }
   .title-copy h1 { font-size: clamp(2rem, 3.6vw, 3.2rem); }
-  .title-copy .hero-actions { justify-content: flex-end; }
+  .title-copy .hero-actions { justify-content: flex-start; }
   .home-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
 }
 /* Ponsel: pintu Petualangan sudah menunjukkan misi berikutnya, jadi kartu misi disembunyikan agar tidak menumpuk. */
