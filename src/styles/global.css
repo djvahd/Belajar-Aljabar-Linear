@@ -549,7 +549,7 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 
 /* Layar lebar: judul dan pintu di kanan supaya menara di tengah tetap terlihat. */
 @media (min-width: 821px) {
-  .title-copy { left: auto; right: clamp(1.2rem, 4vw, 4rem); top: clamp(7rem, 25vh, 16rem); transform: none; width: min(34rem, 38vw); text-align: right; justify-items: end; }
+  .title-copy { left: auto; right: clamp(1.2rem, 4vw, 4rem); top: clamp(6rem, 17vh, 10rem); transform: none; width: min(32rem, 33vw); text-align: right; justify-items: end; }
   .title-copy h1 { font-size: clamp(2rem, 3.6vw, 3.2rem); }
   .title-copy .hero-actions { justify-content: flex-end; }
   .home-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
