@@ -55,12 +55,14 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-hi);
 
 /* Header dan HUD */
 .site-header { position: sticky; top: 0; z-index: 10; background: rgba(10, 15, 28, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.55rem; flex-wrap: wrap; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding: 0.55rem clamp(1rem, 3vw, 2rem); flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.15rem; color: var(--orange); text-decoration: none; }
 .brand b { color: var(--blue); font-weight: 700; }
 .nav { display: flex; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .nav > a { font-weight: 700; text-decoration: none; color: var(--muted); }
 .nav > a:hover { color: var(--ink); }
+.nav > a[aria-current='page'] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--orange); }
+.nav { gap: 0.5rem 1.25rem; }
 .hud { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; position: relative; }
 .chip { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.65rem; font-weight: 700; font-size: 0.92rem; color: var(--ink); }
 .chip-level { background: var(--orange); border-color: var(--orange); color: #fff; }
@@ -290,4 +292,14 @@ a.level:hover { background: var(--panel-hi); }
   .story-place { font-size: 0.7rem; }
   .story-lamps i { width: 6px; height: 6px; }
   .dialog { padding: 0.7rem 0.8rem; }
+}
+
+/* Header ponsel: satu baris, logo di kiri, menu dan HUD di kanan. */
+@media (max-width: 480px) {
+  .header-inner { flex-wrap: nowrap; gap: 0.5rem; }
+  .nav { flex-wrap: nowrap; gap: 0.5rem; }
+  .nav > a { font-size: 0.95rem; white-space: nowrap; }
+  .hud { flex-wrap: nowrap; gap: 0.3rem; }
+  .hud .xpbar { display: none; }
+  .chip { padding: 0.05rem 0.5rem; font-size: 0.85rem; }
 }

@@ -10,6 +10,13 @@ interface Props {
 }
 const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.' } = Astro.props;
 const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
+const links = [
+  { href: '/', label: 'Beranda', hideSm: true },
+  { href: '/peta/', label: 'Peta Level', hideSm: false },
+  { href: '/profil/', label: 'Profil', hideSm: true },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
 <!doctype html>
@@ -27,11 +34,12 @@ const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Bela
   </head>
   <body>
     <header class="site-header">
-      <div class="container">
+      <div class="header-inner">
         <a class="brand" href="/"><VektorFace crop="head" size={32} title="" /> <span>Belajar Aljabar Linear</span></a>
         <nav class="nav" aria-label="Navigasi utama">
-          <a href="/peta/">Peta Level</a>
-          <a href="/profil/" class="hide-sm">Profil</a>
+          {links.map((l) => (
+            <a href={l.href} class={l.hideSm ? 'hide-sm' : undefined} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
+          ))}
           <StatusBar client:load />
         </nav>
       </div>
