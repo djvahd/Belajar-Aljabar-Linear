@@ -570,3 +570,47 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 @media (max-width: 820px) {
   .title-screen::before { background: linear-gradient(180deg, rgba(4, 6, 18, 0.7) 0%, rgba(4, 6, 18, 0) 55%); }
 }
+
+/* ===== Preloader dan animasi masuk beranda ===== */
+.preloader { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; align-content: center; gap: 1rem; background: #0b0f24; color: #d7ddf0; }
+.intro .preloader { display: grid; }
+.preloader p { margin: 0; font-family: var(--font-pixel); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
+.preloader .vface, .preloader svg { animation: pre-bob 0.6s steps(1) infinite; }
+.pre-bar { width: 12rem; height: 14px; padding: 3px; border: 3px solid #46506a; background: #121826; }
+.pre-bar i { display: block; height: 100%; width: 0; background: var(--orange); animation: pre-fill 1.6s steps(10) forwards; }
+.ready .pre-bar i { width: 100%; animation: none; }
+.ready .preloader { animation: pre-out 0.45s steps(5) forwards; }
+@keyframes pre-bob { 50% { transform: translateY(-4px); } }
+@keyframes pre-fill { to { width: 90%; } }
+@keyframes pre-out { to { opacity: 0; visibility: hidden; } }
+
+/* Komponen menunggu di posisi awal selama preloader tampil. */
+.intro:not(.ready) .site-header,
+.intro:not(.ready) .title-copy > *,
+.intro:not(.ready) .title-screen .quest,
+.intro:not(.ready) .title-screen .actor { opacity: 0; }
+.ready .site-header { animation: in-down 0.5s ease-out 0.35s both; }
+.ready .title-copy > .title-tag { animation: in-left 0.6s ease-out 0.5s both; }
+.ready .title-copy > h1 { animation: in-left 0.6s ease-out 0.62s both; }
+.ready .title-copy > .title-sub { animation: in-left 0.6s ease-out 0.74s both; }
+.ready .title-copy > .home-doors { animation: none; }
+.ready .home-door { animation: in-right 0.6s ease-out 0.9s both; }
+.ready .home-door + .home-door { animation-delay: 1.05s; }
+.ready .title-screen .quest { animation: in-up 0.6s ease-out 1.2s both; }
+/* Vektor masuk dari kiri dan warga dari kanan sambil berjalan, lalu kembali diam. */
+.ready .title-screen .actor[data-who='vektor'] { animation: walk-in-left 1.2s steps(12) 0.4s both; }
+.ready .title-screen .actor[data-who='npc'] { animation: walk-in-right 1.2s steps(12) 0.55s both; }
+.ready .title-screen .actor .actor-body { animation: walk-bob 0.2s steps(1) 0.4s 7, npc-idle 1.6s steps(1) 1.8s infinite; }
+@keyframes walk-in-left { from { translate: -170px 0; opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes walk-in-right { from { translate: 170px 0; opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes in-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes in-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes in-down { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) {
+  .ready .title-screen .quest { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ready .preloader { animation: none; display: none; }
+  .ready .site-header, .ready .title-copy > *, .ready .home-door, .ready .title-screen .quest, .ready .title-screen .actor, .ready .title-screen .actor .actor-body { animation: none; opacity: 1; }
+}

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import HomeDoors from '../components/HomeDoors';
+import VektorFace from '../components/VektorFace';
 import { TitleScreen } from '../components/WorldStage';
 import { playableIds } from '../lib/lessonIndex';
 
@@ -8,6 +9,27 @@ const playable = playableIds();
 ---
 
 <Layout title="Belajar Aljabar Linear" bare>
+  <!-- Preloader: menutup layar sampai halaman siap, lalu semua komponen beranda masuk bergantian. -->
+  <script is:inline>
+    (function () {
+      var html = document.documentElement;
+      html.classList.add('intro');
+      var start = Date.now();
+      var go = function () {
+        if (html.classList.contains('ready')) return;
+        setTimeout(function () { html.classList.add('ready'); }, Math.max(0, 900 - (Date.now() - start)));
+      };
+      if (document.readyState === 'complete') go();
+      else window.addEventListener('load', go);
+      setTimeout(go, 4000);
+    })();
+  </script>
+  <noscript><style>.preloader { display: none; }</style></noscript>
+  <div class="preloader" aria-hidden="true">
+    <VektorFace crop="head" size={96} title="" />
+    <div class="pre-bar"><i></i></div>
+    <p>Memuat Kampung Matriks…</p>
+  </div>
   <TitleScreen client:load>
     <p class="title-tag">Kampung Matriks</p>
     <h1>Belajar Aljabar Linear</h1>
