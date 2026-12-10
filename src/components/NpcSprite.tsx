@@ -69,7 +69,7 @@ const OVERLAYS: Record<Accessory, Array<[number, string]>> = {
 
 /** Lapisan yang tidak simetris (selebar penuh): jambul, jepit rambut. */
 const ASYM: Partial<Record<Accessory, Array<[number, string]>>> = {
-  // Mas Racik: rambut pendek berjambul di depan, tanpa kuncir.
+  // Mas Asep: rambut pendek berjambul di depan, tanpa kuncir.
   celemek: [[2, '.......oo.........'], [3, '......ohho........'], [4, '.......ohhoo......']],
   'rambut-panjang': [[5, '............y.....']],
 };
