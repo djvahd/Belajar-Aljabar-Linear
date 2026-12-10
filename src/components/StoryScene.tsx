@@ -6,7 +6,6 @@ import { useProgress } from '../lib/progressClient';
 import {
   GROUND,
   SCENE_H,
-  SCENE_PALETTE,
   SCENE_W,
   TITLE_GROUND,
   TITLE_H,
@@ -14,7 +13,7 @@ import {
   TITLE_W,
   paintTitle,
   paintWorld,
-  shade,
+  scenePalette,
   toRuns,
   withSky,
 } from '../lib/scene';
@@ -56,7 +55,7 @@ const MINI_W = MINI_ROWS[0].length;
 const MINI_H = MINI_ROWS.length;
 
 function Scene({ rows, wall, actors, slice = false }: { rows: string[]; wall: string; actors: Actor[]; slice?: boolean }) {
-  const runs = useMemo(() => toRuns(rows, { ...SCENE_PALETTE, w: wall, v: shade(wall) }), [rows, wall]);
+  const runs = useMemo(() => toRuns(rows, scenePalette(wall)), [rows, wall]);
   const w = rows[0].length;
   const h = rows.length;
   return (
