@@ -1,7 +1,7 @@
 import { findAmbient, paintAmbient } from '../lib/ambient';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { curriculum } from '../lib/curriculum';
-import { SMALL as FOX, SMALL_PX as FOX_PX } from '../lib/mascotSprite';
+import { CANVAS, SCENE_PX } from '../lib/mascotSprite';
 import type { Px } from '../lib/pixel';
 import { useProgress } from '../lib/progressClient';
 import {
@@ -217,14 +217,14 @@ export default function WorldStage({
   const rows = useMemo(() => (world ? paintWorld(world.scene, done, allDone) : []), [world, key]);
   const palette = useMemo(() => scenePalette(world?.look.wall ?? TITLE_WALL), [world]);
   const npcCenter = 64.5;
-  const vMax = npcCenter - NPC_W / SCALE / 2 - FOX.w / SCALE - 2;
+  const vMax = npcCenter - NPC_W / SCALE / 2 - CANVAS.w / SCALE - 2;
   const vx = Math.round((6 + Math.min(1, Math.max(0, vektorAt)) * (vMax - 6)) * SCALE);
   const walking = useWalking(vx);
   if (!world) return null;
 
   const ground = GROUND * SCALE;
   const actors: Actor[] = [
-    { px: FOX_PX, x: vx, y: ground - FOX.h, w: FOX.w, h: FOX.h, label: 'Vektor si rubah', who: 'vektor', happy, walking },
+    { px: SCENE_PX, x: vx, y: ground - CANVAS.h, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy, walking },
     {
       px: npcPixels(world.look),
       x: Math.round(npcCenter * SCALE - NPC_W / 2),
@@ -267,10 +267,10 @@ export function TitleScreen({ children }: { children?: ReactNode }) {
   const next = WORLDS[Math.min(lit, WORLDS.length - 1)];
   // Tokoh berdiri di rumput depan, di kiri dan kanan jalan, supaya tidak menabrak rumah.
   const foot = (TITLE_GROUND + 9) * SCALE;
-  const vx = TITLE_TOWER_X * SCALE - 34;
-  const vTop = foot - FOX.h;
+  const vx = TITLE_TOWER_X * SCALE - 42;
+  const vTop = foot - CANVAS.h;
   const nx = TITLE_TOWER_X * SCALE + 22;
-  const actors: Actor[] = [{ px: FOX_PX, x: vx, y: vTop, w: FOX.w, h: FOX.h, label: 'Vektor si rubah', who: 'vektor' }];
+  const actors: Actor[] = [{ px: SCENE_PX, x: vx, y: vTop, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor' }];
   if (lit < total) actors.push({ px: npcPixels(next.look), x: nx, y: foot - NPC_H, w: NPC_W, h: NPC_H, label: next.npc, who: 'npc' });
 
   return (
