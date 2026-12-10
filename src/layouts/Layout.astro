@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import StatusBar from '../components/StatusBar';
 import VektorFace from '../components/VektorFace';
+import PixelIcon from '../components/PixelIcon';
 import { faviconHref } from '../lib/favicon';
 
 interface Props {
@@ -18,11 +19,11 @@ interface Props {
 const { title, description = 'Belajar Aljabar Linear dengan latihan interaktif, visualisasi, dan XP.', bare = false, wide = false, immersive = false } = Astro.props;
 const fullTitle = title === 'Belajar Aljabar Linear' ? title : `${title} · Belajar Aljabar Linear`;
 const links = [
-  { href: '/', label: 'Beranda', hideSm: true },
-  { href: '/pustaka/', label: 'Pustaka', hideSm: false },
-  { href: '/petualangan/', label: 'Petualangan', hideSm: false },
-  { href: '/profil/', label: 'Profil', hideSm: true },
-];
+  { href: '/', label: 'Beranda', icon: 'home' },
+  { href: '/pustaka/', label: 'Pustaka', icon: 'book' },
+  { href: '/petualangan/', label: 'Petualangan', icon: 'flag' },
+  { href: '/profil/', label: 'Profil', icon: 'user' },
+] as const;
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path.startsWith(href) || (href === '/pustaka/' && path.startsWith('/belajar/'));
@@ -76,10 +77,10 @@ const isActive = (href: string) =>
         <a class="brand" href="/"><VektorFace crop="head" size={32} title="" /> <span>Belajar Aljabar Linear</span></a>
         <nav class="nav" aria-label="Navigasi utama">
           {links.map((l) => (
-            <a href={l.href} class={l.hideSm ? 'hide-sm' : undefined} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
+            <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}><PixelIcon name={l.icon} size={20} /><span>{l.label}</span></a>
           ))}
-          <StatusBar client:load />
         </nav>
+        <StatusBar client:load />
       </div>
     </header>
     <main class:list={bare ? 'bare-main' : ['container', 'page', { 'container-wide': wide }]}>
