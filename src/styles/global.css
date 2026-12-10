@@ -279,20 +279,20 @@ a.level:hover { background: var(--panel-hi); }
 .story-lamps i { width: 8px; height: 8px; background: #2a2850; box-shadow: inset 0 0 0 1px #3d3a6e; }
 .story-lamps i[data-on='true'] { background: var(--yellow); box-shadow: 0 0 6px rgba(255, 213, 74, 0.8); }
 
-/* Gelembung ucapan di dalam gambar, ekornya menunjuk tokoh yang bicara. */
-.say { position: absolute; z-index: 2; width: max-content; max-width: min(16rem, 56%); padding: 0.28rem 0.5rem 0.32rem; background: #fbf7ee; color: #1b2033; border: 2px solid #1b2033; border-radius: 7px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); font-size: clamp(0.7rem, 1.15vw, 0.82rem); line-height: 1.32; cursor: pointer; }
-.say[data-align='center'] { transform: translateX(-50%); }
-.say[data-align='right'] { transform: translateX(-100%); }
-.say::after { content: ''; position: absolute; bottom: -6px; width: 8px; height: 8px; background: #fbf7ee; border-right: 2px solid #1b2033; border-bottom: 2px solid #1b2033; transform: rotate(45deg); }
-.say[data-align='left']::after { left: 0.7rem; }
-.say[data-align='center']::after { left: calc(50% - 4px); }
-.say[data-align='right']::after { right: 0.7rem; }
-.say-name { display: block; font-family: var(--font-pixel); font-size: 0.78em; line-height: 1.2; color: #2f5fb8; letter-spacing: 0.03em; }
-.say[data-who='vektor'] .say-name { color: #c4501b; }
-.say p { margin: 0; display: inline; }
-.say-rest { visibility: hidden; }
-.say-next { display: inline-block; vertical-align: baseline; margin-left: 0.35rem; font: inherit; font-size: 0.72em; font-weight: 700; line-height: 1.3; color: #1b2033; background: #e9e2d2; border: 1px solid #c9bfa9; border-radius: 4px; padding: 0 0.3rem; cursor: pointer; }
-.say-next[disabled] { color: #1d7a45; cursor: default; }
+/* Panel dialog ala Hyper Sheets, menempel di bawah adegan: bingkai ganda persegi, potret, nama, teks. */
+.pixel-footer { max-width: 100%; }
+.story-scene .pixel-stage { border-radius: var(--radius) var(--radius) 0 0; }
+.dialog { position: relative; display: flex; gap: 0.9rem; align-items: center; background: #1e2738; border: 3px solid #46506a; box-shadow: inset 0 0 0 2px #121826; border-radius: 0 0 var(--radius) var(--radius); padding: 0.75rem 0.95rem; cursor: pointer; min-height: 5.2rem; }
+.dialog-portrait { flex: 0 0 auto; display: grid; place-items: center; width: 64px; height: 64px; background: #121826; border: 2px solid #2d3650; image-rendering: pixelated; }
+.dialog-portrait svg { image-rendering: pixelated; }
+.dialog-body { flex: 1; min-width: 0; }
+.dialog-name { display: block; color: #ffb35c; font-size: 0.95rem; }
+.dialog[data-who='vektor'] .dialog-name { color: var(--orange); }
+.dialog p { margin: 0.1rem 0 0; font-size: 1rem; line-height: 1.45; }
+.dialog-rest { visibility: hidden; }
+.dialog-next { align-self: flex-end; font: inherit; font-weight: 700; font-size: 0.85rem; color: var(--ink); background: #121826; border: 2px solid #2d3650; padding: 0.1rem 0.55rem; cursor: pointer; white-space: nowrap; }
+.dialog-next[disabled] { color: var(--good); cursor: default; }
+.dialog-count { color: var(--muted); font-weight: 400; }
 
 /* Layar awal: satu layar penuh berisi gambar, judul, dan tombol, seperti layar mulai game. */
 body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
@@ -303,15 +303,25 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .title-tag { margin: 0; font-family: var(--font-pixel); color: var(--yellow); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.9rem; }
 .title-sub { margin: 0; color: #d7ddf0; max-width: 32rem; }
 .title-copy .hero-actions { justify-content: center; margin-top: 0.4rem; text-shadow: none; }
-.title-lamps { top: auto; bottom: 0.8rem; right: 50%; transform: translateX(50%); }
+/* Kartu misi di layar awal: pengganti gelembung, seperti pelacak misi di game. */
+.quest { position: absolute; left: clamp(0.8rem, 3vw, 2rem); bottom: clamp(0.8rem, 3vh, 2rem); z-index: 2; display: grid; gap: 0.3rem; width: min(19rem, calc(100% - 1.6rem)); padding: 0.65rem 0.85rem 0.7rem; background: rgba(18, 24, 38, 0.92); border: 3px solid #46506a; box-shadow: inset 0 0 0 2px #121826; }
+.quest-tag { font-family: var(--font-pixel); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+.quest-title { font-size: 1.05rem; }
+.quest-lamps { display: flex; align-items: center; gap: 4px; }
+.quest-lamps i { width: 12px; height: 12px; background: #2a2850; box-shadow: inset 0 0 0 1px #3d3a6e; }
+.quest-lamps i[data-on='true'] { background: var(--yellow); box-shadow: 0 0 6px rgba(255, 213, 74, 0.8); }
+.quest-lamps em { margin-left: 0.4rem; font-style: normal; font-weight: 700; color: var(--muted); font-size: 0.85rem; }
+.quest-next { display: flex; align-items: center; gap: 0.45rem; color: #d7ddf0; font-size: 0.9rem; }
+.quest-next .npc { flex: 0 0 auto; background: #121826; border: 1px solid #2d3650; }
 
 .world-npc { display: flex; align-items: center; gap: 0.5rem; margin: 0.15rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .world-npc .npc { border-radius: 6px; background: var(--shade); padding: 2px; }
 @media (max-width: 480px) {
   .story-place { font-size: 0.7rem; }
   .story-lamps i { width: 6px; height: 6px; }
-  .say { max-width: 64%; font-size: 0.72rem; }
   .title-sub { font-size: 0.95rem; }
+  /* Di ponsel tokoh ada di bawah, jadi kartu misi pindah ke bawah judul, di atas menara. */
+  .quest { left: 50%; transform: translateX(-50%); bottom: auto; top: 19.5rem; }
 }
 
 /* Header ponsel: satu baris, logo di kiri, menu dan HUD di kanan. */

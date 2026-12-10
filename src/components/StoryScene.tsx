@@ -6,21 +6,16 @@ import { useProgress } from '../lib/progressClient';
 import {
   GROUND,
   SCALE,
-  SCENE_H,
-  SCENE_W,
   TITLE_GROUND,
   TITLE_TOWER_X,
   paintTitle,
   paintWorld,
   scenePalette,
-  withSky,
 } from '../lib/scene';
-import { PROLOGUE, WORLDS, linesFor, villageStatus, worldOf } from '../lib/story';
-import Bubble, { type Anchor } from './Bubble';
-import { NPC_H, NPC_W, npcPixels } from './NpcSprite';
+import { WORLDS, linesFor, worldOf } from '../lib/story';
+import Dialog from './Dialog';
+import NpcSprite, { NPC_H, NPC_W, npcPixels } from './NpcSprite';
 
-/** Langit tambahan di atas adegan level (petak kasar), tempat gelembung ucapan. */
-const EXTRA_SKY = 12;
 const TITLE_WALL = '#7a5a8a';
 
 interface Actor {
@@ -74,6 +69,7 @@ function PixelStage({
   label,
   className,
   children,
+  footer,
 }: {
   rows: string[];
   palette: Record<string, string>;
@@ -82,6 +78,8 @@ function PixelStage({
   label: string;
   className?: string;
   children?: ReactNode;
+  /** Ditempel tepat di bawah adegan, selebar adegan (panel dialog). */
+  footer?: ReactNode;
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const cvs = useRef<HTMLCanvasElement>(null);
@@ -165,18 +163,13 @@ function PixelStage({
         </svg>
         {children}
       </div>
+      {footer && (
+        <div className="pixel-footer" style={{ width: style.width }}>
+          {footer}
+        </div>
+      )}
     </div>
   );
-}
-
-const alignFor = (pct: number): Anchor['align'] => (pct < 35 ? 'left' : pct > 65 ? 'right' : 'center');
-
-/** Titik jangkar gelembung di atas kepala tokoh, dalam persen panggung. */
-function anchorPct(cx: number, headTop: number, w: number, h: number, force?: Anchor['align']): Anchor {
-  const pct = (cx / w) * 100;
-  const align = force ?? alignFor(pct);
-  const left = align === 'left' ? pct - 3 : align === 'right' ? pct + 3 : pct;
-  return { left: `${left}%`, bottom: `${((h - headTop + 3) / h) * 100}%`, align };
 }
 
 /**
@@ -191,15 +184,13 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
   const doneCount = done.filter(Boolean).length;
   const allDone = ids.length > 0 && doneCount === ids.length;
   const key = done.join();
-  const rows = useMemo(() => (world ? withSky(paintWorld(world.scene, done, allDone), EXTRA_SKY * SCALE) : []), [world, key]);
+  const rows = useMemo(() => (world ? paintWorld(world.scene, done, allDone) : []), [world, key]);
   const palette = useMemo(() => scenePalette(world?.look.wall ?? TITLE_WALL), [world]);
   const vx = Math.round((14 + (ids.length ? doneCount / ids.length : 0) * 30) * SCALE);
   const walking = useWalking(vx);
   if (!world) return null;
 
-  const W = SCENE_W * SCALE;
-  const H = (SCENE_H + EXTRA_SKY) * SCALE;
-  const ground = (GROUND + EXTRA_SKY) * SCALE;
+  const ground = GROUND * SCALE;
   const thisDone = lessonId ? state.lessons[lessonId] === true : false;
   const nx = Math.round(64.5 * SCALE - NPC_W / 2);
   const vTop = ground - CANVAS.h;
@@ -212,22 +203,21 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
 
   return (
     <section className="story" aria-label={`Cerita: ${world.place}, bersama ${world.npc}`}>
-      <PixelStage rows={rows} palette={palette} actors={actors} mode="fit" className="story-scene" label={`${world.place}: Vektor dan ${world.npc}`}>
+      <PixelStage
+        rows={rows}
+        palette={palette}
+        actors={actors}
+        mode="fit"
+        className="story-scene"
+        label={`${world.place}: Vektor dan ${world.npc}`}
+        footer={<Dialog key={lines.map((l) => l.text).join('|')} lines={lines} npc={{ name: world.npc, look: world.look }} />}
+      >
         <span className="story-place">{world.place}</span>
         <span className="story-lamps" aria-label={`Jendela menyala ${doneCount} dari ${ids.length}`}>
           {done.map((d, i) => (
             <i key={i} data-on={d} />
           ))}
         </span>
-        <Bubble
-          key={lines.map((l) => l.text).join('|')}
-          lines={lines}
-          npcName={world.npc}
-          anchors={{
-            vektor: anchorPct(vx + CANVAS.w / 2, vTop, W, H),
-            npc: anchorPct(nx + NPC_W / 2, nTop, W, H),
-          }}
-        />
       </PixelStage>
     </section>
   );
@@ -241,8 +231,6 @@ export function TitleScreen({ children }: { children?: ReactNode }) {
   const rows = useMemo(() => paintTitle(lit, total), [lit, total]);
   const palette = useMemo(() => scenePalette(TITLE_WALL), []);
   const next = WORLDS[Math.min(lit, WORLDS.length - 1)];
-  const W = rows[0].length;
-  const H = rows.length;
   // Tokoh berdiri di rumput depan, di kiri dan kanan jalan, supaya tidak menabrak rumah.
   const foot = (TITLE_GROUND + 9) * SCALE;
   const vx = TITLE_TOWER_X * SCALE - 42;
@@ -250,19 +238,33 @@ export function TitleScreen({ children }: { children?: ReactNode }) {
   const nx = TITLE_TOWER_X * SCALE + 22;
   const actors: Actor[] = [{ px: SCENE_PX, x: vx, y: vTop, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor' }];
   if (lit < total) actors.push({ px: npcPixels(next.look), x: nx, y: foot - NPC_H, w: NPC_W, h: NPC_H, label: next.npc, who: 'npc' });
-  const lines = [...PROLOGUE, villageStatus(lit, total)];
 
   return (
     <section className="title-screen" aria-label="Kampung Matriks">
-      <PixelStage rows={rows} palette={palette} actors={actors} mode="cover" label="Kampung Matriks dengan Menara Grid">
-        <Bubble key={lit} lines={lines} anchors={{ vektor: anchorPct(vx + CANVAS.w / 2, vTop, W, H, 'left') }} />
-      </PixelStage>
+      <PixelStage rows={rows} palette={palette} actors={actors} mode="cover" label="Kampung Matriks dengan Menara Grid" />
       <div className="title-copy">{children}</div>
-      <span className="story-lamps title-lamps" aria-label={`Lampu menara menyala ${lit} dari ${total}`}>
-        {curriculum.map((c, i) => (
-          <i key={c.id} data-on={i < lit} />
-        ))}
-      </span>
+      <aside className="quest" aria-label="Misi">
+        <span className="quest-tag">Misi</span>
+        <b className="quest-title">Nyalakan Menara Grid</b>
+        <span className="quest-lamps" aria-label={`Lampu menara menyala ${lit} dari ${total}`}>
+          {curriculum.map((c, i) => (
+            <i key={c.id} data-on={i < lit} />
+          ))}
+          <em>
+            {lit}/{total}
+          </em>
+        </span>
+        {lit < total ? (
+          <span className="quest-next">
+            <NpcSprite look={next.look} size={22} crop="head" />
+            <span>
+              Berikutnya: <b>{next.npc}</b> di {next.place}
+            </span>
+          </span>
+        ) : (
+          <span className="quest-next">Semua lampu menyala. Kampung Matriks terang lagi!</span>
+        )}
+      </aside>
     </section>
   );
 }

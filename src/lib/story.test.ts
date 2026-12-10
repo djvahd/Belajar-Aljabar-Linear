@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { curriculum } from './curriculum';
-import { WORLDS, linesFor, villageStatus, worldOf } from './story';
+import { WORLDS, linesFor, worldOf } from './story';
 
 describe('story', () => {
   it('punya satu dunia untuk tiap bab, berurutan, dengan tempat yang berbeda', () => {
@@ -38,13 +38,5 @@ describe('linesFor', () => {
   });
   it('dunia selesai: percakapan penutup', () => {
     expect(linesFor(w, '6.2', ids, { '6.1': true, '6.2': true })).toBe(w.finale);
-  });
-});
-
-describe('villageStatus', () => {
-  it('menyebut jumlah lampu yang menyala', () => {
-    expect(villageStatus(0, 7).text).toContain('Bu Mira');
-    expect(villageStatus(3, 7).text).toContain('3 dari 7');
-    expect(villageStatus(7, 7).text).toContain('Semua lampu');
   });
 });

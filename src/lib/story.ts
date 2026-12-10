@@ -39,18 +39,6 @@ export interface World {
 const npc = (text: string): Line => ({ who: 'npc', text });
 const vektor = (text: string): Line => ({ who: 'vektor', text });
 
-export const PROLOGUE: Line[] = [
-  vektor('Halo! Aku Vektor, penjaga Menara Grid.'),
-  vektor('Semalam lampu menara padam. Warga jadi bingung dengan angka.'),
-  vektor('Bantu tujuh warga. Tiap dunia selesai, satu lampu menyala.'),
-];
-
-export function villageStatus(lit: number, total: number): Line {
-  if (lit === 0) return vektor('Mulai dari Pasar Matriks. Bu Mira menunggu!');
-  if (lit >= total) return vektor('Semua lampu menyala. Terima kasih, sahabat!');
-  return vektor(`Lampu menyala ${lit} dari ${total}. Ayo lanjut!`);
-}
-
 export const WORLDS: World[] = [
   {
     chapter: 'bab-1-matriks',
