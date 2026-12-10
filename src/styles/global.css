@@ -665,6 +665,13 @@ html:active-view-transition-type(geser-kiri)::view-transition-old(root) { animat
 html:active-view-transition-type(geser-kiri)::view-transition-new(root) { animation: vt-in-kanan 0.35s ease-out both; }
 html:active-view-transition-type(geser-kanan)::view-transition-old(root) { animation: vt-out-kanan 0.35s ease-in both; }
 html:active-view-transition-type(geser-kanan)::view-transition-new(root) { animation: vt-in-kiri 0.35s ease-out both; }
+html:active-view-transition-type(pudar)::view-transition-old(root) { animation: vt-pudar-keluar 0.3s ease-in both; }
+html:active-view-transition-type(pudar)::view-transition-new(root) { animation: vt-pudar-masuk 0.55s ease-out 0.1s both; }
+@keyframes vt-pudar-keluar { to { opacity: 0; } }
+@keyframes vt-pudar-masuk { from { opacity: 0; } }
+/* Beranda tanpa animasi masuk tetap muncul memudar, juga di browser tanpa view transitions. */
+.seen .title-screen { animation: vt-pudar-masuk 0.55s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .seen .title-screen { animation: none; } }
 @keyframes vt-out-kiri { to { transform: translateX(-6%); opacity: 0; } }
 @keyframes vt-out-kanan { to { transform: translateX(6%); opacity: 0; } }
 @keyframes vt-in-kanan { from { transform: translateX(6%); opacity: 0; } }
