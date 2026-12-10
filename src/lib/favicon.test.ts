@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { faviconHref, faviconSvg } from './favicon';
-import { PALETTE } from './mascotSprite';
+import { HEAD, PALETTE } from './mascotSprite';
 
 describe('favicon', () => {
-  it('berupa SVG kepala 16x16 dengan warna oranye, putih, dan garis tepi Vektor', () => {
+  it('berupa SVG persegi berisi kepala Vektor dengan warna oranye, putih, dan garis tepi', () => {
     const svg = faviconSvg();
     expect(svg.startsWith('<svg')).toBe(true);
-    expect(svg).toContain('viewBox="0 0 16 16"');
+    const side = Math.max(HEAD.w, HEAD.h);
+    const [, , w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    expect([w, h]).toEqual([side, side]);
     for (const c of [PALETTE.o, PALETTE.W, PALETTE.k]) expect(svg).toContain(c);
   });
   it('aman dipakai sebagai data URI', () => {
