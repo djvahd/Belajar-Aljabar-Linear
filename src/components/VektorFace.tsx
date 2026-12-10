@@ -3,6 +3,7 @@ import {
   BODY_PX,
   CANVAS,
   EAR_R_PX,
+  HEAD,
   HEAD_AT,
   HEAD_PX,
   MOODS,
@@ -65,7 +66,7 @@ export default function VektorFace({ mood = 'semangat', size = 96, crop = 'full'
   const ref = useRef<SVGSVGElement>(null);
   useEyeTracking(ref);
   const parts = MOODS[mood];
-  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: 16, h: 13 } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
+  const view = crop === 'head' ? { x: HEAD_AT.x, y: HEAD_AT.y, w: HEAD.w, h: HEAD.h } : { x: 0, y: 0, w: CANVAS.w, h: CANVAS.h };
 
   return (
     <svg

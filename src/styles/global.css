@@ -255,10 +255,12 @@ a.level:hover { background: var(--panel-hi); }
 .story-scene { position: relative; width: 100%; aspect-ratio: 120 / 48; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #0f1433; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
 .story-scene > svg { display: block; width: 100%; height: 100%; }
 .story-actor { position: absolute; bottom: 20.8%; line-height: 0; }
-.story-vektor { width: 15%; transition: left 1.2s steps(12); }
-.story-vektor .face { width: 100%; height: auto; }
-.story-vektor.walking .face { animation: walk-bob 0.2s steps(1) infinite; }
-@keyframes walk-bob { 50% { transform: translateY(-4%); } }
+.story-vektor { width: 7.5%; transition: left 1.2s steps(12); }
+.vmini { display: block; width: 100%; height: auto; animation: npc-idle 1.4s steps(1) infinite; }
+.vmini[data-happy='true'] { animation: mini-hop 1.6s steps(1) infinite; }
+.story-vektor.walking .vmini { animation: walk-bob 0.2s steps(1) infinite; }
+@keyframes walk-bob { 50% { transform: translateY(-9%); } }
+@keyframes mini-hop { 0%, 60%, 100% { transform: translateY(0); } 70% { transform: translateY(-18%); } 80% { transform: translateY(-9%); } }
 .story-npc { left: 49.6%; width: 7.5%; }
 .story-npc .npc { width: 100%; height: auto; animation: npc-idle 1.8s steps(1) infinite; }
 .story-npc-guest { left: 74%; }

@@ -5,7 +5,7 @@ import { SCENE_H, SCENE_PALETTE, SCENE_W, paintVillage, paintWorld, shade, toRun
 import { PROLOGUE, WORLDS, linesFor, villageStatus, worldOf } from '../lib/story';
 import Dialog from './Dialog';
 import NpcSprite from './NpcSprite';
-import VektorFace from './VektorFace';
+import VektorMini from './VektorMini';
 
 function SceneArt({ rows, wall }: { rows: string[]; wall: string }) {
   const runs = useMemo(() => toRuns(rows, { ...SCENE_PALETTE, w: wall, v: shade(wall) }), [rows, wall]);
@@ -47,7 +47,7 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
   const allDone = ids.length > 0 && doneCount === ids.length;
   const key = done.join();
   const rows = useMemo(() => (world ? paintWorld(world.scene, done, allDone) : []), [world, key]);
-  const left = 3 + (ids.length ? doneCount / ids.length : 0) * 28;
+  const left = 12 + (ids.length ? doneCount / ids.length : 0) * 26;
   const walking = useWalking(left);
   if (!world) return null;
 
@@ -59,7 +59,7 @@ export default function StoryScene({ chapterId, lessonId }: { chapterId: string;
       <div className="story-scene">
         <SceneArt rows={rows} wall={world.look.wall} />
         <div className={`story-actor story-vektor${walking ? ' walking' : ''}`} style={{ left: `${left}%` }}>
-          <VektorFace mood={thisDone ? 'senang' : 'semangat'} size={96} />
+          <VektorMini happy={thisDone} />
         </div>
         <div className="story-actor story-npc">
           <NpcSprite look={world.look} />
@@ -89,8 +89,8 @@ export function VillageScene() {
     <section className="story story-village" aria-label="Cerita Kampung Matriks">
       <div className="story-scene">
         <SceneArt rows={rows} wall="#7a5a8a" />
-        <div className="story-actor story-vektor" style={{ left: '30%' }}>
-          <VektorFace mood={lit >= total ? 'senang' : 'semangat'} size={96} />
+        <div className="story-actor story-vektor" style={{ left: '37%' }}>
+          <VektorMini happy={lit >= total} />
         </div>
         {lit < total && (
           <div className="story-actor story-npc story-npc-guest">
