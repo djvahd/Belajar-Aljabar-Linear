@@ -577,7 +577,7 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .preloader p { margin: 0; font-family: var(--font-pixel); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); }
 .preloader .vface, .preloader svg { animation: pre-bob 0.6s steps(1) infinite; }
 .pre-bar { width: 12rem; height: 14px; padding: 3px; border: 3px solid #46506a; background: #121826; }
-.pre-bar i { display: block; height: 100%; width: 0; background: var(--orange); animation: pre-fill 2.6s forwards; }
+.pre-bar i { display: block; height: 100%; width: 0; background: var(--orange); animation: pre-fill 4.8s forwards; }
 .loaded .pre-bar i { width: 100%; animation: none; transition: width 0.4s steps(4); }
 .ready .preloader { animation: pre-out 0.45s steps(5) forwards; }
 @keyframes pre-bob { 50% { transform: translateY(-4px); } }
