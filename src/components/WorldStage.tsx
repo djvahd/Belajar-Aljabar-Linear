@@ -271,7 +271,9 @@ export function TitleScreen({ children }: { children?: ReactNode }) {
   const vTop = foot - CANVAS.h;
   const nx = TITLE_TOWER_X * SCALE + 22;
   const actors: Actor[] = [{ px: SCENE_PX, x: vx, y: vTop, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor' }];
-  if (lit < total) actors.push({ px: npcPixels(next.look), x: nx, y: foot - NPC_H, w: NPC_W, h: NPC_H, label: next.npc, who: 'npc' });
+  // Warga di layar awal selalu sama: pemuda berbaju putih (warga Warung Sistem).
+  const host = WORLDS[2];
+  actors.push({ px: npcPixels(host.look), x: nx, y: foot - NPC_H, w: NPC_W, h: NPC_H, label: host.npc, who: 'npc' });
 
   return (
     <section className="title-screen" aria-label="Kampung Matriks">
