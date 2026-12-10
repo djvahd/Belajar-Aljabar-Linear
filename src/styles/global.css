@@ -449,7 +449,8 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-title { display: grid; line-height: 1.2; min-width: 0; }
 .wb-title b { font-size: 1.05rem; }
 .wb-title small { color: var(--muted); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wb-pick select { font: inherit; font-weight: 700; color: var(--ink); background: var(--panel-hi); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; }
+.wb-pick select { appearance: none; -webkit-appearance: none; box-sizing: border-box; height: 2.5rem; font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1; color: var(--ink); background: var(--panel-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23c9d1ea' d='M0 0h1v1H0zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2z'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 10px 6px; border: 1px solid var(--line); border-radius: 8px; padding: 0 2.1rem 0 0.95rem; cursor: pointer; }
+/* Pilihan misi: panah piksel sendiri dengan jarak simetris, tinggi sama dengan tombol, teks tepat di tengah. */
 .wb-segs { flex: 1; display: flex; gap: 5px; max-width: 22rem; }
 .wb-segs i { flex: 1; height: 6px; border-radius: 999px; background: var(--line); }
 .wb-segs i[data-on='true'] { background: var(--orange); }
@@ -688,12 +689,13 @@ html:active-view-transition-type(pudar)::view-transition-new(root) { animation: 
 html, body, * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
 
-/* Animasi masuk karakter di halaman misi, mulai saat layar loading terbuka: Vektor berjalan dari kiri, warga dari kanan lalu melompat kecil.
+/* Animasi masuk karakter di halaman misi sesuai cerita, mulai saat layar loading terbuka: Vektor datang lewat jalan dari kiri,
+   lalu warga keluar dari pintu rumah atau warungnya (pintunya tepat di belakang warga) untuk menyambut, dan keduanya melompat kecil.
    Gerak senang dan jalan saat misi berjalan tetap memakai animasinya sendiri. */
 @keyframes mis-masuk-kiri { 0% { translate: -70px 0; opacity: 0; } 10% { opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
-@keyframes mis-masuk-kanan { 0% { translate: 50px 0; opacity: 0; } 10% { opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes mis-keluar-pintu { 0% { translate: 0 -5px; opacity: 0; } 35% { translate: 0 -5px; opacity: 1; } 100% { translate: 0 0; opacity: 1; } }
 .w-ready .wb-world .actor[data-who='vektor'] { animation: mis-masuk-kiri 1.6s steps(18) 0.15s both; }
-.w-ready .wb-world .actor[data-who='npc'] { animation: mis-masuk-kanan 1.2s steps(14) 0.5s both; }
-.w-ready .wb-world .actor[data-who='vektor']:not([data-happy]):not(.walking) .actor-body { animation: step-r 0.32s steps(1) 0.15s 5, arrive-hop 0.5s steps(4) 1.75s 1, npc-idle 1.6s steps(1) 2.25s infinite; }
-.w-ready .wb-world .actor[data-who='npc']:not([data-happy]):not(.walking) .actor-body { animation: step-l 0.32s steps(1) 0.5s 4, arrive-hop 0.5s steps(4) 1.7s 1, npc-idle 1.9s steps(1) 2.2s infinite; }
+.w-ready .wb-world .actor[data-who='npc'] { animation: mis-keluar-pintu 0.9s steps(8) 1.1s both; }
+.w-ready .wb-world .actor[data-who='vektor']:not([data-happy]):not(.walking) .actor-body { animation: step-r 0.32s steps(1) 0.15s 5, arrive-hop 0.5s steps(4) 2.05s 1, npc-idle 1.6s steps(1) 2.55s infinite; }
+.w-ready .wb-world .actor[data-who='npc']:not([data-happy]):not(.walking) .actor-body { animation: step-l 0.32s steps(1) 1.4s 2, arrive-hop 0.5s steps(4) 2.05s 1, npc-idle 1.9s steps(1) 2.55s infinite; }
 @media (prefers-reduced-motion: reduce) { .w-ready .wb-world .actor, .w-ready .wb-world .actor .actor-body { animation: none; } }
