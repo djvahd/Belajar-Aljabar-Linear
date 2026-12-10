@@ -55,8 +55,8 @@ const isActive = (href: string) =>
           if (!vt || !from || !to) return;
           var a = section(from.url), b = section(to.url);
           if (a < 0 || b < 0 || a === b) return;
-          // Ke Beranda: memudar pelan, bukan bergeser.
-          vt.types.add(b === 0 ? 'pudar' : b > a ? 'geser-kiri' : 'geser-kanan');
+          // Dari atau ke Beranda: memudar pelan, bukan bergeser.
+          vt.types.add(a === 0 || b === 0 ? 'pudar' : b > a ? 'geser-kiri' : 'geser-kanan');
         };
         window.addEventListener('pageswap', function (e) {
           if (e.activation) mark(e.viewTransition, e.activation.from, e.activation.entry);
