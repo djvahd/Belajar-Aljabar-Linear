@@ -40,15 +40,15 @@ const npc = (text: string): Line => ({ who: 'npc', text });
 const vektor = (text: string): Line => ({ who: 'vektor', text });
 
 export const PROLOGUE: Line[] = [
-  vektor('Halo! Aku Vektor, penjaga Menara Grid di Kampung Matriks.'),
-  vektor('Semalam ketujuh lampu menara padam. Tanpa cahayanya, warga kebingungan dengan angka-angka mereka.'),
-  vektor('Bantu tujuh warga memecahkan masalah aljabar linear. Tiap level menyalakan satu jendela, tiap dunia menyalakan satu lampu menara.'),
+  vektor('Halo! Aku Vektor, penjaga Menara Grid.'),
+  vektor('Semalam lampu menara padam. Warga jadi bingung dengan angka.'),
+  vektor('Bantu tujuh warga. Tiap dunia selesai, satu lampu menyala.'),
 ];
 
 export function villageStatus(lit: number, total: number): Line {
-  if (lit === 0) return vektor('Kita mulai dari Pasar Matriks. Bu Mira sudah menunggu!');
-  if (lit >= total) return vektor('Ketujuh lampu menyala. Kampung Matriks terang lagi. Terima kasih, sahabat!');
-  return vektor(`Lampu menyala ${lit} dari ${total}. Ayo lanjutkan, warga berikutnya menunggu.`);
+  if (lit === 0) return vektor('Mulai dari Pasar Matriks. Bu Mira menunggu!');
+  if (lit >= total) return vektor('Semua lampu menyala. Terima kasih, sahabat!');
+  return vektor(`Lampu menyala ${lit} dari ${total}. Ayo lanjut!`);
 }
 
 export const WORLDS: World[] = [
@@ -62,21 +62,21 @@ export const WORLDS: World[] = [
     ask: {
       '1.1': [
         npc('Aduh, catatan daganganku berantakan. Kue, buah, sayur, tercampur semua!'),
-        vektor('Kita susun jadi tabel: baris untuk hari, kolom untuk barang. Tabel angka seperti itu namanya matriks.'),
+        vektor('Susun jadi tabel: baris hari, kolom barang. Itulah matriks.'),
         npc('Berapa baris dan kolomnya, dan apa isi tiap kotak? Tolong ya.'),
       ],
       '1.2': [
         npc('Stok tokoku dan toko adikku mau digabung.'),
-        vektor('Gampang, jumlahkan kotak yang posisinya sama. Kalau pesanan dilipat tiga, kalikan semua kotak dengan 3.'),
+        vektor('Jumlahkan kotak yang posisinya sama. Lipat tiga? Kalikan semua dengan 3.'),
       ],
       '1.3': [
-        npc('Tiap pelanggan pesan beda jumlah, tiap barang beda harga. Berapa yang harus mereka bayar?'),
-        vektor('Baris pesanan dikali kolom harga, lalu dijumlahkan. Itulah perkalian matriks.'),
+        npc('Pesanan dan harganya beda-beda. Berapa yang harus dibayar?'),
+        vektor('Baris pesanan kali kolom harga, lalu jumlahkan: perkalian matriks.'),
         npc('Asal banyak kolom yang pertama sama dengan banyak baris yang kedua, ya?'),
       ],
       '1.4': [
         npc('Pembukuanku ditulis menyamping, baris jadi kolom. Pusing bacanya.'),
-        vektor('Itu transpos. Kita balik tabelnya, sekalian kenalan dengan matriks-matriks khusus.'),
+        vektor('Itu transpos: tabelnya dibalik. Kenalan juga dengan matriks khusus.'),
       ],
     },
     thanks: ['Rak sudah rapi. Terima kasih, Vektor!', 'Nah, begini baru enak dilihat.', 'Jendela rumahku menyala lagi!'],
@@ -94,16 +94,16 @@ export const WORLDS: World[] = [
     intro: 'Barang di gudang harus bertangga dari atas ke bawah. Kita pakai tiga jurus: tukar, kalikan, tambahkan baris.',
     ask: {
       '2.1': [
-        npc('Kotak di rakku harus bertangga. Tiap baris mulai lebih ke kanan daripada baris di atasnya.'),
-        vektor('Kita cuma boleh pakai tiga jurus: tukar baris, kalikan baris, dan tambahkan kelipatan baris lain.'),
+        npc('Kotak di rakku harus bertangga, tiap baris makin ke kanan.'),
+        vektor('Tiga jurus saja: tukar, kalikan, dan tambah kelipatan baris.'),
       ],
       '2.2': [
-        npc('Tangganya sudah jadi. Sekarang tiap anak tangga harus bernilai 1, dan atas bawahnya kosong.'),
+        npc('Sekarang tiap anak tangga harus 1, atas bawahnya nol.'),
         vektor('Itu eselon baris tereduksi. Sedikit lagi!'),
       ],
       '2.3': [
         npc('Kemarin aku menyusun ulang gudang. Sekarang mau kukembalikan seperti semula.'),
-        vektor('Kita cari matriks invers: kalau dikalikan dengan aslinya, hasilnya matriks identitas.'),
+        vektor('Cari invers: dikali aslinya, hasilnya identitas.'),
       ],
     },
     thanks: ['Gudang makin lega. Mantap!', 'Rapi sekali, terima kasih.', 'Tangganya lurus, aku suka.'],
@@ -122,12 +122,12 @@ export const WORLDS: World[] = [
     ask: {
       '3.1': [
         npc('Resep bumbu rahasiaku hilang! Yang tersisa cuma catatan pesanan pelanggan.'),
-        vektor('Tiap pesanan jadi satu persamaan. Kumpulannya disebut sistem persamaan linear.'),
+        vektor('Tiap pesanan satu persamaan. Kumpulannya: SPL.'),
         npc('Jawabannya bisa satu, banyak, atau malah tidak ada. Bantu cek, ya.'),
       ],
       '3.2': [
         npc('Coret satu bumbu dari tiap persamaan sampai tinggal satu yang tersisa.'),
-        vektor('Itu metode Gauss. Kalau diteruskan sampai eselon tereduksi, namanya Gauss-Jordan.'),
+        vektor('Itu Gauss. Terus sampai eselon tereduksi: Gauss-Jordan.'),
       ],
       '3.3': [
         npc('Aku sudah punya kebalikan dari matriks resepnya. Bisa langsung dipakai?'),
@@ -153,16 +153,16 @@ export const WORLDS: World[] = [
     intro: 'Petak kebun ini harus kuhitung luasnya. Satu angka dari matriks, namanya determinan.',
     ask: {
       '4.1': [
-        npc('Petak kebun ini harus kuukur. Katanya ada satu angka dari matriks yang bisa membantu.'),
-        vektor('Determinan! Untuk matriks besar kita pakai ekspansi kofaktor. Pilih baris yang banyak nolnya.'),
+        npc('Kebunku harus diukur. Katanya satu angka matriks bisa bantu.'),
+        vektor('Determinan! Pakai ekspansi kofaktor di baris yang banyak nolnya.'),
       ],
       '4.2': [
         npc('Kalau petaknya kutukar atau kurenggangkan, apakah angkanya ikut berubah?'),
-        vektor('Tergantung jurusnya. Tukar baris membalik tanda, mengalikan satu baris ikut mengalikan determinannya.'),
+        vektor('Tukar baris membalik tanda; kalikan baris, determinan ikut dikali.'),
       ],
       '4.3': [
         npc('Terakhir, aku perlu kebalikan dari peta petakku.'),
-        vektor('Kita pakai adjoin: susun kofaktornya, transposkan, lalu bagi dengan determinan.'),
+        vektor('Pakai adjoin: kofaktor, transpos, lalu bagi determinan.'),
       ],
     },
     thanks: ['Ukurannya tepat. Terima kasih!', 'Batas kebunku jadi jelas.', 'Satu jendela lagi menyala.'],
@@ -181,15 +181,15 @@ export const WORLDS: World[] = [
     ask: {
       '5.1': [
         npc('Ahoi! Perahuku didorong dua angin sekaligus. Ke mana ia akan melaju?'),
-        vektor('Angin punya arah dan besar, jadi ia vektor. Kita jumlahkan komponennya satu per satu.'),
+        vektor('Angin punya arah dan besar: vektor. Jumlahkan per komponen.'),
       ],
       '5.2': [
         npc('Seberapa kuat dorongannya? Dan berapa yang benar-benar searah layar?'),
         vektor('Panjang vektor disebut norm. Bagian yang searah layar disebut proyeksi.'),
       ],
       '5.3': [
-        npc('Aku mau memasang tiang yang tegak lurus dek, lalu memetakan jalur dan bidang laut.'),
-        vektor('Tegak lurus artinya hasil kali titiknya nol. Lalu kita tulis persamaan garis dan bidangnya.'),
+        npc('Aku mau tiang tegak lurus dek, plus peta jalur dan bidang laut.'),
+        vektor('Tegak lurus berarti hasil kali titik nol. Lalu tulis garis dan bidangnya.'),
       ],
     },
     thanks: ['Perahu melaju lurus. Terima kasih!', 'Arahnya tepat, awak kapal!', 'Jendela dermaga menyala.'],
@@ -208,11 +208,11 @@ export const WORLDS: World[] = [
     ask: {
       '6.1': [
         npc('Nak, saat kincir ini berputar, hampir semua arah ikut berbelok.'),
-        vektor('Tapi ada arah istimewa yang cuma memanjang atau memendek. Itu vektor eigen, dan faktor pengalinya nilai eigen.'),
+        vektor('Arah yang cuma memanjang atau memendek: vektor eigen. Pengalinya: nilai eigen.'),
       ],
       '6.2': [
         npc('Cara mencarinya? Dulu Nenek pakai determinan.'),
-        vektor('Betul! Selesaikan det(A − λI) = 0 untuk λ, lalu cari vektor eigen untuk tiap λ.'),
+        vektor('Betul! Selesaikan det(A − λI) = 0, lalu cari vektornya.'),
       ],
     },
     thanks: ['Kincir berputar halus. Terima kasih, Nak.', 'Satu jendela menyala di rumah Nenek.'],
@@ -235,7 +235,7 @@ export const WORLDS: World[] = [
       ],
       '7.2': [
         npc('Untuk penutup, aku mau dua gerakan sekaligus!'),
-        vektor('Gabungan gerakan adalah perkalian matriks. Hati-hati, urutannya menentukan hasil.'),
+        vektor('Gabungan gerakan = perkalian matriks. Urutannya penting!'),
       ],
     },
     thanks: ['Gerakannya mulus. Terima kasih!', 'Panggung makin terang.'],
