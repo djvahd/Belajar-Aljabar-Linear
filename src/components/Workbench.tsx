@@ -291,8 +291,9 @@ export default function Workbench({
             <i key={m.id} data-on={solved(m)} data-cur={i === mi} />
           ))}
         </div>
-        <a className="wb-read" href={materiHref}>
-          Baca materi
+        <a className="wb-read" href={materiHref} aria-label="Baca materi">
+          <PixelIcon name="book" size={16} />
+          <span>Baca materi</span>
         </a>
         <span className="wb-xp">★ {state.xp}</span>
       </header>
