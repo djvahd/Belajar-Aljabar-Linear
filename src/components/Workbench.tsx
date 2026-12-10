@@ -2,25 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseNumber } from '../lib/checker';
 import { applyRowOp, isRef, isRref, toFraction, type Matrix, type RowOp } from '../lib/matrix';
 import { missionStates } from '../lib/adventure';
+import type { Mission } from '../lib/missions';
+import HitungPanel, { type Result } from './HitungPanel';
 import { progress, useProgress } from '../lib/progressClient';
 import { worldOf } from '../lib/story';
 import NpcSprite from './NpcSprite';
 import { Rich } from './Rich';
 import WorldStage from './WorldStage';
 
-/** Satu misi latihan: pesanan warga berupa matriks yang harus dirapikan dengan program OBE. */
-export interface Mission {
-  id: string;
-  title: string;
-  /** Cerita misi dari warga; boleh memuat rumus $...$. */
-  story: string;
-  start: Matrix;
-  goal: 'ref' | 'rref';
-  /** Jumlah blok paling sedikit yang dibutuhkan. */
-  target: number;
-  augmented?: boolean;
-  hint?: string;
-}
+export type { Mission } from '../lib/missions';
 
 type Kind = RowOp['type'];
 /** Blok di program: operasi dengan pengali yang masih berupa teks ketikan. */
@@ -49,8 +39,7 @@ function toOp(b: Block): RowOp | string {
   return b.i === b.j ? 'TAMBAH butuh baris lain sebagai sumber.' : { type: 'add', i: b.i, j: b.j, k };
 }
 
-function Board({ m, augmented, hot }: { m: Matrix; augmented?: boolean; hot: number[] }) {
-  const last = (m[0]?.length ?? 0) - 1;
+function Board({ m, bar, hot }: { m: Matrix; bar?: number; hot: number[] }) {
   return (
     <table className="wb-matrix" aria-label="Matriks pesanan">
       <tbody>
@@ -58,7 +47,7 @@ function Board({ m, augmented, hot }: { m: Matrix; augmented?: boolean; hot: num
           <tr key={r} data-hot={hot.includes(r) || undefined}>
             <th scope="row">B{r + 1}</th>
             {row.map((v, c) => (
-              <td key={c} data-bar={augmented && c === last ? 'true' : undefined}>
+              <td key={c} data-bar={c === bar ? 'true' : undefined}>
                 {toFraction(v)}
               </td>
             ))}
@@ -69,8 +58,35 @@ function Board({ m, augmented, hot }: { m: Matrix; augmented?: boolean; hot: num
   );
 }
 
+/** Papan misi hitung: matriks dan vektor soal berdampingan dengan labelnya. */
+function Shows({ mission }: { mission: Mission }) {
+  if (mission.kind !== 'hitung') return null;
+  if (mission.show.length === 0) return <p className="wb-shows-empty">{mission.title}</p>;
+  return (
+    <div className="wb-shows">
+      {mission.show.map((s, k) => (
+        <figure key={k}>
+          <figcaption>
+            <Rich text={s.label} />
+          </figcaption>
+          <table className="wb-matrix">
+            <tbody>
+              {s.m.map((row, r) => (
+                <tr key={r}>
+                  {row.map((v, c) => (
+                    <td key={c}>{toFraction(v)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 type Run = { at: number; states: Matrix[]; error?: { block: number; text: string } };
-type Result = { ok: boolean; text: string; stars: number } | null;
 
 /**
  * Latihan bergaya workbench (seperti Hyper Sheets): kiri misi dan program blok OBE, kanan dunia yang bereaksi.
@@ -112,7 +128,7 @@ export default function Workbench({
   const nextKey = useRef(1);
   const timer = useRef<number | undefined>(undefined);
   const reduced = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
-  const rows = mission.start.length;
+  const rows = mission.kind === 'obe' ? mission.start.length : 0;
   const running = run !== null && run.at < run.states.length - 1 && !run.error;
   const allSolved = missions.every(solved);
 
@@ -135,7 +151,7 @@ export default function Workbench({
   };
 
   function start(): void {
-    if (program.length === 0 || running) return;
+    if (mission.kind !== 'obe' || program.length === 0 || running) return;
     const states: Matrix[] = [mission.start];
     let error: Run['error'];
     for (let b = 0; b < program.length; b++) {
@@ -160,7 +176,7 @@ export default function Workbench({
 
   // Jalankan blok satu per satu, lalu nilai hasil akhirnya.
   useEffect(() => {
-    if (!run) return;
+    if (!run || mission.kind !== 'obe') return;
     if (run.at < run.states.length - 1) {
       timer.current = window.setTimeout(() => setRun({ ...run, at: run.at + 1 }), reduced ? 0 : STEP_MS);
       return () => window.clearTimeout(timer.current);
@@ -229,7 +245,7 @@ export default function Workbench({
     );
   }
 
-  const shown = run ? run.states[run.at] : mission.start;
+  const shown = mission.kind === 'obe' ? (run ? run.states[run.at] : mission.start) : null;
   const activeBlock = run && run.at > 0 ? run.at - 1 : running ? 0 : -1;
   const hotOp = run && run.at > 0 ? toOp(program[run.at - 1]) : null;
   const hot = hotOp && typeof hotOp !== 'string' ? (hotOp.type === 'swap' ? [hotOp.i, hotOp.j] : [hotOp.i]) : [];
@@ -277,11 +293,15 @@ export default function Workbench({
 
       <div className="wb-body">
         <section className="wb-panel" aria-label="Misi">
-          <p className="wb-topic">{mission.goal === 'rref' ? 'Gauss-Jordan' : 'Eliminasi Gauss'}</p>
+          <p className="wb-topic">{mission.kind === 'hitung' ? mission.topic : mission.goal === 'rref' ? 'Gauss-Jordan' : 'Eliminasi Gauss'}</p>
           <h2 className="wb-mission">{mission.title}</h2>
           <p className="wb-story">
             <Rich text={mission.story} />
           </p>
+          {mission.kind === 'hitung' ? (
+            <HitungPanel key={mission.id} mission={mission} solved={solved(mission)} onResult={setResult} />
+          ) : (
+          <>
           <p className="wb-goal">
             Tujuan: ubah matriks pesanan ke <b>{mission.goal === 'rref' ? 'eselon baris tereduksi' : 'eselon baris (bentuk tangga)'}</b>.
           </p>
@@ -339,6 +359,8 @@ export default function Workbench({
           <button type="button" className="wb-drop" disabled={running} onClick={() => addBlock('add')}>
             + taruh di sini
           </button>
+          </>
+          )}
 
           {hint && mission.hint && (
             <p className="wb-hint">
@@ -369,13 +391,18 @@ export default function Workbench({
         <section className="wb-world" aria-label="Dunia">
           <WorldStage chapterId={chapterId} vektorAt={vektorAt} happy={Boolean(result?.ok)}>
             <div className="story-board wb-board">
-              <Board m={shown} augmented={mission.augmented} hot={hot} />
+              {shown ? (
+                <Board m={shown} bar={mission.kind === 'obe' ? mission.bar : undefined} hot={hot} />
+              ) : (
+                <Shows mission={mission} />
+              )}
             </div>
           </WorldStage>
         </section>
       </div>
 
       <footer className="wb-foot">
+        {mission.kind === 'obe' && (
         <div className="wb-palette" aria-label="Blok OBE">
           {PALETTE.map((p) => (
             <button key={p.type} type="button" className="wb-block" data-type={p.type} disabled={running} onClick={() => addBlock(p.type)}>
@@ -384,16 +411,23 @@ export default function Workbench({
             </button>
           ))}
         </div>
+        )}
         <div className="wb-actions">
           <button type="button" className="btn wb-hint-btn" onClick={() => setHint((h) => !h)} disabled={!mission.hint}>
             Petunjuk <kbd>H</kbd>
           </button>
-          <span className="wb-count">
-            {program.length} blok, target {mission.target}
-          </span>
-          <button type="button" className="btn btn-primary wb-run" disabled={!program.length || running} onClick={start}>
-            {running ? 'Berjalan…' : 'Jalankan'}
-          </button>
+          {mission.kind === 'obe' ? (
+            <>
+              <span className="wb-count">
+                {program.length} blok, target {mission.target}
+              </span>
+              <button type="button" className="btn btn-primary wb-run" disabled={!program.length || running} onClick={start}>
+                {running ? 'Berjalan…' : 'Jalankan'}
+              </button>
+            </>
+          ) : (
+            <span className="wb-count">Tekan Enter atau Periksa</span>
+          )}
         </div>
       </footer>
     </div>

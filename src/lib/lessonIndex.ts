@@ -1,9 +1,9 @@
-import type { Mission } from '../components/Workbench';
+import { missionsFor, type Mission } from './missions';
 import { flatLessons } from './curriculum';
 
 /** Hanya untuk dipakai saat build (halaman .astro): materi yang sudah ditulis dan misi Petualangannya. */
 interface Fm {
-  frontmatter?: { missions?: Mission[] };
+  frontmatter?: Record<string, unknown>;
 }
 const modules = import.meta.glob('/src/content/lessons/**/*.mdx', { eager: true }) as Record<string, Fm>;
 
@@ -11,8 +11,12 @@ const pathOf = (chapterId: string, slug: string) => `/src/content/lessons/${chap
 
 export const hasLesson = (chapterId: string, slug: string): boolean => Boolean(modules[pathOf(chapterId, slug)]);
 
-export const missionsOf = (chapterId: string, slug: string): Mission[] =>
-  modules[pathOf(chapterId, slug)]?.frontmatter?.missions ?? [];
+/** Misi hanya untuk subbab yang materinya sudah ditulis. */
+export const missionsOf = (chapterId: string, slug: string): Mission[] => {
+  if (!hasLesson(chapterId, slug)) return [];
+  const found = flatLessons().find(({ chapter, lesson }) => chapter.id === chapterId && lesson.slug === slug);
+  return found ? missionsFor(found.lesson.id) : [];
+};
 
 /** Id subbab yang punya misi Petualangan, berurutan. */
 export const playableIds = (): string[] =>

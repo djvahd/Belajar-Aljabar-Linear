@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import Mascot from '../../../components/Mascot';
-import type { Mission } from '../../../components/Workbench';
+import { missionsOf } from '../../../lib/lessonIndex';
 import { missionHref } from '../../../lib/adventure';
 import PixelIcon from '../../../components/PixelIcon';
 import { curriculum, lessonHref, nextLessonAfter, prevLessonBefore } from '../../../lib/curriculum';
@@ -9,7 +9,7 @@ import { lessonComponents } from '../../../components/lesson';
 
 interface LessonModule {
   Content: any;
-  frontmatter?: { goals?: string[]; missions?: Mission[] };
+  frontmatter?: { goals?: string[] };
 }
 
 export function getStaticPaths() {
@@ -33,7 +33,7 @@ export function getStaticPaths() {
             lesson,
             Content: mod.Content,
             goals: mod.frontmatter?.goals ?? [],
-            missions: mod.frontmatter?.missions ?? [],
+            missions: missionsOf(chapter.id, lesson.slug),
             quizCount: (src.match(/<Step\s+ex=/g) ?? []).length,
             readCount: (src.match(/<Step\s*>/g) ?? []).length,
           },
