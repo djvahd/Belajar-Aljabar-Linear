@@ -1,7 +1,7 @@
 import { findAmbient, paintAmbient } from '../lib/ambient';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { curriculum } from '../lib/curriculum';
-import { CANVAS, SCENE_PX } from '../lib/mascotSprite';
+import { CANVAS, SCENE_PX, SCENE_SAD_PX } from '../lib/mascotSprite';
 import type { Px } from '../lib/pixel';
 import { useProgress } from '../lib/progressClient';
 import {
@@ -27,8 +27,24 @@ interface Actor {
   label: string;
   who: 'vektor' | 'npc';
   happy?: boolean;
+  sad?: boolean;
+  /** Lampu ide di atas kepala (petunjuk sedang dibuka). */
+  idea?: boolean;
   walking?: boolean;
 }
+
+/** Lampu ide 5x7 piksel di atas kepala Vektor: bola kuning, kilau putih, ulir abu. */
+const IDEA_PX: Px[] = [
+  ' yyy ',
+  'yyWyy',
+  'yyyyy',
+  'yyyyy',
+  ' yyy ',
+  ' ggg ',
+  '  g  ',
+].flatMap((row, y) =>
+  [...row].flatMap((ch, x) => (ch === ' ' ? [] : [{ x: 15 + x, y: y - 9, c: ch === 'y' ? '#ffd23f' : ch === 'W' ? '#fff8d6' : '#8a93a6' }])),
+);
 
 /** Vektor berjalan (melompat kecil) selama posisinya berubah, lalu berhenti. */
 function useWalking(x: number): boolean {
@@ -169,6 +185,7 @@ function PixelStage({
               className={`actor${a.walking ? ' walking' : ''}`}
               data-who={a.who}
               data-happy={a.happy ? 'true' : undefined}
+              data-sad={a.sad ? 'true' : undefined}
               style={{ transform: `translate(${a.x}px, ${a.y}px)` }}
             >
               <rect x={3} y={a.h - 1} width={a.w - 6} height="2" fill="rgba(8, 12, 30, 0.35)" />
@@ -178,6 +195,13 @@ function PixelStage({
                 {a.px.map((p, i) => (
                   <rect key={i} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
                 ))}
+                {a.idea && (
+                  <g className="actor-idea">
+                    {IDEA_PX.map((p, i) => (
+                      <rect key={i} x={p.x} y={p.y} width="1" height="1" fill={p.c} />
+                    ))}
+                  </g>
+                )}
               </g>
             </g>
           ))}
@@ -196,16 +220,21 @@ function PixelStage({
 /**
  * Dunia satu bab untuk panel kanan Latihan: adegan piksel, Vektor dan warga, papan di dalam adegan (children).
  * vektorAt 0..1 menggeser Vektor mendekati warga; Vektor berjalan setiap posisinya berubah.
+ * sad memberi Vektor wajah sedih (jawaban salah), idea memunculkan lampu di atas kepalanya (petunjuk dibuka).
  */
 export default function WorldStage({
   chapterId,
   vektorAt = 0,
   happy = false,
+  sad = false,
+  idea = false,
   children,
 }: {
   chapterId: string;
   vektorAt?: number;
   happy?: boolean;
+  sad?: boolean;
+  idea?: boolean;
   children?: ReactNode;
 }) {
   const state = useProgress();
@@ -225,7 +254,7 @@ export default function WorldStage({
 
   const ground = GROUND * SCALE;
   const actors: Actor[] = [
-    { px: SCENE_PX, x: vx, y: ground - CANVAS.h, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy, walking },
+    { px: sad && !happy ? SCENE_SAD_PX : SCENE_PX, x: vx, y: ground - CANVAS.h, w: CANVAS.w, h: CANVAS.h, label: 'Vektor si rubah', who: 'vektor', happy, sad: sad && !happy, idea, walking },
     {
       px: npcPixels(world.look),
       x: Math.round(npcCenter * SCALE - NPC_W / 2),

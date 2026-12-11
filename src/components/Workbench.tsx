@@ -6,7 +6,6 @@ import type { Mission } from '../lib/missions';
 import HitungPanel, { type Result } from './HitungPanel';
 import HintButton from './HintButton';
 import PixelIcon from './PixelIcon';
-import { openHint } from '../lib/hints';
 import { play } from '../lib/sfx';
 import { progress, useProgress } from '../lib/progressClient';
 import { worldOf } from '../lib/story';
@@ -239,9 +238,8 @@ export default function Workbench({
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest('input, select, textarea');
       if (!typing && e.key.toLowerCase() === 'h' && mission.hint) setHint((h) => {
-        const open = h ? false : openHint(mission.id);
-        if (open) play('petunjuk');
-        return open;
+        if (!h) play('petunjuk');
+        return !h;
       });
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) start();
     };
@@ -272,7 +270,11 @@ export default function Workbench({
   const activeBlock = run && run.at > 0 ? run.at - 1 : running ? 0 : -1;
   const hotOp = run && run.at > 0 ? toOp(program[run.at - 1]) : null;
   const hot = hotOp && typeof hotOp !== 'string' ? (hotOp.type === 'swap' ? [hotOp.i, hotOp.j] : [hotOp.i]) : [];
-  const vektorAt = result?.ok || solved(mission) ? 1 : run ? (run.at / Math.max(1, run.states.length - 1)) * 0.6 : 0;
+  // Vektor maju sepertiga jalan untuk setiap misi yang benar, dan baru sampai di dekat warga setelah semua misi selesai.
+  // Selama program berjalan ia sudah melangkah sedikit menuju langkah berikutnya.
+  const doneCount = missions.filter((m) => solved(m) || (m === mission && result?.ok)).length;
+  const stepping = run && !solved(mission) && !result?.ok ? (run.at / Math.max(1, run.states.length - 1)) * 0.5 : 0;
+  const vektorAt = mounted ? Math.min(1, (doneCount + stepping) / missions.length) : 0;
   const rowOpts = Array.from({ length: rows }, (_, r) => r);
 
   return (
@@ -415,7 +417,7 @@ export default function Workbench({
         </section>
 
         <section className="wb-world" aria-label="Dunia">
-          <WorldStage chapterId={chapterId} vektorAt={vektorAt} happy={Boolean(result?.ok)}>
+          <WorldStage chapterId={chapterId} vektorAt={vektorAt} happy={Boolean(result?.ok)} sad={result?.ok === false} idea={hint && Boolean(mission.hint)}>
             <div className="story-board wb-board">
               {shown ? (
                 <Board m={shown} bar={mission.kind === 'obe' ? mission.bar : undefined} hot={hot} />
@@ -439,7 +441,7 @@ export default function Workbench({
         </div>
         )}
         <div className="wb-actions">
-          <HintButton id={mission.id} shown={hint} onChange={setHint} disabled={!mission.hint} />
+          <HintButton shown={hint} onChange={setHint} disabled={!mission.hint} />
           {mission.kind === 'obe' ? (
             <>
               <span className="wb-count">
