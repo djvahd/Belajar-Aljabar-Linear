@@ -740,28 +740,34 @@ html, body, * { scrollbar-width: none; }
 .nav { margin-left: auto; }
 @media (min-width: 821px) { .nav .pxicon { display: none; } }
 /* Tablet dan ponsel: bar atas berisi logo dan status saja; menu pindah ke bar bawah seperti aplikasi (ikon di atas label). */
+.tabbar { display: none; }
 @media (max-width: 820px) {
   .site-header { backdrop-filter: none; background: #0a0f1c; }
   .header-inner { justify-content: space-between; padding-block: 0.45rem; }
+  .header-inner .nav { display: none; }
   .hud { margin-left: auto; }
-  .nav {
+  .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
     padding: 0.3rem 0.4rem calc(0.3rem + env(safe-area-inset-bottom));
-    margin: 0; background: #0a0f1c; border-top: 1px solid var(--line);
+    background: #0a0f1c; border-top: 1px solid var(--line);
     view-transition-name: tabbar;
   }
-  .nav > a, .nav > a.hide-sm {
+  .tabbar > a {
     display: grid; justify-items: center; gap: 0.2rem; padding: 0.35rem 0.2rem;
-    font-size: 0.75rem; line-height: 1.1; white-space: nowrap; border-radius: 10px; box-shadow: none;
+    font-weight: 700; text-decoration: none; color: var(--muted);
+    font-size: 0.75rem; line-height: 1.1; white-space: nowrap; border-radius: 10px;
   }
-  .nav > a .pxicon { width: 22px; height: 22px; }
-  .nav > a[aria-current='page'] { color: var(--orange); background: rgba(255, 138, 61, 0.1); box-shadow: none; }
+  .tabbar > a .pxicon { width: 22px; height: 22px; }
+  .tabbar > a[aria-current='page'] { color: var(--orange); background: rgba(255, 138, 61, 0.1); }
   body { padding-bottom: calc(3.9rem + env(safe-area-inset-bottom)); }
   body.immersive { padding-bottom: 0; }
+  body.immersive .tabbar { display: none; }
+  .intro:not(.ready) .tabbar { opacity: 0; }
+  .ready .tabbar { animation: in-fade 0.5s ease-out 0.2s backwards; }
 }
 @media (min-width: 481px) and (max-width: 820px) {
-  .nav { padding-inline: max(0.4rem, calc((100% - 34rem) / 2)); }
+  .tabbar { padding-inline: max(0.4rem, calc((100% - 34rem) / 2)); }
 }
 
 /* Adegan (latar dan karakter) tampil bersamaan: disembunyikan sampai kanvas selesai digambar, lalu memudar masuk. */

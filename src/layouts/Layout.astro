@@ -37,6 +37,19 @@ const isActive = (href: string) =>
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
     <meta name="theme-color" content="#14102b" />
+    <!-- Muat halaman tujuan lebih awal supaya transisi langsung jalan tanpa menunggu jaringan. Menu utama dirender di latar belakang
+         (kecuali beranda dan misi, yang pembukanya bergantung pada waktu muat); tautan lain diambil saat disorot atau disentuh. -->
+    <script
+      type="speculationrules"
+      is:inline
+      set:html={JSON.stringify({
+        prerender: [{ where: { and: [{ selector_matches: '.nav a, .tabbar a' }, { not: { href_matches: '/' } }] }, eagerness: 'eager' }],
+        prefetch: [
+          { where: { selector_matches: '.nav a, .tabbar a' }, eagerness: 'eager' },
+          { where: { href_matches: '/*' }, eagerness: 'moderate' },
+        ],
+      })}
+    />
     <link
       rel="icon"
       href={faviconHref()}
@@ -88,6 +101,12 @@ const isActive = (href: string) =>
         <StatusBar client:load />
       </div>
     </header>
+    {/* Bar menu bawah (tablet dan ponsel) berdiri sendiri di luar header supaya tidak bersarang di elemen bernama transisi lain. */}
+    <nav class="tabbar" aria-label="Menu bawah">
+      {links.map((l) => (
+        <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}><PixelIcon name={l.icon} size={20} /><span>{l.label}</span></a>
+      ))}
+    </nav>
     <main class:list={bare ? 'bare-main' : ['container', 'page', { 'container-wide': wide }]}>
       <slot />
     </main>
