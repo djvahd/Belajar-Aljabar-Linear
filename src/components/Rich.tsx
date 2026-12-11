@@ -22,7 +22,3 @@ export function Rich({ text }: { text: string }) {
     </>
   );
 }
-
-/** Matriks sebagai LaTeX (bmatrix), mis. [[1,2],[3,4]]. */
-export const matrixTex = (m: number[][]): string =>
-  `\\begin{bmatrix}${m.map((r) => r.join('&')).join('\\\\')}\\end{bmatrix}`;
