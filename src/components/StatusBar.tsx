@@ -11,6 +11,7 @@ export default function StatusBar() {
   const [mounted, setMounted] = useState(false);
   const [toast, setToast] = useState<number | null>(null);
   const lastLevel = useRef<number | null>(null);
+  const lastBadges = useRef<number | null>(null);
   useEffect(() => {
     setMounted(true);
     installNavSounds();
@@ -18,6 +19,14 @@ export default function StatusBar() {
 
   const { level, into, per } = levelOf(state.xp);
   const unsaved = mounted && !progress.isPersistent();
+
+  // Lencana baru (mis. streak 3 hari) berbunyi; dipasang sebelum efek naik level supaya naik level yang menang bila bersamaan.
+  const badgeCount = state.badges.length;
+  useEffect(() => {
+    if (!mounted) return;
+    if (lastBadges.current !== null && badgeCount > lastBadges.current) play('lencana');
+    lastBadges.current = badgeCount;
+  }, [badgeCount, mounted]);
 
   // Banner "naik level" hanya muncul saat level bertambah setelah halaman dimuat.
   useEffect(() => {

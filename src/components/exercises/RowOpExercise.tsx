@@ -68,12 +68,14 @@ export default function RowOpExercise({ id, prompt, start, goal, augmented, hint
 
   function undo(): void {
     if (history.length < 2) return;
+    play('urung');
     setHistory(history.slice(0, -1));
     setOps(ops.slice(0, -1));
     ex.penalize();
   }
 
   const reset = (): void => {
+    play('urung');
     setHistory([start]);
     setOps([]);
     setError('');

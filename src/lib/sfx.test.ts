@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextVolume, parseVolume, play, recipe, type SfxName } from './sfx';
 
-const ALL: SfxName[] = ['klik', 'langkah', 'benar', 'salah', 'koin', 'bintang', 'levelup', 'dunia', 'petunjuk', 'pintu', 'nav'];
+const ALL: SfxName[] = ['klik', 'langkah', 'benar', 'salah', 'koin', 'bintang', 'levelup', 'dunia', 'petunjuk', 'pintu', 'nav', 'ganti', 'urung', 'cekSelesai', 'lencana'];
 
 describe('pengaturan volume', () => {
   it('memakai pilihan tersimpan bila sah', () => {
@@ -38,7 +38,7 @@ describe('resep suara', () => {
 
   it('suara kecil jauh lebih pelan daripada momen besar', () => {
     const loudest = (n: SfxName) => Math.max(...recipe(n).map((x) => x.v));
-    for (const small of ['klik', 'nav', 'langkah', 'petunjuk'] as SfxName[]) expect(loudest(small)).toBeLessThanOrEqual(0.2);
+    for (const small of ['klik', 'nav', 'langkah', 'petunjuk', 'ganti', 'urung'] as SfxName[]) expect(loudest(small)).toBeLessThanOrEqual(0.2);
     expect(loudest('dunia')).toBe(1);
   });
 
