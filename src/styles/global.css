@@ -780,3 +780,6 @@ html, body, * { scrollbar-width: none; }
 .seen .title-screen:has(.pixel-outer:not([data-painted])) :is(.title-copy, .quest) { opacity: 0; }
 .seen .title-screen:has(.pixel-outer[data-painted]) :is(.title-copy, .quest) { animation: adegan-masuk 0.35s linear both; }
 @media (prefers-reduced-motion: reduce) { .seen .title-screen:has(.pixel-outer[data-painted]) :is(.title-copy, .quest) { animation: none; } }
+
+/* Halaman misi layar penuh tidak boleh bergeser ke samping, termasuk saat animasi masuk atau layar pemuatan sedang berjalan. */
+html:has(body.immersive), body.immersive { overflow-x: clip; }
