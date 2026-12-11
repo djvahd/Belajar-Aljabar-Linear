@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type Volume = 'on' | 'low' | 'off';
-export type SfxName = 'klik' | 'langkah' | 'benar' | 'salah' | 'koin' | 'bintang' | 'levelup' | 'dunia' | 'petunjuk' | 'pintu' | 'nav';
+export type SfxName = 'klik' | 'langkah' | 'benar' | 'salah' | 'koin' | 'bintang' | 'levelup' | 'dunia' | 'petunjuk' | 'pintu' | 'nav' | 'ganti' | 'urung' | 'cekSelesai' | 'lencana';
 
 export const VOLUME_KEY = 'bal-suara';
 const VOLUMES: readonly Volume[] = ['on', 'low', 'off'];
@@ -26,7 +26,7 @@ export function nextVolume(v: Volume): Volume {
 export interface Note { f: number; t: number; d: number; w: OscillatorType; v: number; to?: number }
 
 // C mayor pentatonik dari C5 ke atas.
-const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093 };
+const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, A6: 1760, C7: 2093, E7: 2637.02 };
 const SCALE = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6, N.C7];
 /** Motif Vektor: tiga nada naik C, E, G, muncul lagi di momen besar. */
 const motif = (base: number, step: number, v: number, w: OscillatorType = 'square'): Note[] =>
@@ -61,6 +61,21 @@ export function recipe(name: SfxName, n = 0): Note[] {
         { f: N.G6, t: 0, d: 0.05, w: 'square', v: 0.25 },
         { f: N.C7, t: 0.05, d: 0.16, w: 'square', v: 0.22 },
       ];
+    case 'ganti':
+      return [
+        { f: N.D6, t: 0, d: 0.04, w: 'square', v: 0.14 },
+        { f: N.G6, t: 0.04, d: 0.06, w: 'square', v: 0.14 },
+      ];
+    case 'urung':
+      return [{ f: N.G5, to: N.E5, t: 0, d: 0.06, w: 'triangle', v: 0.1 }];
+    case 'cekSelesai':
+      return [...motif(N.C6, 0.09, 0.6), { f: N.C7, t: 0.3, d: 0.3, w: 'square', v: 0.75 }];
+    case 'lencana':
+      return [
+        { f: N.G6, t: 0, d: 0.07, w: 'square', v: 0.7 },
+        { f: N.C7, t: 0.07, d: 0.14, w: 'square', v: 0.85 },
+        ...[N.E7, N.C7, N.E7].map((f, i) => ({ f, t: 0.24 + i * 0.05, d: 0.04, w: 'triangle' as const, v: 0.4 })),
+      ];
     case 'pintu':
       return [{ f: N.C5, to: N.G6, t: 0, d: 0.16, w: 'square', v: 0.25 }];
     case 'bintang': {
@@ -82,7 +97,7 @@ export function recipe(name: SfxName, n = 0): Note[] {
   }
 }
 
-const BIG: ReadonlySet<SfxName> = new Set(['levelup', 'dunia']);
+const BIG: ReadonlySet<SfxName> = new Set(['levelup', 'dunia', 'cekSelesai', 'lencana']);
 // Tingkat dasar satu nada; gelombang kotak sudah keras, jadi jauh di bawah 1.
 const PEAK = 0.22;
 

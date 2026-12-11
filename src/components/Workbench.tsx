@@ -149,6 +149,7 @@ export default function Workbench({
   const editBlock = (key: number, patch: Partial<Block>) => setProgram(program.map((b) => (b.key === key ? { ...b, ...patch } : b)));
 
   const pick = (i: number) => {
+    play('ganti');
     window.clearTimeout(timer.current);
     setMi(i);
     setRun(null);
@@ -334,11 +335,17 @@ export default function Workbench({
 
           <div className="wb-prog-head">
             <b>Program</b>
-            <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => setProgram(program.slice(0, -1))}>
+            <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => {
+              play('urung');
+              setProgram(program.slice(0, -1));
+            }}>
               <PixelIcon name="undo" size={14} />
               Urungkan
             </button>
-            <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => setProgram([])}>
+            <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => {
+              play('urung');
+              setProgram([]);
+            }}>
               <PixelIcon name="reset" size={14} />
               Kosongkan
             </button>

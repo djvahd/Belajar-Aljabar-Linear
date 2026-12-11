@@ -1,4 +1,5 @@
 import { progress } from '../lib/progressClient';
+import { play } from '../lib/sfx';
 
 type Mode = 'materi' | 'cek';
 const MODES: Mode[] = ['materi', 'cek'];
@@ -162,6 +163,7 @@ function init(root: HTMLElement): void {
     const firstTry = quiz.filter((el) => steps[el.dataset.ex!]?.firstTry).length;
     awardLine.textContent = `${firstTry} dari ${quiz.length} soal benar di percobaan pertama. XP-nya sudah masuk.`;
     finished = true;
+    play('cekSelesai');
     render();
     window.scrollTo({ top: 0 });
   });
