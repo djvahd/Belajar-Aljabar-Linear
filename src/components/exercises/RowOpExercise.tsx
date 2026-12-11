@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { parseNumber } from '../../lib/checker';
 import { applyRowOp, isRef, isRref, toFraction, type Matrix, type RowOp } from '../../lib/matrix';
 import PixelIcon from '../PixelIcon';
+import { play } from '../../lib/sfx';
 import ExerciseFrame from './ExerciseFrame';
 import MatrixView from './MatrixView';
 import { useExercise } from './useExercise';
@@ -58,7 +59,9 @@ export default function RowOpExercise({ id, prompt, start, goal, augmented, hint
       setOps([...ops, op]);
       setError('');
       if (reached(next)) ex.submit('correct');
+      else play('langkah', { n: ops.length });
     } catch (e) {
+      play('salah');
       setError(e instanceof Error ? `${e.message}. Nomor baris dimulai dari 1.` : 'Operasi tidak sah.');
     }
   }
