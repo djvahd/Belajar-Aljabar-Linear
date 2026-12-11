@@ -1,0 +1,4 @@
+# File di /_astro namanya memuat hash isi, jadi aman disimpan selamanya.
+# Tanpa ini setiap pindah halaman menunggu revalidasi CSS, JS, dan font ke server.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
