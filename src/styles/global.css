@@ -769,3 +769,8 @@ html, body, * { scrollbar-width: none; }
 .pixel-outer[data-painted] .pixel-stage > canvas, .pixel-outer[data-painted] .pixel-actors { animation: adegan-masuk 0.35s linear both; }
 @keyframes adegan-masuk { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pixel-outer[data-painted] .pixel-stage > canvas, .pixel-outer[data-painted] .pixel-actors { animation: none; } }
+
+/* Beranda pada kunjungan berikutnya: judul, pintu, dan kartu misi ikut menunggu latar selesai digambar, lalu semuanya memudar masuk serempak. */
+.seen .title-screen:has(.pixel-outer:not([data-painted])) :is(.title-copy, .quest) { opacity: 0; }
+.seen .title-screen:has(.pixel-outer[data-painted]) :is(.title-copy, .quest) { animation: adegan-masuk 0.35s linear both; }
+@media (prefers-reduced-motion: reduce) { .seen .title-screen:has(.pixel-outer[data-painted]) :is(.title-copy, .quest) { animation: none; } }
