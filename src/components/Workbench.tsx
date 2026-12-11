@@ -7,6 +7,7 @@ import HitungPanel, { type Result } from './HitungPanel';
 import HintButton from './HintButton';
 import PixelIcon from './PixelIcon';
 import { openHint } from '../lib/hints';
+import { play } from '../lib/sfx';
 import { progress, useProgress } from '../lib/progressClient';
 import { worldOf } from '../lib/story';
 import NpcSprite from './NpcSprite';
@@ -142,8 +143,10 @@ export default function Workbench({
     setRun(null);
     setResult(null);
   };
-  const addBlock = (type: Kind) =>
+  const addBlock = (type: Kind) => {
+    play('klik');
     setProgram([...program, { key: nextKey.current++, type, i: type === 'add' ? Math.min(1, rows - 1) : 0, j: type === 'add' ? 0 : 1, k: type === 'add' ? '-1' : '1' }]);
+  };
   const editBlock = (key: number, patch: Partial<Block>) => setProgram(program.map((b) => (b.key === key ? { ...b, ...patch } : b)));
 
   const pick = (i: number) => {
@@ -167,6 +170,7 @@ export default function Workbench({
       }
       states.push(applyRowOp(states[states.length - 1], op));
     }
+    play('klik');
     setTries((t) => t + 1);
     setResult(null);
     setRun({ at: 0, states, error });
@@ -183,7 +187,10 @@ export default function Workbench({
   useEffect(() => {
     if (!run || mission.kind !== 'obe') return;
     if (run.at < run.states.length - 1) {
-      timer.current = window.setTimeout(() => setRun({ ...run, at: run.at + 1 }), reduced ? 0 : STEP_MS);
+      timer.current = window.setTimeout(() => {
+        if (!reduced) play('langkah', { n: run.at });
+        setRun({ ...run, at: run.at + 1 });
+      }, reduced ? 0 : STEP_MS);
       return () => window.clearTimeout(timer.current);
     }
     if (result) return;
@@ -214,10 +221,16 @@ export default function Workbench({
     });
   }, [run, result]);
 
+  // Hasil misi (Jalankan atau isian jawaban): ting sebanyak bintang, atau nada turun bila belum tepat.
+  useEffect(() => {
+    if (result) play(result.ok ? 'bintang' : 'salah', { n: result.stars });
+  }, [result]);
+
   // Semua misi beres: level selesai.
   useEffect(() => {
     if (!allSolved || award !== null || state.lessons[lessonId]) return;
     const res = progress.completeLesson(lessonId);
+    play('dunia', { delay: 0.5 });
     setAward(res.xp > 0 ? `Dunia selesai! Bonus +${res.xp} XP dan lencana baru.` : 'Lampu jendela warga menyala.');
   }, [allSolved]);
 
@@ -225,7 +238,11 @@ export default function Workbench({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest('input, select, textarea');
-      if (!typing && e.key.toLowerCase() === 'h' && mission.hint) setHint((h) => (h ? false : openHint(mission.id)));
+      if (!typing && e.key.toLowerCase() === 'h' && mission.hint) setHint((h) => {
+        const open = h ? false : openHint(mission.id);
+        if (open) play('petunjuk');
+        return open;
+      });
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) start();
     };
     window.addEventListener('keydown', onKey);

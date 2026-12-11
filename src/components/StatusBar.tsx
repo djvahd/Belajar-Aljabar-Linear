@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { levelOf } from '../lib/level';
 import { progress, useProgress } from '../lib/progressClient';
 import PixelIcon from './PixelIcon';
+import { installNavSounds, play } from '../lib/sfx';
+import SoundToggle from './SoundToggle';
 
 /** HUD di header: level, bilah XP, dan streak. Memberi tahu bila progres tidak bisa disimpan. */
 export default function StatusBar() {
@@ -9,7 +11,10 @@ export default function StatusBar() {
   const [mounted, setMounted] = useState(false);
   const [toast, setToast] = useState<number | null>(null);
   const lastLevel = useRef<number | null>(null);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    installNavSounds();
+  }, []);
 
   const { level, into, per } = levelOf(state.xp);
   const unsaved = mounted && !progress.isPersistent();
@@ -19,6 +24,7 @@ export default function StatusBar() {
     if (!mounted) return;
     if (lastLevel.current !== null && level > lastLevel.current) {
       setToast(level);
+      play('levelup');
       const t = setTimeout(() => setToast(null), 3500);
       lastLevel.current = level;
       return () => clearTimeout(t);
@@ -47,6 +53,7 @@ export default function StatusBar() {
         <PixelIcon name="flame" size={16} className="c-orange" />
         <span aria-label={`streak ${state.streak.count} hari`}>{state.streak.count}</span>
       </span>
+      <SoundToggle />
       {toast !== null && (
         <div className="levelup" role="status">
           <PixelIcon name="star" size={20} className="c-yellow" /> LEVEL UP! Kamu naik ke level {toast}

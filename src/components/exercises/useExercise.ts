@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CheckResult } from '../../lib/checker';
 import { progress } from '../../lib/progressClient';
+import { play } from '../../lib/sfx';
 
 export type Status = 'idle' | 'wrong' | 'invalid' | 'correct';
 
@@ -24,15 +25,19 @@ export function useExercise(id: string) {
   /** Terima hasil pengecekan. 'correct' memberi XP satu kali. */
   function submit(result: CheckResult): void {
     if (result === 'invalid') {
+      play('salah');
       setStatus('invalid');
       return;
     }
     if (result === 'wrong') {
       setAttempts((a) => a + 1);
+      play('salah');
       setStatus('wrong');
       return;
     }
     const award = progress.awardStep(id, attempts === 0);
+    play('benar');
+    if (award.xp > 0) play('koin', { delay: 0.22 });
     setGained(award.xp);
     setStatus('correct');
   }

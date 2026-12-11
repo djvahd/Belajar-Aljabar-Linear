@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { openHint } from '../../lib/hints';
+import { play } from '../../lib/sfx';
 import HintButton from '../HintButton';
 import PixelIcon, { type IconName } from '../PixelIcon';
 import { Rich } from '../Rich';
@@ -48,7 +49,11 @@ export default function ExerciseFrame({
       const el = box.current;
       if (!el || el.offsetParent === null || e.ctrlKey || e.metaKey || e.altKey) return;
       const typing = (e.target as HTMLElement).closest('input, textarea, select');
-      if (!typing && e.key.toLowerCase() === 'h' && hint && status !== 'correct') setShowHint((s) => (s ? false : openHint(hintId)));
+      if (!typing && e.key.toLowerCase() === 'h' && hint && status !== 'correct') setShowHint((s) => {
+        const open = s ? false : openHint(hintId);
+        if (open) play('petunjuk');
+        return open;
+      });
       // Enter memeriksa saat fokus di dalam latihan ini (bukan di tombol, yang sudah punya Enter sendiri) atau tidak di mana pun.
       const target = e.target as HTMLElement;
       const here = el.contains(target) ? !target.closest('button, a, select, textarea') : target === document.body;
