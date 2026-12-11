@@ -700,22 +700,23 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 @view-transition { navigation: auto; }
 .site-header { view-transition-name: site-header; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
-html:active-view-transition-type(geser-kiri)::view-transition-old(root) { animation: vt-out-kiri 0.35s ease-in both; }
-html:active-view-transition-type(geser-kiri)::view-transition-new(root) { animation: vt-in-kanan 0.35s ease-out both; }
-html:active-view-transition-type(geser-kanan)::view-transition-old(root) { animation: vt-out-kanan 0.35s ease-in both; }
-html:active-view-transition-type(geser-kanan)::view-transition-new(root) { animation: vt-in-kiri 0.35s ease-out both; }
+html:active-view-transition-type(geser-kiri)::view-transition-old(root) { animation: vt-pudar-keluar 0.3s linear both, vt-gerak-keluar-kiri 0.3s ease-in both; }
+html:active-view-transition-type(geser-kiri)::view-transition-new(root) { animation: vt-pudar-masuk 0.3s linear both, vt-gerak-masuk-kanan 0.3s ease-out both; }
+html:active-view-transition-type(geser-kanan)::view-transition-old(root) { animation: vt-pudar-keluar 0.3s linear both, vt-gerak-keluar-kanan 0.3s ease-in both; }
+html:active-view-transition-type(geser-kanan)::view-transition-new(root) { animation: vt-pudar-masuk 0.3s linear both, vt-gerak-masuk-kiri 0.3s ease-out both; }
 /* Fade silang: halaman lama dan baru memudar bersamaan dengan kurva halus, tanpa jeda gelap di tengah. */
-html:active-view-transition-type(pudar)::view-transition-old(root) { animation: vt-pudar-keluar 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
-html:active-view-transition-type(pudar)::view-transition-new(root) { animation: vt-pudar-masuk 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+html:active-view-transition-type(pudar)::view-transition-old(root) { animation: vt-pudar-keluar 0.45s linear both; }
+html:active-view-transition-type(pudar)::view-transition-new(root) { animation: vt-pudar-masuk 0.45s linear both; }
 @keyframes vt-pudar-keluar { to { opacity: 0; } }
 @keyframes vt-pudar-masuk { from { opacity: 0; } }
 /* Beranda tanpa animasi masuk tetap muncul memudar, juga di browser tanpa view transitions. */
 .seen:not(.vt) .title-screen { animation: vt-pudar-masuk 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .seen .title-screen { animation: none; } }
-@keyframes vt-out-kiri { to { transform: translateX(-6%); opacity: 0; } }
-@keyframes vt-out-kanan { to { transform: translateX(6%); opacity: 0; } }
-@keyframes vt-in-kanan { from { transform: translateX(6%); opacity: 0; } }
-@keyframes vt-in-kiri { from { transform: translateX(-6%); opacity: 0; } }
+/* Memudar dan bergeser dipisah: kecerahan linear di kedua sisi supaya jumlahnya selalu penuh (tidak ada kedip gelap), geser tetap memakai easing. */
+@keyframes vt-gerak-keluar-kiri { to { translate: -3% 0; } }
+@keyframes vt-gerak-keluar-kanan { to { translate: 3% 0; } }
+@keyframes vt-gerak-masuk-kanan { from { translate: 3% 0; } }
+@keyframes vt-gerak-masuk-kiri { from { translate: -3% 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* Scrollbar disembunyikan di seluruh situs; halaman tetap bisa digulir dengan roda, sentuh, dan keyboard. */
@@ -762,3 +763,9 @@ html, body, * { scrollbar-width: none; }
 @media (min-width: 481px) and (max-width: 820px) {
   .nav { padding-inline: max(0.4rem, calc((100% - 34rem) / 2)); }
 }
+
+/* Adegan (latar dan karakter) tampil bersamaan: disembunyikan sampai kanvas selesai digambar, lalu memudar masuk. */
+.pixel-outer:not([data-painted]) .pixel-stage > canvas, .pixel-outer:not([data-painted]) .pixel-actors { opacity: 0; }
+.pixel-outer[data-painted] .pixel-stage > canvas, .pixel-outer[data-painted] .pixel-actors { animation: adegan-masuk 0.35s linear both; }
+@keyframes adegan-masuk { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pixel-outer[data-painted] .pixel-stage > canvas, .pixel-outer[data-painted] .pixel-actors { animation: none; } }

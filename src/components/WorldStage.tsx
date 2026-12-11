@@ -119,6 +119,7 @@ function PixelStage({
       }
     }
     ctx.putImageData(img, 0, 0);
+    outer.current?.setAttribute('data-painted', '');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Bintang berkedip dan rumput bergoyang, sekitar 8 bingkai per detik supaya terasa seperti pixel art.
     const amb = findAmbient(rows, (ch) => (palette[ch] ? rgb(palette[ch]) : null));
