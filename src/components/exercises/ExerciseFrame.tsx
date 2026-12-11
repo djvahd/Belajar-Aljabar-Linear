@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { openHint } from '../../lib/hints';
 import { play } from '../../lib/sfx';
 import HintButton from '../HintButton';
 import PixelIcon, { type IconName } from '../PixelIcon';
@@ -41,7 +40,6 @@ export default function ExerciseFrame({
 }: Props) {
   const [showHint, setShowHint] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const hintId = `${prompt}|${hint ?? ''}`;
 
   // Tombol pintas hanya untuk latihan yang sedang tampil: H untuk petunjuk, Enter untuk periksa.
   useEffect(() => {
@@ -50,9 +48,8 @@ export default function ExerciseFrame({
       if (!el || el.offsetParent === null || e.ctrlKey || e.metaKey || e.altKey) return;
       const typing = (e.target as HTMLElement).closest('input, textarea, select');
       if (!typing && e.key.toLowerCase() === 'h' && hint && status !== 'correct') setShowHint((s) => {
-        const open = s ? false : openHint(hintId);
-        if (open) play('petunjuk');
-        return open;
+        if (!s) play('petunjuk');
+        return !s;
       });
       // Enter memeriksa saat fokus di dalam latihan ini (bukan di tombol, yang sudah punya Enter sendiri) atau tidak di mana pun.
       const target = e.target as HTMLElement;
@@ -78,7 +75,7 @@ export default function ExerciseFrame({
       <div>{children}</div>
 
       <div className="exercise-actions">
-        {hint && status !== 'correct' && <HintButton id={hintId} shown={showHint} onChange={setShowHint} />}
+        {hint && status !== 'correct' && <HintButton shown={showHint} onChange={setShowHint} />}
         {onCheck && (
           <button type="button" className="btn btn-primary action-main" onClick={onCheck} disabled={status === 'correct'}>
             <PixelIcon name={checkIcon} size={16} />

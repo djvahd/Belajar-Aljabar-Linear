@@ -344,6 +344,12 @@ body.immersive .lesson { grid-template-columns: minmax(0, 960px); }
 .actor-body { animation: npc-idle 1.6s steps(1) infinite; }
 .actor[data-who='npc'] .actor-body { animation-duration: 1.9s; }
 .actor[data-happy='true'] .actor-body { animation: mini-hop 1.6s steps(1) infinite; }
+/* Jawaban salah: Vektor sedikit merunduk. Petunjuk dibuka: lampu muncul dan berkedip pelan di atas kepalanya. */
+.actor[data-sad='true'] .actor-body { transform: translateY(1px); }
+.actor-idea { animation: ide-muncul 0.3s steps(3) both, ide-kedip 1.2s steps(1) 0.3s infinite; }
+@keyframes ide-muncul { from { opacity: 0; transform: translateY(3px); } }
+@keyframes ide-kedip { 50% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .actor-idea { animation: none; } }
 .actor.walking .actor-body { animation: walk-bob 0.2s steps(1) infinite; }
 @keyframes npc-idle { 50% { transform: translateY(-1px); } }
 @keyframes walk-bob { 50% { transform: translateY(-1px); } }
@@ -469,7 +475,6 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .exercise-actions .btn, .step-nav .btn { min-width: 11rem; }
 .step-nav [data-next] { margin-left: auto; }
 .wb-actions:only-child { grid-column: 1 / -1; }
-.hint-btn .hint-left { font-size: 0.75rem; color: var(--muted); }
 /* Isi tombol seragam: label 1rem tebal, ikon 1em, badge dan keterangan kecil 0.75rem. */
 .btn .pxicon { width: 1em; height: 1em; flex: none; }
 .hint-btn[aria-pressed='true'] { border-color: var(--yellow); color: var(--yellow); }

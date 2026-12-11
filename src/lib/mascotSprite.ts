@@ -1,6 +1,6 @@
 import { parseSprite, type Px } from './pixel';
 
-export type Mood = 'semangat' | 'senang' | 'bingung' | 'tidur' | 'pusing';
+export type Mood = 'semangat' | 'senang' | 'bingung' | 'tidur' | 'pusing' | 'sedih';
 
 /** Kanvas penuh 26x24 piksel; kepala 16x15 di (10,0), ekor di kiri bawah. */
 export const CANVAS = { w: 26, h: 24 } as const;
@@ -16,6 +16,7 @@ export const PALETTE: Record<string, string> = {
   W: '#fbfbfb', // putih
   w: '#d4d8c8', // bayangan bulu putih
   t: '#d9453d', // lidah
+  a: '#7ec8ff', // air mata
 };
 
 /**
@@ -111,6 +112,13 @@ export const MOODS: Record<Mood, MoodParts> = {
     mouth: [px(7, 13, 't')],
     extra: [],
   },
+  sedih: {
+    // Mata turun satu baris, alis miring ke luar, dan setetes air mata.
+    open: [...box(4, 9, 2, 2), ...box(10, 9, 2, 2), px(4, 9, 'W'), px(10, 9, 'W')],
+    shut: [px(4, 10), px(5, 10), px(10, 10), px(11, 10)],
+    mouth: [],
+    extra: [px(3, 8), px(4, 8), px(5, 7), px(10, 7), px(11, 8), px(12, 8), px(4, 11, 'a')],
+  },
 };
 
 /** Piksel kepala tanpa telinga kanan, supaya telinga kanan bisa berkedut sendiri. */
@@ -121,13 +129,18 @@ export const EAR_R_PX = headAll.filter(isRightEar);
 export const BODY_PX = parseSprite(BODY_ROWS, PALETTE);
 export const TAIL_PX = parseSprite(TAIL_ROWS, PALETTE);
 
-/** Vektor utuh untuk adegan cerita: ekor, badan, kepala, dan mata semangat, warnanya sudah jadi. */
-export const SCENE_PX: Px[] = [
-  ...TAIL_PX,
-  ...BODY_PX,
-  ...headAll.map((p) => ({ ...p, x: p.x + HEAD_AT.x, y: p.y + HEAD_AT.y })),
-  ...MOODS.semangat.open.map((p) => ({ x: p.x + HEAD_AT.x, y: p.y + HEAD_AT.y, c: PALETTE[p.c] ?? p.c })),
-];
+/** Vektor utuh untuk adegan cerita: ekor, badan, kepala, dan wajah sesuai mood, warnanya sudah jadi. */
+export function scenePx(mood: Mood = 'semangat'): Px[] {
+  const { open, extra } = MOODS[mood];
+  return [
+    ...TAIL_PX,
+    ...BODY_PX,
+    ...headAll.map((p) => ({ ...p, x: p.x + HEAD_AT.x, y: p.y + HEAD_AT.y })),
+    ...[...open, ...extra].map((p) => ({ x: p.x + HEAD_AT.x, y: p.y + HEAD_AT.y, c: PALETTE[p.c] ?? p.c })),
+  ];
+}
+export const SCENE_PX = scenePx();
+export const SCENE_SAD_PX = scenePx('sedih');
 
 /** Huruf "z" 3x5 untuk adegan tidur. */
 export const Z_PX = parseSprite(['###', '..#', '.#.', '#..', '###'], { '#': '#b69cff' });
