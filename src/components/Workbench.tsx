@@ -12,6 +12,8 @@ import { worldOf } from '../lib/story';
 import NpcSprite from './NpcSprite';
 import { Rich } from './Rich';
 import WorldStage from './WorldStage';
+import SoundToggle from './SoundToggle';
+import MusicToggle from './MusicToggle';
 
 export type { Mission } from '../lib/missions';
 
@@ -316,6 +318,11 @@ export default function Workbench({
           <span>Baca materi</span>
         </a>
         <span className="wb-xp">★ {state.xp}</span>
+        {/* Header situs disembunyikan di halaman misi, jadi tombol suara dan musik ada di sini. */}
+        <span className="wb-audio">
+          <SoundToggle />
+          <MusicToggle />
+        </span>
       </header>
 
       <div className="wb-body">

@@ -4,6 +4,8 @@ import { progress, useProgress } from '../lib/progressClient';
 import PixelIcon from './PixelIcon';
 import { installNavSounds, play } from '../lib/sfx';
 import SoundToggle from './SoundToggle';
+import MusicToggle from './MusicToggle';
+import { installMusic } from '../lib/music';
 
 /** HUD di header: level, bilah XP, dan streak. Memberi tahu bila progres tidak bisa disimpan. */
 export default function StatusBar() {
@@ -15,6 +17,7 @@ export default function StatusBar() {
   useEffect(() => {
     setMounted(true);
     installNavSounds();
+    installMusic();
   }, []);
 
   const { level, into, per } = levelOf(state.xp);
@@ -63,6 +66,7 @@ export default function StatusBar() {
         <span aria-label={`streak ${state.streak.count} hari`}>{state.streak.count}</span>
       </span>
       <SoundToggle />
+      <MusicToggle />
       {toast !== null && (
         <div className="levelup" role="status">
           <PixelIcon name="star" size={20} className="c-yellow" /> LEVEL UP! Kamu naik ke level {toast}
