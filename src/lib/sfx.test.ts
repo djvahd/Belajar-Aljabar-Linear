@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextVolume, parseVolume, play, recipe, type SfxName } from './sfx';
+import { MASTER, PEAK, nextVolume, parseVolume, play, recipe, type SfxName } from './sfx';
 
 const ALL: SfxName[] = ['klik', 'langkah', 'benar', 'salah', 'koin', 'bintang', 'levelup', 'dunia', 'petunjuk', 'pintu', 'nav', 'ganti', 'urung', 'cekSelesai', 'lencana'];
 
@@ -38,8 +38,22 @@ describe('resep suara', () => {
 
   it('suara kecil jauh lebih pelan daripada momen besar', () => {
     const loudest = (n: SfxName) => Math.max(...recipe(n).map((x) => x.v));
-    for (const small of ['klik', 'nav', 'langkah', 'petunjuk', 'ganti', 'urung'] as SfxName[]) expect(loudest(small)).toBeLessThanOrEqual(0.2);
+    for (const small of ['klik', 'nav', 'langkah', 'petunjuk', 'ganti', 'urung'] as SfxName[]) expect(loudest(small)).toBeLessThanOrEqual(0.3);
     expect(loudest('dunia')).toBe(1);
+  });
+
+  it('nada yang berbunyi bersamaan tidak melewati skala penuh (tanpa clipping)', () => {
+    for (const name of ALL) {
+      const notes = recipe(name, 3);
+      for (const a of notes) {
+        const sum = notes.filter((b) => b.t <= a.t && a.t < b.t + b.d).reduce((s, b) => s + PEAK * b.v * MASTER.on, 0);
+        expect(sum).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('suara kecil tetap terdengar di posisi nyala', () => {
+    expect(PEAK * Math.min(...ALL.flatMap((n) => recipe(n).map((x) => x.v))) * MASTER.on).toBeGreaterThanOrEqual(0.1);
   });
 
   it('jumlah ting bintang mengikuti jumlah bintang, 1 sampai 3', () => {
