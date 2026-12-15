@@ -365,8 +365,8 @@ export function installMusic(): void {
   const onGesture = () => {
     if (!started) tryStart();
   };
-  window.addEventListener('pointerdown', onGesture, { capture: true });
-  window.addEventListener('keydown', onGesture, { capture: true });
+  // Mouse memberi izin audio saat ditekan (pointerdown); sentuhan baru saat dilepas (pointerup/touchend).
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(type, onGesture, { capture: true });
 
   // Sebelum pindah halaman: simpan posisi dan mulai fade out, supaya tidak putus mendadak.
   document.addEventListener(
