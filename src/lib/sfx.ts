@@ -10,7 +10,7 @@ export type SfxName = 'klik' | 'langkah' | 'benar' | 'salah' | 'koin' | 'bintang
 
 export const VOLUME_KEY = 'bal-suara';
 const VOLUMES: readonly Volume[] = ['on', 'low', 'off'];
-const MASTER: Record<Volume, number> = { on: 0.5, low: 0.18, off: 0 };
+export const MASTER: Record<Volume, number> = { on: 1, low: 0.35, off: 0 };
 
 /** Baca pilihan volume tersimpan. Belum pernah memilih: bisu bila pengguna meminta gerak dikurangi. */
 export function parseVolume(raw: string | null, reducedMotion: boolean): Volume {
@@ -36,38 +36,38 @@ const motif = (base: number, step: number, v: number, w: OscillatorType = 'squar
 export function recipe(name: SfxName, n = 0): Note[] {
   switch (name) {
     case 'klik':
-      return [{ f: N.C6, t: 0, d: 0.04, w: 'square', v: 0.12 }];
+      return [{ f: N.C6, t: 0, d: 0.04, w: 'square', v: 0.24 }];
     case 'nav':
-      return [{ f: N.G5, t: 0, d: 0.035, w: 'triangle', v: 0.1 }];
+      return [{ f: N.G5, t: 0, d: 0.035, w: 'triangle', v: 0.2 }];
     case 'langkah':
-      return [{ f: SCALE[Math.max(0, n) % SCALE.length], t: 0, d: 0.05, w: 'triangle', v: 0.14 }];
+      return [{ f: SCALE[Math.max(0, n) % SCALE.length], t: 0, d: 0.05, w: 'triangle', v: 0.28 }];
     case 'petunjuk':
       return [
-        { f: N.G6, t: 0, d: 0.06, w: 'triangle', v: 0.16 },
-        { f: N.C7, t: 0.06, d: 0.12, w: 'triangle', v: 0.12 },
+        { f: N.G6, t: 0, d: 0.06, w: 'triangle', v: 0.3 },
+        { f: N.C7, t: 0.06, d: 0.12, w: 'triangle', v: 0.24 },
       ];
     case 'benar':
       return [
-        { f: N.E6, t: 0, d: 0.07, w: 'square', v: 0.35 },
-        { f: N.G6, t: 0.07, d: 0.14, w: 'square', v: 0.35 },
+        { f: N.E6, t: 0, d: 0.07, w: 'square', v: 0.52 },
+        { f: N.G6, t: 0.07, d: 0.14, w: 'square', v: 0.52 },
       ];
     case 'salah':
       return [
-        { f: N.E5, t: 0, d: 0.09, w: 'triangle', v: 0.3 },
-        { f: N.C5, t: 0.09, d: 0.16, w: 'triangle', v: 0.3 },
+        { f: N.E5, t: 0, d: 0.09, w: 'triangle', v: 0.45 },
+        { f: N.C5, t: 0.09, d: 0.16, w: 'triangle', v: 0.45 },
       ];
     case 'koin':
       return [
-        { f: N.G6, t: 0, d: 0.05, w: 'square', v: 0.25 },
-        { f: N.C7, t: 0.05, d: 0.16, w: 'square', v: 0.22 },
+        { f: N.G6, t: 0, d: 0.05, w: 'square', v: 0.38 },
+        { f: N.C7, t: 0.05, d: 0.16, w: 'square', v: 0.33 },
       ];
     case 'ganti':
       return [
-        { f: N.D6, t: 0, d: 0.04, w: 'square', v: 0.14 },
-        { f: N.G6, t: 0.04, d: 0.06, w: 'square', v: 0.14 },
+        { f: N.D6, t: 0, d: 0.04, w: 'square', v: 0.28 },
+        { f: N.G6, t: 0.04, d: 0.06, w: 'square', v: 0.28 },
       ];
     case 'urung':
-      return [{ f: N.G5, to: N.E5, t: 0, d: 0.06, w: 'triangle', v: 0.1 }];
+      return [{ f: N.G5, to: N.E5, t: 0, d: 0.06, w: 'triangle', v: 0.2 }];
     case 'cekSelesai':
       return [...motif(N.C6, 0.09, 0.6), { f: N.C7, t: 0.3, d: 0.3, w: 'square', v: 0.75 }];
     case 'lencana':
@@ -77,7 +77,7 @@ export function recipe(name: SfxName, n = 0): Note[] {
         ...[N.E7, N.C7, N.E7].map((f, i) => ({ f, t: 0.24 + i * 0.05, d: 0.04, w: 'triangle' as const, v: 0.4 })),
       ];
     case 'pintu':
-      return [{ f: N.C5, to: N.G6, t: 0, d: 0.16, w: 'square', v: 0.25 }];
+      return [{ f: N.C5, to: N.G6, t: 0, d: 0.16, w: 'square', v: 0.38 }];
     case 'bintang': {
       const tings = [N.C6, N.E6, N.G6].slice(0, Math.min(3, Math.max(1, n)));
       return tings.map((f, i) => ({ f, t: i * 0.14, d: 0.12, w: 'square' as const, v: 0.45 }));
@@ -98,8 +98,8 @@ export function recipe(name: SfxName, n = 0): Note[] {
 }
 
 const BIG: ReadonlySet<SfxName> = new Set(['levelup', 'dunia', 'cekSelesai', 'lencana']);
-// Tingkat dasar satu nada; gelombang kotak sudah keras, jadi jauh di bawah 1.
-const PEAK = 0.22;
+// Tingkat dasar satu nada. Nada yang bertumpuk di satu resep dijaga jumlahnya di bawah 1 (lihat tes), dan limiter di ujung rantai menahan sisanya.
+export const PEAK = 0.55;
 
 function storage(): Storage | null {
   try {
@@ -123,6 +123,7 @@ function initialVolume(): Volume {
 let volume: Volume | null = null;
 const listeners = new Set<() => void>();
 let ctx: AudioContext | null = null;
+let bus: AudioNode | null = null;
 let active: { osc: OscillatorNode; g: GainNode; start: number; end: number }[] = [];
 // Selama fanfare dunia berbunyi, suara lain (termasuk naik level) tidak ikut menumpuk.
 let duniaUntil = 0;
@@ -161,6 +162,17 @@ export function play(name: SfxName, opts: { n?: number; delay?: number } = {}): 
   if (ua && !ua.hasBeenActive) return;
   try {
     ctx ??= new AudioContext();
+    if (!bus) {
+      // Limiter pengaman: suara yang bertumpuk tidak pecah (clipping).
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -3;
+      lim.knee.value = 0;
+      lim.ratio.value = 20;
+      lim.attack.value = 0.002;
+      lim.release.value = 0.08;
+      lim.connect(ctx.destination);
+      bus = lim;
+    }
     if (ctx.state === 'suspended') void ctx.resume();
     const now = ctx.currentTime + 0.005 + (opts.delay ?? 0);
     active = active.filter((a) => a.end > ctx!.currentTime);
@@ -189,7 +201,7 @@ export function play(name: SfxName, opts: { n?: number; delay?: number } = {}): 
       g.gain.linearRampToValueAtTime(peak, start + 0.005);
       g.gain.setValueAtTime(peak, Math.max(start + 0.005, end - 0.03));
       g.gain.linearRampToValueAtTime(0, end);
-      osc.connect(g).connect(ctx.destination);
+      osc.connect(g).connect(bus);
       osc.start(start);
       osc.stop(end + 0.02);
       active.push({ osc, g, start, end: end + 0.02 });
