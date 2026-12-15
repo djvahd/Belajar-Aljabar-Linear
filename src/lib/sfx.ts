@@ -32,8 +32,8 @@ const SCALE = [N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6, N.C7];
 const motif = (base: number, step: number, v: number, w: OscillatorType = 'square'): Note[] =>
   [1, 1.25992, 1.49831].map((r, i) => ({ f: base * r, t: i * step, d: step * 0.9, w, v }));
 
-// Suara kecil sekitar 18 dB di bawah suara besar (0.125 lawan 1), sesuai rencana dinamika.
-export function recipe(name: SfxName, n = 0): Note[] {
+/** Bentuk dan isi nada tiap efek, sebelum disetarakan kekerasannya. */
+function raw(name: SfxName, n = 0): Note[] {
   switch (name) {
     case 'klik':
       return [{ f: N.C6, t: 0, d: 0.04, w: 'square', v: 0.24 }];
@@ -97,9 +97,25 @@ export function recipe(name: SfxName, n = 0): Note[] {
   }
 }
 
+/** Kekerasan efektif relatif terhadap gelombang kotak: triangle terdengar sekitar 4,8 dB lebih pelan (RMS 1/akar 3). */
+export const WAVE_LOUDNESS: Partial<Record<OscillatorType, number>> = { square: 1, triangle: 1 / Math.sqrt(3) };
+const loud = (x: Note) => x.v * (WAVE_LOUDNESS[x.w] ?? 1);
+
+/**
+ * Resep efek, disetarakan: nada paling keras di tiap efek dibuat sama kerasnya untuk semua efek,
+ * jadi klik dan fanfare sama-sama terdengar jelas. Perbandingan nada di dalam satu efek tetap.
+ */
+export function recipe(name: SfxName, n = 0): Note[] {
+  const notes = raw(name, n);
+  const top = Math.max(...notes.map(loud));
+  // Target = kekerasan triangle penuh, supaya efek yang hanya triangle tetap muat (v paling besar 1).
+  const k = (WAVE_LOUDNESS.triangle ?? 1) / top;
+  return notes.map((x) => ({ ...x, v: Math.min(1, x.v * k) }));
+}
+
 const BIG: ReadonlySet<SfxName> = new Set(['levelup', 'dunia', 'cekSelesai', 'lencana']);
 // Tingkat dasar satu nada. Nada yang bertumpuk di satu resep dijaga jumlahnya di bawah 1 (lihat tes), dan limiter di ujung rantai menahan sisanya.
-export const PEAK = 0.55;
+export const PEAK = 0.8;
 
 function storage(): Storage | null {
   try {

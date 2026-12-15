@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MASTER, PEAK, nextVolume, parseVolume, play, recipe, type SfxName } from './sfx';
+import { MASTER, PEAK, WAVE_LOUDNESS, nextVolume, parseVolume, play, recipe, type SfxName } from './sfx';
 
 const ALL: SfxName[] = ['klik', 'langkah', 'benar', 'salah', 'koin', 'bintang', 'levelup', 'dunia', 'petunjuk', 'pintu', 'nav', 'ganti', 'urung', 'cekSelesai', 'lencana'];
 
@@ -36,10 +36,10 @@ describe('resep suara', () => {
     }
   });
 
-  it('suara kecil jauh lebih pelan daripada momen besar', () => {
-    const loudest = (n: SfxName) => Math.max(...recipe(n).map((x) => x.v));
-    for (const small of ['klik', 'nav', 'langkah', 'petunjuk', 'ganti', 'urung'] as SfxName[]) expect(loudest(small)).toBeLessThanOrEqual(0.3);
-    expect(loudest('dunia')).toBe(1);
+  it('semua efek sama kerasnya', () => {
+    const loudest = (n: SfxName) => Math.max(...recipe(n, 3).map((x) => x.v * (WAVE_LOUDNESS[x.w] ?? 1)));
+    const target = loudest('klik');
+    for (const name of ALL) expect(loudest(name)).toBeCloseTo(target, 5);
   });
 
   it('nada yang berbunyi bersamaan tidak melewati skala penuh (tanpa clipping)', () => {
