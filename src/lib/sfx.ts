@@ -154,6 +154,32 @@ export function useVolume(): Volume {
   );
 }
 
+/**
+ * AudioContext dan limiter bersama untuk efek suara dan musik. Dibuat sekali, saat pertama dibutuhkan.
+ * Limiter pengaman: suara yang bertumpuk tidak pecah (clipping).
+ */
+export function getAudio(): { ctx: AudioContext; bus: AudioNode } | null {
+  if (typeof window === 'undefined' || !('AudioContext' in window)) return null;
+  if (!ctx) {
+    ctx = new AudioContext();
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.08;
+    lim.connect(ctx.destination);
+    bus = lim;
+  }
+  return { ctx, bus: bus! };
+}
+
+const sfxListeners = new Set<() => void>();
+/** Dipanggil tiap efek berbunyi; musik memakainya untuk mengecil sebentar (ducking). */
+export function onSfx(fn: () => void): void {
+  sfxListeners.add(fn);
+}
+
 /** Putar satu efek. Diam bila dibisukan, di server, atau sebelum pengguna pernah berinteraksi dengan halaman. */
 export function play(name: SfxName, opts: { n?: number; delay?: number } = {}): void {
   const master = MASTER[getVolume()];
@@ -161,19 +187,11 @@ export function play(name: SfxName, opts: { n?: number; delay?: number } = {}): 
   const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
   if (ua && !ua.hasBeenActive) return;
   try {
-    ctx ??= new AudioContext();
-    if (!bus) {
-      // Limiter pengaman: suara yang bertumpuk tidak pecah (clipping).
-      const lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -3;
-      lim.knee.value = 0;
-      lim.ratio.value = 20;
-      lim.attack.value = 0.002;
-      lim.release.value = 0.08;
-      lim.connect(ctx.destination);
-      bus = lim;
-    }
+    const audio = getAudio();
+    if (!audio) return;
+    const { ctx, bus } = audio;
     if (ctx.state === 'suspended') void ctx.resume();
+    sfxListeners.forEach((fn) => fn());
     const now = ctx.currentTime + 0.005 + (opts.delay ?? 0);
     active = active.filter((a) => a.end > ctx!.currentTime);
     if (name !== 'dunia' && ctx.currentTime < duniaUntil) return;

@@ -425,6 +425,7 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .wb-segs i[data-on='true'] { background: var(--orange); }
 .wb-segs i[data-cur='true'] { outline: 2px solid var(--orange); outline-offset: 1px; }
 .wb-xp { margin-left: auto; font-weight: 700; color: var(--yellow); }
+.wb-audio { display: flex; gap: 0.3rem; }
 .wb-body { display: grid; grid-template-columns: minmax(19rem, 26rem) minmax(0, 1fr); min-height: 0; }
 .wb-panel { overflow-y: auto; padding: 1.1rem 1.2rem; border-right: 1px solid var(--line); display: grid; align-content: start; gap: 0.7rem; }
 .wb-topic { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--blue); }
@@ -497,6 +498,7 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
   .bench-page .wb { height: calc(100svh - 0.8rem); }
   .wb-hud { gap: 0.5rem; padding: 0.45rem 0.6rem; }
   .wb-xp, .wb-read span { display: none; }
+  .wb-audio { margin-left: auto; }
   /* Pilihan misi dan tombol materi sama tinggi (36px) dan berbingkai sama, supaya baris HUD rapi. */
   .wb-pick select { height: 2.25rem; font-size: 0.9rem; padding: 0 1.8rem 0 0.75rem; background-position: right 0.65rem center; }
   .wb-read { justify-content: center; width: 2.25rem; height: 2.25rem; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-hi); }
