@@ -523,7 +523,10 @@ body.bare { display: flex; flex-direction: column; min-height: 100vh; min-height
 .bench-page { flex: 1; padding: 0.8rem; min-width: 0; }
 .bench-page .wb { height: calc(100svh - 1.6rem); }
 .wb-read { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--blue); text-decoration: none; white-space: nowrap; }
-.wb-locked { max-width: 34rem; margin: 10vh auto 0; }
+.wb-locked { max-width: 34rem; margin: 10vh auto 0; display: grid; justify-items: center; gap: 0.9rem; text-align: center; }
+.wb-locked > svg { color: var(--muted); }
+.wb-locked p { margin: 0; }
+.wb-locked-map { width: 100%; justify-content: center; padding: 0.9rem 1.2rem; font-size: 1.1rem; box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 35%, transparent), 0 6px 18px color-mix(in srgb, var(--orange) 30%, transparent); }
 .node[data-state='soon'] { opacity: 0.45; }
 .library { display: grid; gap: 1rem; }
 .library-resume { display: grid; grid-template-columns: 1fr auto; align-items: center; text-decoration: none; color: var(--ink); border-color: var(--orange); }

@@ -138,6 +138,10 @@ export default function Workbench({
   const rows = mission.kind === 'obe' ? mission.start.length : 0;
   const running = run !== null && run.at < run.states.length - 1 && !run.error;
   const allSolved = missions.every(solved);
+  // Setelah jawaban benar, jawabannya dikunci dan tombol utama jadi jalan ke misi berikutnya.
+  const done = Boolean(result?.ok);
+  const frozen = running || done;
+  const nextMi = mi < missions.length - 1 ? mi + 1 : missions.findIndex((m) => !solved(m));
 
   const setProgram = (p: Block[]) => {
     setPrograms((all) => ({ ...all, [mission.id]: p }));
@@ -161,7 +165,7 @@ export default function Workbench({
   };
 
   function start(): void {
-    if (mission.kind !== 'obe' || program.length === 0 || running) return;
+    if (mission.kind !== 'obe' || program.length === 0 || frozen) return;
     const states: Matrix[] = [mission.start];
     let error: Run['error'];
     for (let b = 0; b < program.length; b++) {
@@ -255,16 +259,15 @@ export default function Workbench({
   if (locked) {
     return (
       <div className="card lesson-panel wb-locked">
+        <PixelIcon name="lock" size={32} />
         <p>Misi {lessonId} masih terkunci. Selesaikan misi sebelumnya di Petualangan dulu ya.</p>
-        <p className="muted">Materinya tetap bisa dibaca kapan saja di Pustaka.</p>
-        <div className="lesson-panel-actions">
-          <a className="btn" href={materiHref}>
-            Baca materi {lessonId}
-          </a>
-          <a className="btn btn-primary" href="/petualangan/">
-            Ke peta Petualangan
-          </a>
-        </div>
+        <a className="btn btn-primary wb-locked-map" href="/petualangan/">
+          <PixelIcon name="flag" size={18} />
+          Ke peta Petualangan
+        </a>
+        <p className="muted">
+          Materinya tetap bisa dibaca kapan saja: <a href={materiHref}>baca materi {lessonId}</a>.
+        </p>
       </div>
     );
   }
@@ -333,7 +336,7 @@ export default function Workbench({
             <Rich text={mission.story} />
           </p>
           {mission.kind === 'hitung' ? (
-            <HitungPanel key={mission.id} mission={mission} solved={solved(mission)} onResult={setResult} />
+            <HitungPanel key={mission.id} mission={mission} solved={solved(mission)} locked={done} onResult={setResult} />
           ) : (
           <>
           <p className="wb-goal">
@@ -342,14 +345,14 @@ export default function Workbench({
 
           <div className="wb-prog-head">
             <b>Program</b>
-            <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => {
+            <button type="button" className="btn btn-small" disabled={!program.length || frozen} onClick={() => {
               play('urung');
               setProgram(program.slice(0, -1));
             }}>
               <PixelIcon name="undo" size={14} />
               Urungkan
             </button>
-            <button type="button" className="btn btn-small" disabled={!program.length || running} onClick={() => {
+            <button type="button" className="btn btn-small" disabled={!program.length || frozen} onClick={() => {
               play('urung');
               setProgram([]);
             }}>
@@ -367,7 +370,7 @@ export default function Workbench({
                 data-error={run?.error?.block === n || undefined}
               >
                 <span className="wb-chip">{nameOf(b.type)}</span>
-                <select aria-label="Baris tujuan" value={b.i} disabled={running} onChange={(e) => editBlock(b.key, { i: Number(e.target.value) })}>
+                <select aria-label="Baris tujuan" value={b.i} disabled={frozen} onChange={(e) => editBlock(b.key, { i: Number(e.target.value) })}>
                   {rowOpts.map((r) => (
                     <option key={r} value={r}>
                       B{r + 1}
@@ -378,12 +381,12 @@ export default function Workbench({
                 {b.type === 'scale' && <span>×</span>}
                 {b.type === 'add' && <span>+</span>}
                 {b.type !== 'swap' && (
-                  <input aria-label="Pengali" value={b.k} disabled={running} inputMode="decimal" onChange={(e) => editBlock(b.key, { k: e.target.value })} />
+                  <input aria-label="Pengali" value={b.k} disabled={frozen} inputMode="decimal" onChange={(e) => editBlock(b.key, { k: e.target.value })} />
                 )}
                 {b.type !== 'scale' && (
                   <>
                     {b.type === 'add' && <span>×</span>}
-                    <select aria-label="Baris sumber" value={b.j} disabled={running} onChange={(e) => editBlock(b.key, { j: Number(e.target.value) })}>
+                    <select aria-label="Baris sumber" value={b.j} disabled={frozen} onChange={(e) => editBlock(b.key, { j: Number(e.target.value) })}>
                       {rowOpts.map((r) => (
                         <option key={r} value={r}>
                           B{r + 1}
@@ -392,13 +395,13 @@ export default function Workbench({
                     </select>
                   </>
                 )}
-                <button type="button" className="wb-del" aria-label="Hapus blok" disabled={running} onClick={() => setProgram(program.filter((x) => x.key !== b.key))}>
+                <button type="button" className="wb-del" aria-label="Hapus blok" disabled={frozen} onClick={() => setProgram(program.filter((x) => x.key !== b.key))}>
                   ×
                 </button>
               </li>
             ))}
           </ol>
-          <button type="button" className="wb-drop" disabled={running} onClick={() => addBlock('add')}>
+          <button type="button" className="wb-drop" disabled={frozen} onClick={() => addBlock('add')}>
             + taruh di sini
           </button>
           </>
@@ -418,15 +421,12 @@ export default function Workbench({
           {allSolved && (
             <div className="wb-done">
               <b>Semua misi beres!</b> {award ?? 'Misi ini sudah selesai.'}
-              <a className="btn btn-primary" href={nextHref}>
-                {nextLabel}
-              </a>
+              {!done && (
+                <a className="btn btn-primary" href={nextHref}>
+                  {nextLabel}
+                </a>
+              )}
             </div>
-          )}
-          {result?.ok && !allSolved && mi < missions.length - 1 && (
-            <button type="button" className="btn btn-primary wb-next" onClick={() => pick(mi + 1)}>
-              Misi berikutnya →
-            </button>
           )}
         </section>
 
@@ -447,7 +447,7 @@ export default function Workbench({
         {mission.kind === 'obe' && (
         <div className="wb-palette" aria-label="Blok OBE">
           {PALETTE.map((p) => (
-            <button key={p.type} type="button" className="wb-block" data-type={p.type} disabled={running} onClick={() => addBlock(p.type)}>
+            <button key={p.type} type="button" className="wb-block" data-type={p.type} disabled={frozen} onClick={() => addBlock(p.type)}>
               <b>{p.name}</b>
               <small>{p.note}</small>
             </button>
@@ -456,7 +456,19 @@ export default function Workbench({
         )}
         <div className="wb-actions">
           <HintButton shown={hint} onChange={setHint} disabled={!mission.hint} />
-          {mission.kind === 'obe' ? (
+          {done ? (
+            allSolved || nextMi < 0 ? (
+              <a className="btn btn-primary wb-run" href={nextHref}>
+                {nextLabel}
+                <PixelIcon name="next" size={16} />
+              </a>
+            ) : (
+              <button type="button" className="btn btn-primary wb-run" onClick={() => pick(nextMi)}>
+                Misi berikutnya
+                <PixelIcon name="next" size={16} />
+              </button>
+            )
+          ) : mission.kind === 'obe' ? (
             <>
               <span className="wb-count">
                 {program.length} blok, target {mission.target}
