@@ -16,7 +16,7 @@ function checkAnyOrder(cells: string[][], answer: number[]): 'correct' | 'wrong'
 }
 
 /** Misi hitung: isi kotak jawaban berbentuk matriks lalu periksa. Pasang key={mission.id} agar isian kosong lagi tiap ganti misi. */
-export default function HitungPanel({ mission, solved, onResult }: { mission: HitungMission; solved: boolean; onResult: (r: Result) => void }) {
+export default function HitungPanel({ mission, solved, locked, onResult }: { mission: HitungMission; solved: boolean; locked: boolean; onResult: (r: Result) => void }) {
   const [cells, setCells] = useState<string[][]>(() => mission.answer.map((r) => r.map(() => '')));
   const [tries, setTries] = useState(0);
 
@@ -27,6 +27,7 @@ export default function HitungPanel({ mission, solved, onResult }: { mission: Hi
 
   const check = (e: React.FormEvent) => {
     e.preventDefault();
+    if (locked) return;
     const verdict = mission.anyOrder ? checkAnyOrder(cells, mission.answer[0]) : checkMatrix(cells, mission.answer);
     if (verdict === 'invalid') {
       onResult({ ok: false, text: 'Ada kotak yang masih kosong atau bukan angka. Pecahan boleh ditulis seperti 3/2.', stars: 0 });
@@ -58,6 +59,7 @@ export default function HitungPanel({ mission, solved, onResult }: { mission: Hi
               inputMode="decimal"
               autoComplete="off"
               placeholder={solved ? '✓' : ''}
+              readOnly={locked}
               onChange={(e) => edit(i, j, e.target.value)}
             />
           )),
